@@ -3,7 +3,7 @@
 **V 0.1.0** là ngôn ngữ lập trình chuyên cho tính toán, xử lý và phân tích tiếng Việt. Viết tệp `.v` bằng CVNSS4.0, chạy trên R hoặc WebR. Nhãn giao diện mặc định, từ khóa, tên hàm, tham số và ví dụ dùng cùng một bộ mã. Văn bản trong chuỗi và dữ liệu đầu vào giữ nguyên chính tả của người viết.
 
 [![Kiểm thử](https://github.com/xulytiengviet/ngonnguV/actions/workflows/verify.yml/badge.svg)](https://github.com/xulytiengviet/ngonnguV/actions/workflows/verify.yml)
-[Tải mã nguồn](https://github.com/xulytiengviet/ngonnguV/archive/refs/heads/main.zip) · [Từ điển 86 hàm](docs/TU-DIEN.md) · [Cú pháp](docs/CU-PHAP.md) · [16 bài thực hành](examples/) · [Giáo trình R-Trit](https://xulytiengviet.github.io/R-Trit/)
+**[Mở trình soạn thảo V](https://xulytiengviet.github.io/ngonnguV/)** · [Tải mã nguồn](https://github.com/xulytiengviet/ngonnguV/archive/refs/heads/main.zip) · [Từ điển 86 hàm](docs/TU-DIEN.md) · [Cú pháp](docs/CU-PHAP.md) · [16 bài thực hành](examples/) · [Giáo trình R-Trit](https://xulytiengviet.github.io/R-Trit/)
 
 ## Chương trình đầu tiên
 
@@ -30,8 +30,8 @@ in_ra(fany_tikj("Tôi yêu tiếng Việt. Tôi học tiếng Việt."))
 
 ## Dùng trên trình duyệt
 
-1. Tải ZIP và giải nén. Từ thư mục gốc có `package.json`, chạy `node tools/serve.mjs` bằng Node.js 20 trở lên. Không cần cài gói npm.
-2. Mở [127.0.0.1:8173](http://127.0.0.1:8173/). Chọn ví dụ, sửa dữ liệu rồi nhấn **Chayr mas** hoặc **Ctrl + Enter**. Lần chạy đầu tải WebR 0.6.0 từ `webr.r-wasm.org`. Máy tính không cần cài R cho chế độ này.
+1. Mở [trình soạn thảo V trực tuyến](https://xulytiengviet.github.io/ngonnguV/). Để tự chạy trang trên máy, tải ZIP, giải nén rồi dùng Node.js 20 trở lên chạy `node tools/serve.mjs` từ thư mục gốc và mở [127.0.0.1:8173](http://127.0.0.1:8173/).
+2. Chọn ví dụ, sửa dữ liệu rồi nhấn **Chayr mas** hoặc **Ctrl + Enter**. Lần chạy đầu tải WebR 0.6.0 từ `webr.r-wasm.org`. Máy tính không cần cài R cho chế độ này.
 3. Chọn **Quốc ngữ** để đọc hướng dẫn và tra nghĩa. Nút này đổi nhãn giao diện. Nút **CQN / V** chuyển riêng phần mã đã viết theo ngữ pháp V với tên Quốc ngữ, ví dụ `câu là "Việt"` thành `cauy lal "Việt"`. Ghép các tiếng trong tên bằng dấu gạch dưới.
 4. Chọn biểu tượng thư mục để mở `.v` và nút mở `.txt` để nạp ngữ liệu. `zuw_liwf()` đọc chuỗi đầu vào. Có thể tải riêng chương trình, dữ liệu, kết quả và bản dịch `.R`. Lưu trước khi đóng trang. Nút đặt lại sẽ thay nội dung của ví dụ đang mở.
 
