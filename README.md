@@ -5,11 +5,19 @@
 [![Kiểm thử](https://github.com/xulytiengviet/ngonnguV/actions/workflows/verify.yml/badge.svg)](https://github.com/xulytiengviet/ngonnguV/actions/workflows/verify.yml)
 **[Mở trình soạn thảo V](https://xulytiengviet.github.io/ngonnguV/)** · [Tải mã nguồn](https://github.com/xulytiengviet/ngonnguV/archive/refs/heads/main.zip) · [Từ điển 137 hàm](docs/TU-DIEN.md) · [Cú pháp](docs/CU-PHAP.md) · [100 bài thực hành](docs/100-BAI.md) · [Kiểm chứng chữ ký SHA-256](https://xulytiengviet.github.io/ngonnguV/kiem-chung.html?vi)
 
+## V 0.4.1 cho Windows
+
+**[Tải Windows x64 và x86](https://xulytiengviet.github.io/ngonnguV/windows.html)** · [Bộ cài và bản di động](https://github.com/xulytiengviet/ngonnguV/releases/tag/v0.4.1-windows) · [Dựng và kiểm tra](docs/WINDOWS.md)
+
+Mở **V.exe** để chọn bài hoặc nạp tệp `.v`. Chọn **Quốc ngữ** để đọc hướng dẫn có dấu. Nhấn **Ctrl + Enter** để chạy. V dùng cùng trình dịch, lõi Wasm và bộ 100 bài với trang web. WebR 0.6.0 có trong bộ cài. Máy cần Windows 10/11, .NET Framework 4.8 và WebView2 Runtime. Tệp cài chưa ký Authenticode.
+
+Chọn **Kiểm tra 100 bài** để tự đối chiếu và lưu báo cáo JSON. Trong PowerShell, dùng `Start-Process .\V.exe -Wait -PassThru -ArgumentList '--audit bao-cao.json'` ở thư mục có quyền ghi và chọn tên báo cáo mới.
+
 ## V 0.4.1 trên trình duyệt
 
 Mở [bài 001](https://xulytiengviet.github.io/ngonnguV/#bai-001) và chọn **Quốc ngữ** nếu muốn đọc đề bằng chữ có dấu. Nhấn **Chạy mã** để thực thi ngay trên máy đang mở trang. Nhấn **Chạy lô** để xử lý từng dòng văn bản. Lần sử dụng đầu tiên cần mạng để tải WebR. Trình duyệt thực hiện phân tích cú pháp, tạo mã cho bộ chạy và xử lý dữ liệu.
 
-- **V** dùng định danh CVNSS4.0. Dấu `@` ghi kiểu tùy chọn. [Bài 092](https://xulytiengviet.github.io/ngonnguV/#bai-092) minh họa `thuv_laml` và `batx_loig`. Hai từ khóa này được dành riêng từ 0.4.1. Hàm `thuv(x, y)` vẫn dùng được.
+- **V** dùng định danh CVNSS4.0. Dấu `@` ghi kiểu tùy chọn. [Bài 092](https://xulytiengviet.github.io/ngonnguV/#bai-092) minh họa `thuv_laml` và `batx_loig`. Hai từ khóa này được dành riêng từ 0.4.0. Hàm `thuv(x, y)` vẫn dùng được.
 - **Vlang** biên dịch [lõi Base27](native/base27.v) thành WebAssembly. Mô-đun tạo bảng tra cho 27 ký hiệu, ba trit và các cặp phần dư. [Bài 040](https://xulytiengviet.github.io/ngonnguV/#bai-040) dùng trực tiếp các bảng này.
 - **R và WebR** thực thi chương trình đã dịch, đại số, thống kê và xử lý tín hiệu. Lớp chạy lô của trình duyệt điều phối hai worker độc lập.
 - [Đặc tả](docs/CU-PHAP.md) và [báo cáo tự kiểm toán](docs/KIEM-TOAN.md) nêu giới hạn, bằng chứng và cách tái lập. [Trang kiểm chứng](https://xulytiengviet.github.io/ngonnguV/kiem-chung.html?vi) kiểm tra chữ ký RSA-PSS bằng SHA-256 và cho phép chạy máy hai ngăn xếp.

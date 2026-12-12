@@ -51,9 +51,9 @@ foreach ($arch in 'x86','x64') {
     node windows/stage.mjs $arch $sdk "$Work\package" $stage
     if ($LASTEXITCODE) { throw "Stage $arch" }
     $dir = Join-Path $stage "V-$arch"
-    & $csc /nologo /target:winexe /optimize+ /codepage:65001 "/platform:$arch" "/win32icon:$ico" "/out:$dir\V.exe" /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:System.Windows.Forms.dll "/r:$dir\Microsoft.Web.WebView2.Core.dll" "/r:$dir\Microsoft.Web.WebView2.WinForms.dll" "$stage\Build-$arch.cs" windows/V.cs
+    & $csc /nologo /target:winexe /optimize+ /codepage:65001 "/platform:$arch" "/win32icon:$ico" "/out:$dir\V.exe" /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:System.Windows.Forms.dll "/r:$dir\Microsoft.Web.WebView2.Core.dll" "/r:$dir\Microsoft.Web.WebView2.WinForms.dll" "$stage\Build-$arch.cs" "$PSScriptRoot\V.cs"
     if ($LASTEXITCODE) { throw "Compile $arch" }
-    & "$inno\ISCC.exe" /Qp "/DArch=$arch" "/DVersion=$version" "/DStage=$stage" "/DOut=$dest" windows/setup.iss
+    & "$inno\ISCC.exe" /Qp "/DArch=$arch" "/DVersion=$version" "/DStage=$stage" "/DOut=$dest" "$PSScriptRoot\setup.iss"
     if ($LASTEXITCODE) { throw "Setup $arch" }
     [IO.Compression.ZipFile]::CreateFromDirectory($dir,"$dest\NgonNguV-$version-win-$arch-Portable.zip",[IO.Compression.CompressionLevel]::Optimal,$false)
 }
