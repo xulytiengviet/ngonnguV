@@ -3,13 +3,20 @@ import {constants,createHash,generateKeyPairSync,sign,verify} from 'node:crypto'
 import {readFileSync as read,writeFileSync as write,readdirSync} from 'node:fs';
 import {join} from 'node:path';
 import assert from 'node:assert/strict';
+// Use the same release metadata as windows/build.ps1, even when invoked outside the repo.
+const {version}=JSON.parse(read(new URL('../package.json',import.meta.url)));
+assert.match(version,/^\d+\.\d+\.\d+$/);
 const dir=process.argv[2];
 const names=readdirSync(dir).sort();
 assert.ok(names.every(p=>/^[a-zA-Z0-9_.-]+$/.test(p)));
 for(const a of ['x86','x64']){
-  for(const end of ['Setup.exe','Portable.zip'])assert.ok(names.includes('NgonNguV-0.4.1-win-'+a+'-'+end));
+  for(const end of ['Setup.exe','Portable.zip']){
+    const filename='NgonNguV-'+version+'-win-'+a+'-'+end;
+    assert.ok(names.includes(filename),'Thiếu '+filename);
+  }
   const r=JSON.parse(read(join(dir,'audit-'+a+'.json')));
-  assert.ok(r.ok&&r.passed===100&&r.arch===a);
+  assert.equal(r.version,version,'Sai phiên bản báo cáo '+a);
+  assert.ok(r.ok&&r.passed===100&&r.audio===10&&r.arch===a);
 }
 assert.match(read(join(dir,'ClamAV.txt'),'utf8'),/Infected files: 0/);
 const sha=b=>createHash('sha256').update(b).digest('hex');

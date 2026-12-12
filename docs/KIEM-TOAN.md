@@ -48,7 +48,7 @@ node tools/release.mjs --check
 node bin/v.mjs chayr examples/spec/may.v
 ```
 
-- Bộ thử tự động gồm 150 trường hợp ngôn ngữ và giáo trình, 12 trường hợp đối chiếu đặc tả, 11 nhóm kiểm thử công cụ và 2 trường hợp kiểm chứng bản phát hành. Kiểm tra cả danh mục đổi một bit, chữ ký bị sửa và tệp thực thi sai băm.
+- Bộ thử tự động gồm 150 trường hợp ngôn ngữ và giáo trình, 12 trường hợp đối chiếu đặc tả, 11 nhóm kiểm thử công cụ và 3 trường hợp kiểm chứng bản phát hành, gồm kiểm tra phiên bản gói Windows. Kiểm tra cả danh mục đổi một bit, chữ ký bị sửa và tệp thực thi sai băm.
 - Chạy 100 bài Quốc ngữ trong Chromium với WebR cục bộ. Có thể kiểm tra thêm [7 ví dụ ở cả hai chế độ nhập](https://xulytiengviet.github.io/ngonnguV/dac-ta.html) qua WebR 0.6.0, so với đầu ra R 4.5, đọc lại 10 tệp WAV đơn kênh PCM 16 bit. Kiểm tra trên trang công khai có thể dùng các bài [001](https://xulytiengviet.github.io/ngonnguV/#bai-001), [040](https://xulytiengviet.github.io/ngonnguV/#bai-040), [092](https://xulytiengviet.github.io/ngonnguV/#bai-092) và [100](https://xulytiengviet.github.io/ngonnguV/#bai-100).
 - Tại bài 001, chạy lô với ba dòng “Tôi yêu tiếng Việt”, “Bến Tre”, “Sinh viên”. Ba kết quả cần có 4, 2, 2 tiếng theo thứ tự. Tại bài 040, thử dòng thứ hai là “1234”. Trang cần báo `[2]` và `E_BASE27`. Chạy lại mẫu đơn để xác nhận bộ chạy phục hồi.
 - Bộ quy tắc CVNSS4.0 5.0.0-audit-safe qua 23 kiểm thử tích hợp. Kiểm kê 758 dòng, 336 mục bổ sung, 56 nhóm mơ hồ và 5 nhóm va chạm trọng yếu. Các số này mô tả phạm vi dữ liệu. Để kiểm tra bảo toàn mặt chữ, xem bài 100.
