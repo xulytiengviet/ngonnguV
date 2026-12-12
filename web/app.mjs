@@ -3,7 +3,7 @@ import { fromCqn, tokenize, VError } from '../src/parser.mjs';
 import { compile, evaluate } from '../src/compiler.mjs';
 import { samples } from './samples.mjs';
 import { course,route } from './course.mjs';
-import { runtime,runR,stopR,orderedBatch } from './engine.mjs';
+import { runtime,runR,stopR,orderedBatch,desktop } from './engine.mjs';
 import { $,art,icon,readable,download } from './ui.mjs';
 
 art();
@@ -274,7 +274,7 @@ function guide(){
   const p=s=>{const x=document.createElement('p'); set(x,s); guide.append(x)};
   const spec=document.createElement('a');spec.href='dac-ta.html';set(spec,ui('Đặc tả và bảy ví dụ')+' · R + Vlang + CVNSS4.0 + Base27 ↗');guide.append(spec);
   p(ui('Mở mục 100 bài toán để tìm theo chương, số bài hoặc độ khó. Lời giải có các bước tính, kết quả mẫu và câu hỏi mở rộng. Tiến độ do bạn đánh dấu được lưu trong trình duyệt này.'));
-  p(ui('Nếu có ô dữ liệu, để trống để dùng mẫu trong mã hoặc nhập văn bản mới. Với các bài còn lại, sửa trực tiếp các giá trị trong mã. Kết quả mẫu được tạo trên')+' R 4.5. '+ui('Cần mạng để tải')+' WebR 0.6.0. '+ui('Mã và dữ liệu được xử lý trong trình duyệt.'));
+  p(ui('Nếu có ô dữ liệu, để trống để dùng mẫu trong mã hoặc nhập văn bản mới. Với các bài còn lại, sửa trực tiếp các giá trị trong mã. Kết quả mẫu được tạo trên')+' R 4.5. '+ui(desktop?'Dùng bản cục bộ của':'Cần mạng để tải')+' WebR 0.6.0. '+ui('Mã và dữ liệu được xử lý trong trình duyệt.'));
   p(ui('Những bài có tín hiệu âm thanh cho phép nghe và tải tệp sau khi chạy. Sóng tổng hợp dùng để thực hành xử lý tín hiệu.'));
   p(ui('Gõ')+' @ '+ui('trong từ điển để xem chín kiểu. Sau tên biến, tham số hoặc dấu đóng ngoặc của hàm, chèn kiểu cần dùng. Ví dụ')+' x @ sob lal 3.');
   p(ui('Chạy lô dùng tối đa hai bộ chạy riêng. Mỗi dòng có nội dung là một đầu vào. Một lỗi sẽ dừng cả lô. Kết quả lô chỉ gồm văn bản.'));
@@ -330,3 +330,23 @@ document.addEventListener('keydown',e=>{
   if(!document.querySelector('dialog[open]')&&(e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run()}
 });
 selectSample(route());labels();
+
+if(desktop) {
+  const link=$('desktop');
+  link.setAttribute('aria-label','Kiểm tra 100 bài');
+  link.replaceChildren(icon('ok'),document.createElement('span'));
+  link.lastChild.dataset.t='Kiểm tra 100 bài';
+  labels();
+  // Only the desktop host can supply a startup file. Never execute it on open.
+  const bridge=window.chrome?.webview;
+  if(bridge) {
+    bridge.addEventListener('message',({data:request})=>{
+      if(request.mode!=='open'||busy)return;
+      code.value=request.code;
+      data.value='';
+      fileName=request.name;
+      fileLabels(); changed(); code.focus();
+    },{once:true});
+    bridge.postMessage({event:'ready'});
+  }
+}

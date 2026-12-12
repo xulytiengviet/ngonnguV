@@ -1,4 +1,4 @@
-# Ngôn ngữ V 0.4.0 · Đặc tả và thực hành
+# Ngôn ngữ V 0.4.1 · Đặc tả và thực hành
 
 [Mở phòng thực hành](https://xulytiengviet.github.io/ngonnguV/dac-ta.html) · [Văn phạm EBNF](CU-PHAP.md) · [Từ điển](TU-DIEN.md) · [100 bài](100-BAI.md) · [Nguồn và phiên bản](NGUON.md)
 

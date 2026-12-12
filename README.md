@@ -1,15 +1,15 @@
 # Wony wuw V · Ngôn ngữ V
 
-**V 0.4.0** là ngôn ngữ lập trình chuyên cho tính toán, xử lý và phân tích tiếng Việt. Viết tệp `.v` bằng CVNSS4.0, chạy trên R hoặc WebR. Nhãn giao diện mặc định, từ khóa, tên hàm, tham số và ví dụ dùng cùng một bộ mã. Văn bản trong chuỗi và dữ liệu đầu vào giữ nguyên chính tả của người viết.
+**V 0.4.1** là ngôn ngữ lập trình chuyên cho tính toán, xử lý và phân tích tiếng Việt. Viết tệp `.v` bằng CVNSS4.0, chạy trên R hoặc WebR. Nhãn giao diện mặc định, từ khóa, tên hàm, tham số và ví dụ dùng cùng một bộ mã. Văn bản trong chuỗi và dữ liệu đầu vào giữ nguyên chính tả của người viết.
 
 [![Kiểm thử](https://github.com/xulytiengviet/ngonnguV/actions/workflows/verify.yml/badge.svg)](https://github.com/xulytiengviet/ngonnguV/actions/workflows/verify.yml)
 **[Mở trình soạn thảo V](https://xulytiengviet.github.io/ngonnguV/)** · [Tải mã nguồn](https://github.com/xulytiengviet/ngonnguV/archive/refs/heads/main.zip) · [Từ điển 137 hàm](docs/TU-DIEN.md) · [Cú pháp](docs/CU-PHAP.md) · [100 bài thực hành](docs/100-BAI.md) · [Kiểm chứng chữ ký SHA-256](https://xulytiengviet.github.io/ngonnguV/kiem-chung.html?vi)
 
-## V 0.4.0 trên trình duyệt
+## V 0.4.1 trên trình duyệt
 
 Mở [bài 001](https://xulytiengviet.github.io/ngonnguV/#bai-001) và chọn **Quốc ngữ** nếu muốn đọc đề bằng chữ có dấu. Nhấn **Chạy mã** để thực thi ngay trên máy đang mở trang. Nhấn **Chạy lô** để xử lý từng dòng văn bản. Lần sử dụng đầu tiên cần mạng để tải WebR. Trình duyệt thực hiện phân tích cú pháp, tạo mã cho bộ chạy và xử lý dữ liệu.
 
-- **V** dùng định danh CVNSS4.0. Dấu `@` ghi kiểu tùy chọn. [Bài 092](https://xulytiengviet.github.io/ngonnguV/#bai-092) minh họa `thuv_laml` và `batx_loig`. Hai từ khóa này được dành riêng từ 0.4.0. Hàm `thuv(x, y)` vẫn dùng được.
+- **V** dùng định danh CVNSS4.0. Dấu `@` ghi kiểu tùy chọn. [Bài 092](https://xulytiengviet.github.io/ngonnguV/#bai-092) minh họa `thuv_laml` và `batx_loig`. Hai từ khóa này được dành riêng từ 0.4.1. Hàm `thuv(x, y)` vẫn dùng được.
 - **Vlang** biên dịch [lõi Base27](native/base27.v) thành WebAssembly. Mô-đun tạo bảng tra cho 27 ký hiệu, ba trit và các cặp phần dư. [Bài 040](https://xulytiengviet.github.io/ngonnguV/#bai-040) dùng trực tiếp các bảng này.
 - **R và WebR** thực thi chương trình đã dịch, đại số, thống kê và xử lý tín hiệu. Lớp chạy lô của trình duyệt điều phối hai worker độc lập.
 - [Đặc tả](docs/CU-PHAP.md) và [báo cáo tự kiểm toán](docs/KIEM-TOAN.md) nêu giới hạn, bằng chứng và cách tái lập. [Trang kiểm chứng](https://xulytiengviet.github.io/ngonnguV/kiem-chung.html?vi) kiểm tra chữ ký RSA-PSS bằng SHA-256 và cho phép chạy máy hai ngăn xếp.

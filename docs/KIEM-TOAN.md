@@ -1,4 +1,4 @@
-# Ngôn ngữ V 0.4.0 · Báo cáo tự kiểm toán kỹ thuật
+# Ngôn ngữ V 0.4.1 · Báo cáo tự kiểm toán kỹ thuật
 
 [Kiểm chứng trực tiếp](https://xulytiengviet.github.io/ngonnguV/kiem-chung.html?vi) · [Trình soạn thảo](https://xulytiengviet.github.io/ngonnguV/) · [Đặc tả](CU-PHAP.md) · [Mã thử](../test/spec.test.mjs)
 

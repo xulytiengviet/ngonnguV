@@ -255,3 +255,5 @@ body{font-size:16px}
 #spec-link span+span{font:12px var(--mono);color:var(--mid,#53655e)}
 #spec-link:hover span:first-child{text-decoration:underline}
 @media(max-width:760px){.hero>div{min-width:0}#spec-link{font-size:12px;gap:4px}#spec-link span+span{font-size:10px}}
+@media (max-width:850px){#desktop span{display:none}#desktop{width:20px}}
+@media (max-width:475px){.brand span{display:none}.brand{margin-right:auto}}

@@ -1,0 +1,55 @@
+NGÔN NGỮ V 0.4.1 — WINDOWS
+Long Ngo · CVNSS4.0 · Base27 · R · Vlang
+
+Cần Windows 10/11, .NET Framework 4.8 và Microsoft Edge WebView2 Runtime.
+Nếu thiếu WebView2, tải bản Evergreen từ Microsoft
+https://developer.microsoft.com/microsoft-edge/webview2/
+Nếu thiếu .NET Framework, xem
+https://dotnet.microsoft.com/download/dotnet-framework/net48
+
+1. Mở V.exe, chọn Quốc ngữ nếu muốn đọc hướng dẫn bằng chữ có dấu.
+2. Chọn một trong 100 bài. Ctrl + Enter chạy mã. Phần kết quả mẫu
+   dùng để tham khảo trước khi chạy. Nút thư mục mở tệp .v UTF-8.
+3. Để viết tên bằng Quốc ngữ, dùng CQN / V chuyển tên sang CVNSS4.0.
+   Ví dụ nhập hai dòng sau rồi chuyển và chạy
+
+   câu là "Tôi yêu tiếng Việt"
+   in_ra(tách_tiếng(câu))
+
+4. Chọn Kiểm tra 100 bài, nhấn Chạy kiểm tra, lưu báo cáo JSON.
+   Mỗi bài được kiểm tra mã nguồn, chạy thực và so đầu ra mẫu.
+5. Có thể mở tệp riêng bằng lệnh V.exe "C:\Du lieu\bai.v".
+   Chương trình chỉ mở tệp để xem và sửa. Nhấn Ctrl + Enter để chạy.
+
+DÙNG POWERSHELL TRONG THƯ MỤC CÀI ĐẶT
+
+  Start-Process .\V.exe -Wait -PassThru -ArgumentList '--audit "D:\bao-cao.json"'
+  Start-Process .\V.exe -Wait -PassThru -ArgumentList '--run "D:\bai.v" "D:\ket-qua.txt" "D:\cau.txt"'
+
+Thay đường dẫn bằng thư mục đang có trên máy. Tệp kết quả phải là tên mới.
+Có thể bỏ tệp đầu vào cuối cùng khi chạy. Lệnh --run ghi kết quả văn bản.
+Âm thanh được nghe và lưu qua giao diện. Mã thoát 0 là thành công, 1 là
+lỗi hệ thống hoặc thiếu thành phần, 2 là chương trình V lỗi hoặc sai kết quả.
+Bản di động phải giải nén nguyên thư mục. Giữ các tệp đi kèm V.exe.
+Không sửa tệp trong site. Hãy lưu bản làm việc trong Tài liệu của bạn.
+
+DỮ LIỆU VÀ KIỂM TRA
+
+WebR 0.6.0 được cài kèm. Không cần R, Vlang, Node.js hoặc mạng để chạy
+ví dụ khi máy đã có WebView2 Runtime. Các liên kết ngoài mở trong trình
+duyệt mặc định. Dữ liệu đầu vào được xử lý tại máy. Tiến độ và bộ nhớ đệm
+WebView2 nằm trong %LOCALAPPDATA%\NgonNguV\WebView2-x86 hoặc WebView2-x64.
+Gỡ ứng dụng qua Cài đặt Windows. Dữ liệu hồ sơ được giữ lại sau khi gỡ.
+
+Đối chiếu Get-FileHash -Algorithm SHA256 với SHA256SUMS của bản tải.
+Bộ cài chưa ký Authenticode. Không tắt tính năng bảo vệ của Windows.
+https://github.com/xulytiengviet/ngonnguV/releases/tag/v0.4.1-windows
+
+MÃ NGUỒN VÀ GIẤY PHÉP
+
+Mã nguồn V và hướng dẫn dựng lại
+https://github.com/xulytiengviet/ngonnguV/tree/v0.4.1-windows
+Nguồn, quy trình dựng WebR và cách lấy mã nguồn R tương ứng
+https://github.com/r-wasm/webr/tree/v0.6.0
+https://cran.r-project.org/src/base/R-4/
+Các điều khoản kèm theo nằm trong thư mục licenses.
