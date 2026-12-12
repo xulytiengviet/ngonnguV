@@ -39,6 +39,12 @@ test('Dòng cột chính xác và không đi qua cú pháp R',()=>{
   assert.throws(()=>compile('('.repeat(200)+'1'+')'.repeat(200)),/quá sâu/);
   assert.throws(()=>compile(' '.repeat(131073)),/giới hạn/);
 });
+test('Mỗi thành phần tên dài phải có vần, có thể thêm chỉ số',()=>{
+  assert.throws(()=>compile('counter lal 1'),/mã vần/);
+  assert.throws(()=>compile('haml compute(a) { traz_ved a }'),/mã vần/);
+  assert.throws(()=>compile('haml f(source) { traz_ved source }'),/mã vần/);
+  assert.equal(go('câu2 là 4\nx1 là 3\nin_ra(x1+câu2)'), '7');
+});
 test('Dữ liệu không được diễn giải như lệnh, kể cả dấu gạch và xuống dòng',()=>{
   const value='")\n in_ra(99) # \\ " tiếng Việt 🪷';
   assert.equal(go('in_ra(dữ_liệu())',value),value);
@@ -81,6 +87,17 @@ test('Unicode tổ hợp, ứng viên va chạm, khôi phục nguyên văn',()=>
 in_ra(chuẩn_hóa(a), mã_hóa(a), bỏ_dấu(a), phục_hồi(giữ_gốc(a)))
 in_ra(ứng_viên("ses"), va_chạm(["ses","hed","mod","mof","vos"]))
 in_ra(khớp_gốc(["sẽ","soec"]))`,raw),'Tôi yêu tiếng Việt\nToiy iwy tizb Vidf\nToi yeu tieng Viet\n'+raw+'\nsẽ soec\ndugj dugj dugj dugj dugj\ndugj sai');
+});
+test('Dữ liệu dài không mất dấu khi R đọc nhiều bộ đệm',()=>{
+  const text='Tôi yêu tiếng Việt. '.repeat(12000);
+  assert.equal(go('in_ra(đếm_tiếng(dữ_liệu()))',text),'48000');
+  assert.equal(go('in_ra(độ_dài(mã_hóa(dữ_liệu())))',text),String('Toiy iwy tizb Vidf. '.length*12000));
+  const boundary='a'.repeat(239)+'🪷 Việt';
+  assert.equal(go('in_ra(dữ_liệu())',boundary),boundary);
+});
+test('NFC và NFD đếm chung một khóa, giữ nguyên văn bản đầu vào',()=>{
+  const x='Việt Việt tôi';
+  assert.equal(go('in_ra(tần_số(tách_tiếng(dữ_liệu())), dữ_liệu())',x),'việt\t2\ntôi\t1\n'+x);
 });
 test('Bổ sung từ tạo trong lúc chạy rồi xuất được R độc lập',async()=>{
   const s=fromCqn('in_ra(mã_hóa(ghép(["ti","ếng"],"")))');
@@ -135,4 +152,15 @@ for(const s of samples) test(s.file,()=>{
   const {out,warn}=execute(build(code,data).r);
   assert.equal(out.trimEnd(),s.out.trimEnd());
   assert.equal(warn,'');
+});
+
+test('Chạy tất cả đoạn V trong hướng dẫn và đối chiếu kết quả',()=>{
+  const snippets=f=>[...readFileSync(join(root,f),'utf8').replaceAll('\r\n','\n')
+    .matchAll(/`{3}text\n([\s\S]*?)`{3}/g)].map(m=>m[1]);
+  const [a,b,result]=snippets('README.md');
+  const [c,d]=snippets('docs/CU-PHAP.md');
+  assert.equal(execute(build(a).r).out,'tôi\t2\ntiếng\t2\nviệt\t2\nyêu\t1\nhọc\t1\n');
+  assert.equal(execute(build(b).r).out,result);
+  assert.equal(execute(build(c).r).out.split('\n')[0],'tôi yêu\t2');
+  assert.equal(execute(build(d).r).out,'10\n120\n');
 });

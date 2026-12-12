@@ -1,4 +1,4 @@
-import { id, keywords, functions, encode } from './catalog.mjs';
+import { cv, id, keywords, functions, encode } from './catalog.mjs';
 
 export class VError extends Error {
   constructor(token, reason) {
@@ -20,15 +20,23 @@ export function tokenize(input, raw=false) {
   const source = input.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
   if (source.length>131072) fail(null,'Tệp vượt quá giới hạn 131072 ký tự');
   let line=1, column=1;
-  const tokens=[];
+  const tokens=[], checked=new Set();
   for (const m of source.matchAll(scan)) {
     const type=Object.keys(m.groups).find(k=>m.groups[k]!==undefined);
     const text=m[0], t={type, text, line, column, offset:m.index};
     if (raw || !['space','comment'].includes(type)) tokens.push(t);
     if (type==='line') { line++; column=1; } else column+=[...text].length;
     if (raw) continue;
-    if (type==='word' && !/^[a-z][a-z0-9]*(?:_[a-z][a-z0-9]*)*$/.test(text))
-      fail(t,'Tên phải dùng CVNSS4.0 viết thường. Thử `'+id(text)+'`');
+    if (type==='word' && !checked.has(text)) {
+      if (!/^[a-z]+[0-9]*(?:_[a-z]+[0-9]*)*$/.test(text))
+        fail(t,'Tên phải dùng CVNSS4.0 viết thường. Thử `'+id(text)+'`');
+      for(const part of text.split('_')) {
+        const code=part.replace(/[0-9]+$/,'');
+        if (code.length>1 && !cv.inspectWord(code).sources.length)
+          fail(t,'Chưa nhận được mã vần trong `'+part+'`. Hãy tra từ điển hoặc đổi từ Quốc ngữ');
+      }
+      checked.add(text);
+    }
     if (type==='number' && !Number.isFinite(Number(text))) fail(t,'Số vượt miền biểu diễn');
     if (type==='bad') fail(t,text==='"' ? 'Chuỗi chưa đóng' : 'Ký hiệu lạ `'+text+'`');
     if (type==='string') {

@@ -52,7 +52,12 @@ v_matmul <- function(x,y) {
 }
 v_tokens <- function(x) {
   v_require(is.character(x) && !anyNA(x))
-  as.character(unlist(lapply(x,tokens),use.names=FALSE))
+  x <- v_fold(x)
+  if (length(x)==1L && nchar(x,type="bytes")<4096L) return(tokens(x))
+  # Avoid repeated Unicode substring offsets on long UTF-8 documents.
+  text <- gsub("[^\\p{L}\\p{M}]+"," ",tolower(enc2utf8(x)),perl=TRUE)
+  parts <- as.character(unlist(strsplit(text," ",fixed=TRUE),use.names=FALSE))
+  parts[nzchar(parts)]
 }
 v_count <- function(x) length(v_tokens(x))
 v_ngram <- function(x,k=2L) {
@@ -78,7 +83,8 @@ v_distance <- function(x,y) {
 }
 v_words <- function(x,lex) {
   v_require(is.character(lex) && is.character(x) && length(x)==1L)
-  lex <- unique(trimws(tolower(lex)))
+  x <- v_fold(x)
+  lex <- unique(trimws(tolower(v_fold(lex))))
   sizes <- sort(unique(c(1L,lengths(strsplit(lex," ",fixed=TRUE)))),decreasing=TRUE)
   v_require(max(sizes)<=100)
   # A punctuation boundary must not silently join two multi-syllable words.
@@ -112,6 +118,14 @@ v_bytes <- function(x) nchar(enc2utf8(x),type="bytes")
 # Conversion dictionary generated from the public CVNSS4.0 API, never from a
 # one-to-one inversion. Original spellings and canonical readings stay separate.
 v_lookup <- function(words,col) {
+  if (col==2L) {
+    needs <- grepl("\\p{M}",words,perl=TRUE)
+    if (!any(needs)) return(words)
+    if (!all(needs)) {
+      words[needs] <- v_lookup(words[needs],col)
+      return(words)
+    }
+  }
   i <- match(words,v_dict[[1L]])
   if(anyNA(i)) {
     missing <- utils::head(unique(words[is.na(i)]),64L)
@@ -121,15 +135,26 @@ v_lookup <- function(words,col) {
 }
 v_map <- function(x,col) {
   v_require(is.character(x) && !anyNA(x))
-  m <- gregexpr("[\\p{L}\\p{M}]+",x,perl=TRUE)
-  parts <- regmatches(x,m)
-  if (sum(lengths(parts))) {
-    mapped <- v_lookup(unlist(parts,use.names=FALSE),col)
-    regmatches(x,m) <- split(mapped,factor(rep(seq_along(parts),lengths(parts)),levels=seq_along(parts)))
+  if (!length(x)) return(x)
+  # Delimit letter runs in one PCRE pass and split once. A marker that cannot
+  # overlap itself preserves arbitrary input separators, including control text.
+  inner <- ""
+  repeat {
+    sep <- paste0("\036",inner,"\037")
+    if (!any(grepl(sep,x,fixed=TRUE))) break
+    inner <- paste0("~",inner,inner)
   }
-  x
+  marked <- gsub("([\\p{L}\\p{M}]+)",paste0(sep,"\\1",sep),x,perl=TRUE)
+  parts <- strsplit(marked,sep,fixed=TRUE)
+  flat <- as.character(unlist(parts,use.names=FALSE))
+  words <- grepl("^[\\p{L}\\p{M}]",flat,perl=TRUE)
+  if (any(words)) flat[words] <- v_lookup(flat[words],col)
+  if(length(x)==1L) return(paste0(flat,collapse=""))
+  groups <- factor(rep(seq_along(parts),lengths(parts)),levels=seq_along(parts))
+  vapply(split(flat,groups),paste0,"",collapse="",USE.NAMES=FALSE)
 }
 v_nfc <- function(x) v_map(x,2L)
+v_fold <- function(x) if (any(grepl("\\p{M}",x,perl=TRUE))) v_nfc(x) else x
 v_plain <- function(x) v_map(x,3L)
 v_encode <- function(x) v_map(x,4L)
 v_decode <- function(x) v_map(x,5L)
@@ -158,7 +183,7 @@ v_quant <- function(x,threshold) {
 }
 v_markov <- function(x,a=1) {
   v_require(length(unique(v_tokens(x)))<=1000L && length(a)==1L && is.finite(a) && a>0)
-  markov(x,a)
+  markov(v_fold(x),a)
 }
 v_path <- function(obs,A,B,p) {
   v_require(identical(dim(A),c(3L,3L)) && is.matrix(B) && nrow(B)==3L && length(p)==3L &&

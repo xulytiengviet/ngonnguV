@@ -19,7 +19,9 @@ export function execute(r,{timeout=20000}={}) {
   try {
     const script=resolve(dir,'v.R');
     writeFileSync(script,r,{mode:0o600});
-    const res=spawnSync(process.env.RSCRIPT||'Rscript',['--vanilla','--encoding=UTF-8',script],{
+    const res=spawnSync(process.env.RSCRIPT||'Rscript',[
+      '--vanilla','-e','source(commandArgs(TRUE)[1], encoding="UTF-8", keep.source=FALSE, echo=FALSE)',script
+    ],{
       timeout,encoding:'utf8',maxBuffer:4*1024*1024,windowsHide:true,
       env:{...process.env,OPENBLAS_NUM_THREADS:'1',OMP_NUM_THREADS:'1'}
     });

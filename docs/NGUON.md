@@ -1,0 +1,17 @@
+# Thành phần và nguồn gốc
+
+| Thành phần | Phiên bản đã đối chiếu | Cách dùng trong V |
+|---|---|---|
+| [R-Trit](https://github.com/xulytiengviet/R-Trit/blob/dbad1d750fbe1b43b09371ed5fd676f09a8f5dd6/r-trit/core.R) | `dbad1d750fbe1b43b09371ed5fd676f09a8f5dd6` | Các hàm đầu tệp đến hết `f1` trong [src/trit.R](../src/trit.R). Giữ mã và ghi nguồn. Phần kiểm tra đầu vào, trình dịch và giao diện V được viết riêng. |
+| [CVNSS4.0](https://github.com/xulytiengviet/CVNSS4.0/blob/f20c1df6258a892e1761caea4b887dd68cff8938/assets/cvnss-converter.js) | `5.0.0-audit-safe` | Bản công khai MIT trong [vendor](../vendor/). Dùng `fromCqn`, `inspectWord`, `candidatesForWord` và `selfTest`. |
+| [ViCore](https://github.com/xulytiengviet/vicore/blob/4d92cb3900cba771e18877ff030d97836b1f123b/specs/integration.v1.json) | `0.3.0` | Đối chiếu nguồn, mã băm và quy ước bảo toàn chuỗi gốc. |
+| [TinyKk](https://github.com/xulytiengviet/TinyKk/blob/3df024c30e4add54f5aefddae32d14ef8875352a/specs/shared-library.v1.json) | `1.1.0` | Đối chiếu danh mục và [quy ước toán](https://github.com/xulytiengviet/TinyKk/blob/3df024c30e4add54f5aefddae32d14ef8875352a/specs/unified-ecosystem.v1.json). V không cấp mã đặc trưng hoặc mã token của mô hình. |
+| [WebR](https://webr.r-wasm.org/v0.6.0/) | `0.6.0` | Tải theo yêu cầu trong trình duyệt, dùng kênh PostMessage theo R-Trit. Bộ chạy WebR không nằm trong kho. |
+
+Bản công khai của bộ chuyển mã có Git blob `1d9d336bf19d8aa59807761cf02f99f35718748e` và SHA-256 `8137cdf0949444f5e7cec215befc9391d768701c9dafc5f93adcf3d0e58ba708`. Bộ kiểm tra đối chiếu dấu vân tay với [hợp đồng R-Trit](https://github.com/xulytiengviet/R-Trit/blob/dbad1d750fbe1b43b09371ed5fd676f09a8f5dd6/r-trit/contract.json). Phiên bản này có 758 dòng gốc, 336 mục bổ sung, 56 nhóm mơ hồ và 5 nhóm va chạm trọng yếu. Cách đọc mặc định là lựa chọn theo quy tắc.
+
+## Phần mềm và ghi công
+
+- Mã ứng dụng V và phần kế thừa R-Trit được phân phối theo [GNU GPL phiên bản 3 hoặc mới hơn](../LICENSE). R-Trit do Long Ngo phát triển. Tệp R sinh ra mang theo mã chạy của thư viện.
+- Bản công khai CVNSS4.0 Converter giữ nguyên [MIT License, Copyright (c) 2025 Long Ngo](../vendor/LICENSE-CVNSS.txt). Tác giả công trình CVNSS4.0 là Kiều Trường Lâm và Trần Tư Bình. Xem [công thức Chữ Việt Nhanh](https://chuvietnhanh.sourceforge.net/TomGonCongThucCVNSS.htm).
+- Mã nguồn và quyền của R, WebR và các gói khác tuân theo giấy phép riêng của từng dự án. Các ví dụ minh họa quy tắc trên ngữ liệu nhỏ, không dùng làm điểm chuẩn chất lượng mô hình.

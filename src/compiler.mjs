@@ -3,10 +3,24 @@ import { cv, functions, version } from './catalog.mjs';
 
 export function quote(s) {
   if (/[\u0000\uD800-\uDFFF]/u.test(s)) fail(null,'Dữ liệu có mã Unicode không hợp lệ');
-  return JSON.stringify(s).replace(/[\u0085\u2028\u2029]/g, c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+  // Keep script lines short. Rscript with --encoding can split a multibyte
+  // character across input buffers. Escape non-ASCII user text as code points.
+  const literal=text=>JSON.stringify(text).replace(/[^\x00-\x7f]/gu,c=>{
+    const n=c.codePointAt(0);
+    return n<=0xffff?'\\u'+n.toString(16).padStart(4,'0'):'\\U'+n.toString(16).padStart(8,'0');
+  });
+  if (s.length<=240) return literal(s);
+  const chunks=[];
+  for(let i=0;i<s.length;) {
+    let end=Math.min(i+240,s.length);
+    if(end<s.length && /[\uD800-\uDBFF]/.test(s[end-1])) end--;
+    chunks.push(literal(s.slice(i,end)));
+    i=end;
+  }
+  return 'paste0(c(\n'+chunks.join(',\n')+'\n), collapse="")';
 }
 function vector(items) {
-  return items.length ? 'c('+items.map(quote).join(',')+')' : 'character()';
+  return items.length ? 'c(\n'+items.map(quote).join(',\n')+'\n)' : 'character()';
 }
 
 // Make portable R files without evaluating JavaScript from R. Limit this table
@@ -14,6 +28,7 @@ function vector(items) {
 function dictionary(strings, used) {
   const convert=['v_encode','v_decode','v_candidates','v_ambiguous','v_exact','v_keep','v_restore'].some(s=>used.has(s));
   const norm=convert || used.has('v_nfc') || used.has('v_plain');
+  const tokenize=['v_tokens','v_count','v_words','v_markov'].some(s=>used.has(s));
   const columns=[[],[],[],[],[],[]];
   const seen=new Set(), forms=new Set();
   function add(word) {
@@ -26,9 +41,9 @@ function dictionary(strings, used) {
     [word,nfc,plain,convert?cv.fromCqn(nfc).cvss:'',info?.selected||'',info?.candidates.join('|')||'']
       .forEach((v,i)=>columns[i].push(v));
   }
-  if (norm) {
+  if (norm || (tokenize && strings.some(s=>/\p{M}/u.test(s)))) {
     for(const s of strings) for(const [word] of s.matchAll(/[\p{L}\p{M}]+/gu)) {
-      if (forms.has(word)) continue;
+      if ((!norm && !/\p{M}/u.test(word)) || forms.has(word)) continue;
       forms.add(word);
       const lower=word.toLowerCase(), first=String.fromCodePoint(lower.codePointAt(0));
       for (const w of new Set([word,lower,word.toUpperCase(),first.toUpperCase()+lower.slice(first.length)])) {
