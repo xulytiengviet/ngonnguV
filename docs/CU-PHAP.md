@@ -1,6 +1,8 @@
-# Quy cách ngôn ngữ V 0.3.0
+# Quy cách ngôn ngữ V 0.4.0
 
-[Trang đầu](../README.md) · [Hai góc nhìn](NGON-NGU.md) · [Từ điển](TU-DIEN.md) · [Mã ví dụ](../examples/)
+[Trang đầu](../README.md) · [Từ điển](TU-DIEN.md) · [Mã ví dụ](../examples/)
+
+Đây là tài liệu chuẩn tắc của dự án ở phiên bản 0.4.0. Chữ ký thư viện được sinh từ [danh mục](../src/catalog.mjs). [Bộ thử](../test/spec.test.mjs) lưu các trường hợp đối chiếu. Khi đặc tả và thực thi khác nhau, ghi nhận sai khác kèm mã tái hiện trước khi thay đổi quy tắc.
 
 ## Đọc chương trình V
 
@@ -55,8 +57,8 @@ in_ra(s, jai_thuak(5))
 
 Lệnh `moig` duyệt dãy, bỏ qua 2 và dừng trước 5. Biến `s` có giá trị 8 sau vòng thứ nhất, sau đó `ki` nâng lên 10. Hàm đệ quy tính giai thừa của 5 bằng 120.
 
-- Khai báo hàm có tên ở cấp ngoài cùng hoặc trong `koib`. Dùng `haml(x) { … }` trong biểu thức để tạo hàm ẩn danh. Phải dùng `traz_ved` để trả một giá trị cụ thể. Đi hết thân hàm trả `rogg`. Đặt tham số có mặc định sau tham số bắt buộc. Biểu thức mặc định có thể dùng tham số đứng trước.
-- Các hàm có thể gọi nhau hoặc tự gọi. Biến được gán trong hàm thuộc phạm vi của hàm. Hàm đọc được biến toàn cục đã được gán trước lúc gọi. R đánh giá đối số khi cần.
+- Khai báo `haml` ở cấp ngoài cùng. Phải dùng `traz_ved` để trả một giá trị cụ thể. Đi hết thân hàm trả `rogg`. Đặt tham số có mặc định sau tham số bắt buộc. Biểu thức mặc định có thể dùng tham số đứng trước.
+- Các hàm có thể gọi nhau hoặc tự gọi. Biến được gán trong hàm thuộc phạm vi của hàm. Hàm đọc được biến toàn cục đã được gán trước lúc gọi. V đánh giá tham số hàm tự định nghĩa theo thứ tự khai báo ngay khi vào hàm, kể cả tham số chưa sử dụng. Biểu thức mặc định được tính tại lần gọi. Biểu thức đối số truyền vào lấy giá trị trong phạm vi bên gọi. Hàm thư viện tuân theo quy tắc đánh giá của R, có thể chỉ đọc đối số khi cần.
 - `neub (p) {…} kac {…}` và `ki (p) {…}` yêu cầu một giá trị logic xác định. Dùng `tatb_caz` hoặc `batb_cil` để thu gọn dãy điều kiện. `chonr` chọn theo từng phần tử.
 - Trình dịch chỉ công nhận biến mới sau một nhánh nếu biến đó được gán ở cả hai phía. Hãy khởi tạo biến tích lũy trước vòng lặp. `tifb` và `zugk` chỉ dùng bên trong vòng lặp.
 
@@ -76,58 +78,99 @@ Kết quả lần lượt là 12 và 4. Tên khối chỉ định một không g
 
 Hằng khai báo ở cấp chương trình hoặc trực tiếp trong thân hàm. Không thể đổi giá trị hằng qua phép gán, chỉ số hoặc biến vòng lặp. Tham số của hàm tạo một tên cục bộ, có thể che tên ngoài. Biến thường dùng phạm vi từ vựng, nhánh và vòng lặp không tạo môi trường R mới. Hàm ẩn danh giữ môi trường khai báo và đọc giá trị của liên kết khi được tính. Hàm do người dùng khai báo có thể truyền vào hàm khác. Lời gọi qua biến dùng đối số theo vị trí và kiểm tra khả năng gọi lúc chạy.
 
-## Văn phạm EBNF
+## Văn phạm và tổ chức chương trình
 
-Ở đây `sep` gồm một hoặc nhiều ký tự xuống dòng hoặc dấu chấm phẩy. Có thể bỏ dấu phân cách trước dấu đóng khối và cuối tệp. Bộ phân tích cho phép xuống dòng trong danh sách tham số, sau toán tử và trước khối.
-
-~~~ebnf
-program    = [sep], [item, {sep, item}], [sep] ;
-item       = module | function | statement ;
-module     = "koib", name, "{", [sep], [function, {sep, function}], [sep], "}" ;
-function   = "haml", name, parameters, block ;
-lambda     = "haml", parameters, block ;
-parameters = "(", [param, {",", param}], ")" ;
-param      = name, [":", expression] ;
-statement  = const | branch | loop | jump | assignment | expression ;
-const      = "hagk", name, "lal", expression ;
-branch     = "neub", "(", expression, ")", block, ["kac", (branch | block)] ;
-loop       = "ki", "(", expression, ")", block | "moig", name, "trogp", expression, block ;
+```ebnf
+program    = statements, EOF ;
+statements = { sep }, [ statement, { sep, { sep }, statement }, { sep } ] ;
+sep        = newline | ";" ;
+statement  = module | function | constant | branch | loop | attempt | jump | assignment | expression ;
+module     = "koib", name, block ;
+constant   = "hagk", name, [ annotation ], "lal", expression ;
+function   = "haml", name, signature, block ;
+lambda     = "haml", signature, block ;
+signature  = "(", [ params ], ")", [ annotation ] ;
+params     = param, { ",", param } ;
+param      = name, [ annotation ], [ ":", expression ] ;
+annotation = "@", contract ;
+branch     = "neub", condition, block, [ "kac", (branch | block) ] ;
+condition  = "(", expression, ")" ;
+loop       = "ki", condition, block | "moig", name, "trogp", expression, block ;
+attempt    = "thuv_laml", block, "batx_loig", "(", name, ")", block ;
 jump       = "traz_ved", expression | "zugk" | "tifb" ;
-assignment = name, [index], "lal", expression ;
-block      = "{", [sep], [statement, {sep, statement}], [sep], "}" ;
-index      = "[", expression, [",", expression], "]" ;
-argument   = [word, ":"], expression ;
-qualified  = name, [".", name] ;
-call       = (qualified | builtin), "(", [argument, {",", argument}], ")" ;
-expression = orExpr, {"|>", call} ;
-orExpr     = andExpr, {"hash", andExpr} ;
-andExpr    = compare, {"val", compare} ;
-compare    = sum, {("==" | "!=" | "<" | ">" | "<=" | ">="), sum} ;
-sum        = product, {("+" | "-"), product} ;
-product    = unary, {("*" | "/" | "%"), unary} ;
-unary      = ("+" | "-" | "kogy"), unary | power ;
-power      = primary, {index}, ["^", unary] ;
-primary    = number | string | literal | qualified | call | lambda | vector | "(", expression, ")" ;
-vector     = "[", [expression, {",", expression}], "]" ;
+assignment = name, [ annotation | index ], "lal", expression ;
+block      = "{", statements, "}" ;
+index      = "[", expression, [ ",", expression ], "]" ;
+argument   = [ word, ":" ], expression ;
+qualified  = name, ".", name ;
+call       = ( word | qualified ), "(", [ argument, { ",", argument } ], ")" ;
+expression = unary, { binary_op, unary } ;
+unary      = ( "+" | "-" | "kogy" ), unary | atom, { index } ;
+atom       = number | string | literal | name | qualified | call | lambda | vector | "(", expression, ")" ;
+vector     = "[", [ expression, { ",", expression } ], "]" ;
 literal    = "dugj" | "sai" | "rogg" | "thiwb" ;
-sep        = (";" | newline), {";" | newline} ;
+word       = segment, { "_", segment } ;
+segment    = lower, { lower }, { digit } ;
+number     = ( digits, [ ".", digits ] | ".", digits ), [ ( "E" | "e" ), [ "+" | "-" ], digits ] ;
+digits     = digit, { digit } ;
+```
+
+- EBNF mô tả chuỗi đơn vị cú pháp. `lower` thuộc a…z, `digit` thuộc 0…9, `string` tuân cú pháp chuỗi JSON. `name` là `word` hợp lệ chưa dành riêng. `contract` là tên trong bảng kiểu. `binary_op` gồm các toán tử hai ngôi ở bảng ưu tiên. Cây biểu thức tuân theo độ ưu tiên ở trên, nên `-2^2` cho −4. Chỉ dấu mũ kết hợp phải. Các toán tử logic theo phần tử đánh giá cả hai vế.
+- Chuẩn hóa CRLF và CR về LF, bỏ BOM đầu tệp, đếm cột theo điểm mã từ 1. Bỏ khoảng trắng ngang và chú thích. Cho phép xuống dòng sau toán tử hai ngôi, sau dấu mở và trước dấu đóng trong danh sách, quanh dấu phẩy, trước khối và trước từ khóa nối khối. Dấu phân cách cuối khối hoặc cuối tệp là tùy chọn.
+- Một tệp tạo một đơn vị chương trình. Thu thập toàn bộ khai báo hàm cấp ngoài trước khi chạy các lệnh còn lại theo thứ tự. Hỗ trợ đệ quy tương hỗ. Có thể truyền tên hàm tự định nghĩa. Bọc hàm thư viện trong hàm ẩn danh trước khi truyền. Thân mô-đun chỉ chứa hàm có tên. Chưa có hệ mô-đun nhập động. Phạm vi cục bộ được tạo ở lần gọi hàm. Đọc biến toàn cục trước khi nó có giá trị gây lỗi khi chạy.
+- Biến mới chỉ dùng được sau phép gán. Sau nhánh hoặc khối thử, giá trị mới chỉ khả dụng nếu hai đường đi đều gán. Vòng lặp không bảo đảm chạy một lần. `zugk` thoát vòng gần nhất, `tifb` chuyển sang lượt kế, `traz_ved` thoát hàm gần nhất. Đường ống `a |> f(b)` được hạ thành `f(a,b)` trước kiểm tra số đối số.
+
+## Kiểu và giá trị
+
+V dùng kiểu động. Khi bỏ `@`, phép gán có thể thay đổi kiểu. Hai phía phép tính theo dãy kế thừa phép nâng kiểu và lặp phần tử của R. Chẳng hạn dãy `[1,"2"]` có hai chuỗi, dãy rỗng `[]` cho `rogg`. Kiểu số dùng số thực hoặc số nguyên của R theo nguồn tạo giá trị. `ciwq(x)` cho tên kiểu theo giá trị hiện tại, ưu tiên tên vô hướng với dãy dài một. Giá trị thiếu đơn cho `thiwb`. Hàm `ciwq_cuaz` trả họ kiểu chung, chẳng hạn `sob` cho cả số và dãy số. Hàm `civq_ciwq` so họ kiểu với một mẫu. Dùng `@` khi cần giới hạn hình dạng hoặc miền giá trị.
+
+| Tên hợp đồng | Miền chấp nhận |
+|---|---|
+| `sob` | Một số hữu hạn |
+| `chuw` | Một chuỗi UTF-8 |
+| `lalf_lij` | Một giá trị logic đúng hoặc sai |
+| `zays_sob` | Dãy số hữu hạn, không có chiều ma trận |
+| `zays_chuw` | Dãy chuỗi không thiếu |
+| `zays_lalf_lij` | Dãy logic không thiếu |
+| `bagz_sob` | Ma trận số hữu hạn |
+| `zahp_sakj` | Danh sách |
+| `rogg` | Giá trị rỗng NULL |
+
+Khai báo `@` ngay sau tên hằng, sau tham số, sau dấu đóng danh sách tham số cho kết quả, hoặc tại lần gán đầu ở cấp chương trình hay trực tiếp trong thân hàm. Giữ hợp đồng qua lần gán tiếp theo và thao tác sửa phần tử. Một giá trị vô hướng cũng thỏa hợp đồng dãy tương ứng. Kiểm tra hằng số, chuỗi và hằng logic khi dịch nếu biết chắc khác kiểu. Những biểu thức còn lại được kiểm tra khi chạy sau khi tính giá trị. V không tự ép kiểu để thỏa hợp đồng. Ví dụ sau trả 12.
+
+~~~text
+haml f(x @ sob, i @ sob: x+1) @ sob {
+  traz_ved x*i
+}
+in_ra(f(3))
 ~~~
 
-`word` là đơn vị tên phù hợp với quy tắc từ vựng ở trên, `name` loại trừ từ khóa và tên thư viện. `builtin` lấy từ [từ điển](TU-DIEN.md). Số có thể dùng phần mũ thập phân. Từ khóa `haml` có tên là khai báo và theo ngay bởi ngoặc là biểu thức. Điều kiện phạm vi, vị trí hằng, số lượng đối số và ngữ cảnh điều khiển được [trình dịch](../src/compiler.mjs) kiểm tra sau [bộ phân tích](../src/parser.mjs). Toán hạng bên phải đường ống phải cho một nút gọi hàm.
+## Xử lý lỗi
 
-## Kiểu động và lỗi
+Lỗi tĩnh có mã, dòng và cột. Các lỗi chạy mang vị trí câu lệnh V dạng `V[n]`. Biểu thức `thuv(x, y)` chỉ tính y khi x gặp lỗi có thể bắt. Khối `thuv_laml` bắt lỗi lúc chạy và cung cấp bản ghi chi tiết. Tên lỗi trong `batx_loig` phải mới và chỉ dùng trong nhánh xử lý. Các phép gán đã hoàn tất trước lỗi được giữ lại. Khối xử lý có thể phát sinh lỗi cho khối ngoài. Không hoàn nguyên tác dụng đã xảy ra. Lỗi cú pháp, hủy worker, hết thời gian, giới hạn tài nguyên `E_LIMIT` và yêu cầu bổ sung từ điển `E_DICT` đi qua khối bắt lỗi.
 
-| Kết quả của `ciwq_cuaz` | Nghĩa | Ví dụ |
-|---|---|---|
-| `sob` | Số nguyên hoặc số thực, đơn hoặc dãy | `[1,2]` |
-| `chuw` | Văn bản UTF-8 | `"Việt"` |
-| `lalf_lij` | Logic | `dugj`, `thiwb` |
-| `ma_tranf` | Ma trận | `tam_fany([1])` |
-| `zahp_sakj` | Danh sách | `zahp_sakj(3, "a")` |
-| `haml` | Hàm tự định nghĩa | `haml(x) { traz_ved x }` |
-| `rogg` | Giá trị NULL | `rogg`, `[]` |
+~~~text
+thuv_laml {
+  baoj_loig("Thiếu ngữ liệu")
+} batx_loig(e) {
+  in_ra(mas_loig(e), zogl_loig(e), loik_loig(e))
+}
+~~~
 
-`civq_ciwq(x, 0)` trả x khi nhãn kiểu bằng nhãn của số 0. Dùng riêng `demb`, `sob_hagl` và kiểm tra miền nếu cần giới hạn chiều hay giá trị. `thuv(x, y)` chỉ tính y khi x phát sinh lỗi đánh giá. Ví dụ `thuv(mas_sob("Việt!"), -1)` cho −1. Lỗi cú pháp hoặc tên lạ vẫn chặn biên dịch. Cảnh báo như ép chữ sai thành giá trị thiếu cần kiểm tra bằng `bir_thiwb`. Không ghi bí mật trong tệp nguồn hoặc dữ liệu xuất.
+| Mã | Ý nghĩa |
+|---|---|
+| `E_SYNTAX` | Phân tích, tên hoặc chữ ký lời gọi không hợp lệ |
+| `E_TYPE` | Sai kiểu, hợp đồng hoặc điều kiện đơn |
+| `E_DATA`, `E_INDEX`, `E_BASE27` | Dữ liệu, vị trí hoặc bảng chữ không hợp lệ |
+| `E_ASSERT`, `E_USER` | Kiểm tra thất bại hoặc lỗi do chương trình phát ra |
+| `E_RUNTIME` | Lỗi còn lại từ bộ chạy R |
+| `E_LIMIT`, `E_DICT` | Giới hạn tính toán hoặc cần thêm mục từ |
+
+## Bộ nhớ và thực thi đồng thời
+
+- Mỗi lần chạy dùng môi trường R cục bộ. Chia sẻ giá trị khi đọc và sao chép khi thay đổi theo quy tắc của R. Sửa phần tử kiểm tra chỉ số, tạo kết quả rồi kiểm tra hợp đồng trước khi gán lại. Không cho ghi vượt độ dài hiện tại. Đọc một chỉ số theo quy ước R có thể trả giá trị thiếu. Bộ thu gom rác của R và JavaScript quản lý vùng nhớ riêng. V không cung cấp địa chỉ bộ nhớ cho mã người dùng.
+- Mỗi chương trình tuần tự. Giao diện web nhận 1–32 dòng có nội dung, bỏ dòng trắng, dùng tối đa hai worker WebR độc lập. Các dòng số lẻ và chẵn chạy trên hai worker, mỗi worker xử lý lần lượt. Các lần chạy lại do bổ sung từ điển ở cùng worker. Trả văn bản theo thứ tự các dòng có nội dung. Gặp lỗi dừng cả lô, bỏ kết quả dở dang. Hủy chương trình đóng các worker. Không chia sẻ biến V, không có luồng tự tạo trong ngôn ngữ. Chế độ một lần chạy mới cung cấp WAV.
+- Giới hạn một triệu bước ở tổng số lượt kiểm tra vòng `ki`, lượt lặp `moig` và lần vào hàm người dùng. Giới hạn một triệu phần tử áp dụng tại các điểm gán, đọc và một số phép tạo dãy. Bảng trit nhận tối đa 333.333 số. Đây là giới hạn từng thao tác, bộ chạy vẫn có thể hết bộ nhớ vì kết quả trung gian lớn.
 
 ## Quốc ngữ và CVNSS4.0
 
@@ -137,10 +180,10 @@ Viết bản nháp theo ngữ pháp V, ví dụ `hàm thống_kê(câu, cỡ: 2)
 
 ## Biên dịch và chạy
 
-1. Bộ phân tích tách đơn vị cú pháp, ghi dòng và cột, tạo cây cú pháp. Trình dịch kiểm tra tên, phạm vi và chữ ký rồi sinh R từ các nút được hỗ trợ. Tên do người dùng đặt có tiền tố nội bộ. Nội dung chuỗi được trích dẫn riêng.
+1. Mô-đun WebAssembly biên dịch từ Vlang sinh bảng ký hiệu Base27, bảng ba trit và bảng ghép hai phần dư. Trình dịch nhúng các bảng vào chương trình R. Bộ phân tích tách đơn vị cú pháp, ghi dòng và cột, tạo cây cú pháp. Trình dịch kiểm tra tên, phạm vi và chữ ký rồi sinh R từ các nút được hỗ trợ. Tên do người dùng đặt có tiền tố nội bộ. Nội dung chuỗi được trích dẫn riêng.
 2. Chỉ khi dùng chuyển mã, trình dịch lập bảng từ vựng cho chuỗi trong chương trình và đầu vào được đọc. Cột nguyên văn, NFC, dạng bỏ dấu, mã, cách đọc mặc định và danh sách ứng viên được giữ riêng. Dữ liệu đưa vào bản dịch có thể đọc lại. Cần kiểm tra trước khi chia sẻ tệp `.R`.
-3. `chayr` và WebR có thể dịch lại khi thao tác cắt hoặc ghép tạo tiếng mới ngoài bảng. Mỗi lần bổ sung tối đa 64 dạng, tối đa 7 lần bổ sung. Các lần thử dùng môi trường riêng và chỉ trả kết quả cuối cùng. Nếu vẫn thiếu, chia nhỏ đầu vào. Để xuất cả bảng đã bổ sung, chạy trước khi tải `.R` hoặc dùng `zikr --chayr`. Tùy chọn này thực thi chương trình.
-4. Trên máy, Node gọi `Rscript --vanilla`. Trên trình duyệt, WebR chạy trong worker. Mỗi lần chạy tách riêng biến V. Biểu đồ áp dụng cho kết quả dạng tên và số không âm phân cách bằng tab, tối đa 500 hàng.
+3. `chayr` và WebR có thể dịch lại khi thao tác cắt hoặc ghép tạo tiếng mới ngoài bảng. Mỗi lần bổ sung tối đa 64 dạng, tối đa 7 lần bổ sung. Các lần thử dùng môi trường riêng và chỉ trả kết quả cuối cùng. Nếu vẫn thiếu, chia nhỏ đầu vào. Để xuất cả bảng đã bổ sung, dùng `zikr --chayr` trên dòng lệnh. Tùy chọn này thực thi chương trình.
+4. Trên máy, Node gọi `Rscript --vanilla`. Lệnh `loy` cấp từ 1 đến 4 tiến trình cho tối đa 100 tệp, giữ thứ tự tệp khi xuất. Trên Linux x86-64, tùy chọn `--vlang` dùng bốn phép tính qua cầu nối C. Trên trình duyệt, WebR chạy trong worker. Mỗi lần chạy tách riêng biến V. Biểu đồ áp dụng cho kết quả dạng tên và số không âm phân cách bằng tab, tối đa 500 hàng.
 
 ## Dữ liệu và âm thanh trong giáo trình
 
@@ -153,4 +196,4 @@ Viết bản nháp theo ngữ pháp V, ví dụ `hàm thống_kê(câu, cỡ: 2)
 
 Tệp mã tối đa 131.072 và dữ liệu tối đa 524.288 đơn vị UTF-16. Bảng chuyển mã có tối đa 80.000 dạng. Giới hạn chờ chạy R trên máy là 20 giây với bộ đệm 4 MiB. Trình duyệt dừng sau 60 giây kể cả tải WebR. Ma trận chuyển Markov giới hạn 1.000 tiếng riêng biệt. Khoảng cách sửa giới hạn tích hai độ dài ở 4 triệu. Các giới hạn này dành cho bài thực hành. Chỉ thực thi chương trình đã đọc và tin cậy.
 
-Ba trit dùng miền 0 đến 26. Mỗi hàng mã hóa một số `d = 9(t₀+1) + 3(t₁+1) + (t₂+1)`. Với `a = x mod 4` và `b = x mod 27`, phép ghép `x = (81a + 28b) mod 108` có miền từ 0 đến 107. Riêng cặp `mas_sob` và `cij_hiwf` áp dụng bảng chữ a…z và dấu cách của bài 040. Viterbi dùng ba trạng thái −1, 0, 1, chỉ số quan sát bắt đầu từ 1 và mỗi hàng ma trận xác suất có tổng 1.
+Ba trit dùng miền 0 đến 26. Mỗi hàng mã hóa một số `d = 9(t₀+1) + 3(t₁+1) + (t₂+1)`. Với `a = x mod 4` và `b = x mod 27`, phép ghép `x = (81a + 28b) mod 108` có miền từ 0 đến 107. Hàm `coo_sob` gán a…z cho 0…25 và dấu cách cho 26. `tuk_coo_sob` đảo phép gán này. Chuỗi viết hoa, chữ số và dấu câu cần được xử lý riêng trước khi đổi. Viterbi dùng ba trạng thái −1, 0, 1, chỉ số quan sát bắt đầu từ 1 và mỗi hàng ma trận xác suất có tổng 1.

@@ -2,12 +2,14 @@
 
 Bảng này được sinh từ danh mục thực thi bằng bộ chuyển mã 5.0.0-audit-safe. Dấu `?` chỉ đối số có thể bỏ qua. Dấu `…` cho phép nhiều đối số theo vị trí. Hai ký hiệu này chỉ dùng trong tài liệu.
 
-## 19 từ khóa
+## 21 từ khóa
 
 | V | Quốc ngữ | Cách dùng |
 |---|---|---|
 | `hagk` | hằng | Khai báo tên chỉ gán một lần |
 | `koib` | khối | Nhóm các hàm trong không gian tên |
+| `thuv_laml` | thử làm | Chạy khối có thể phát sinh lỗi |
+| `batx_loig` | bắt lỗi | Xử lý lỗi trong khối thử |
 | `haml` | hàm | Khai báo hàm |
 | `traz_ved` | trả về | Trả kết quả của hàm |
 | `lal` | là | Gán giá trị |
@@ -26,7 +28,7 @@ Bảng này được sinh từ danh mục thực thi bằng bộ chuyển mã 5.
 | `hash` | hoặc | Tuyển theo phần tử |
 | `kogy` | không | Phủ định |
 
-## 132 hàm
+## 137 hàm
 
 ### Dữ liệu
 
@@ -199,6 +201,16 @@ Bảng này được sinh từ danh mục thực thi bằng bộ chuyển mã 5.
 |---|---|---|
 | `bamo(chuw)` | băm | Băm chuỗi UTF-8 bằng SHA-256 |
 | `bamo_coj_koaj(chuw, koaj)` | băm có khóa | HMAC-SHA-256 với khóa minh họa |
+
+### Hợp đồng kiểu và lỗi
+
+| Chữ ký V | Tên Quốc ngữ | Công dụng |
+|---|---|---|
+| `ciwq(jaj_trir)` | kiểu | Tên kiểu hiện tại, ưu tiên giá trị đơn |
+| `baoj_loig(loik)` | báo lỗi | Báo lỗi do chương trình yêu cầu |
+| `mas_loig(loig)` | mã lỗi | Mã ổn định của lỗi đã bắt |
+| `zogl_loig(loig)` | dòng lỗi | Số dòng phát sinh lỗi |
+| `loik_loig(loig)` | lời lỗi | Nội dung chẩn đoán lỗi đã bắt |
 
 ### Ngôn ngữ V
 

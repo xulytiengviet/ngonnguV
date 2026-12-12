@@ -8,7 +8,7 @@ export const paths=[
       'Trình phân tích tạo cây cú pháp trừu tượng (AST). Xuống dòng hoặc dấu chấm phẩy phân cách lệnh. Ngoặc nhọn tạo thân hàm, nhánh hay vòng lặp. Ví dụ x |> f(2) được hạ thành f(x, 2) ngay trên cây.',
       'Thử đổi dấu ngoặc trong một lời gọi. Xem số dòng và cột rồi sửa trước khi chạy. Cây hiển thị là cây sau khi xử lý đường ống, còn bảng từ vựng vẫn giữ dấu |> ban đầu.'],
     ['ngu-nghia','Ngữ nghĩa','ham',
-      'Các hàm có tên được đăng ký trước khi chạy lệnh chính. Phép gán lal ghi vào môi trường hiện tại. Lời gọi tạo môi trường con, đối số được R tính khi cần. traz_ved trả giá trị. Hàm đi hết thân mà chưa trả về cho kết quả rogg.',
+      'Các hàm có tên được đăng ký trước khi chạy lệnh chính. Phép gán lal ghi vào môi trường hiện tại. Lời gọi tạo môi trường con, hàm do người dùng định nghĩa tính đối số theo thứ tự khai báo khi vào hàm. traz_ved trả giá trị. Hàm đi hết thân mà chưa trả về cho kết quả rogg.',
       'Hai hàm do taor(3) và taor(7) tạo ra giữ hai môi trường riêng. Cùng đối số 1, chúng trả 4 và 8. Có thể đọc phần mã R sinh ra để xem nơi tạo môi trường.'],
     ['ngu-dung','Ngữ dụng','va-cham',
       'Giữ nguyên chuỗi Quốc ngữ cùng mã khi phải phục hồi chính tả. Chọn đơn vị tiếng, từ hoặc ký tự trước khi chấm lỗi. Với “sẽ” và “soec”, mã “ses” không đủ để biết bản gốc.',
@@ -16,7 +16,7 @@ export const paths=[
   ]},
   {name:'Thành phần thực tế',rows:[
     ['kieu','Hệ thống kiểu','kieu',
-      'V có kiểu động. Trình dịch kiểm tra tên, số đối số và phạm vi. R xác định kiểu giá trị khi chạy. ciwq_cuaz trả nhãn kiểu. civq_ciwq(x, 0) đòi x có kiểu số và trả lại x. sagp_sob và sagp_chuw ép kiểu theo R.',
+      'V có kiểu động với chín hợp đồng kiểu tùy chọn. Viết x @ sob lal 3 để ràng buộc x là số hữu hạn. ciwq(x) cho biết kiểu chi tiết. Trình dịch kiểm tra tên, số đối số và phạm vi. R xác định kiểu giá trị khi chạy. ciwq_cuaz trả nhãn kiểu. civq_ciwq(x, 0) đòi x có kiểu số và trả lại x. sagp_sob và sagp_chuw ép kiểu theo R.',
       'Dãy cùng kiểu dùng một nhãn cho cả dãy. [1,"2"] được nâng thành dãy chữ. Kích thước, miền trit và giá trị thiếu cần kiểm tra riêng. Không suy luận kiểu tĩnh cho toàn chương trình.'],
     ['toan-tu','Biểu thức và toán tử','nhanh',
       'Phép ^ kết hợp phải. -2^2 bằng -4. Dùng % để lấy dư, == để so sánh và lal để gán. val và hash là phép logic theo phần tử. Toán tử |> chuyển kết quả sang vị trí đối số đầu.',
@@ -35,18 +35,18 @@ export const paths=[
       'Các hàm trong khối đều truy cập được qua tên đầy đủ. Chưa có nhập tệp, lớp, giao diện kiểu, generic hay trình quản lý gói V riêng. Gói R bên dưới do môi trường R quản lý.'],
     ['loi','Xử lý lỗi','kieu',
       'Trình dịch báo dòng và cột khi gặp lỗi từ vựng, cú pháp, tên hoặc đối số. Lỗi lúc chạy mang dấu V[dòng]. thuv(x, y) chỉ tính y khi việc tính x phát sinh lỗi. civq_tra kiểm tra một mệnh đề.',
-      'Cảnh báo và giá trị thiếu không tự trở thành ngoại lệ. thuv không đảo ngược dữ liệu đã in, không bắt lỗi biên dịch và để tín hiệu bổ sung từ điển đi tiếp đến trình dịch.'],
+      'thuv_laml { … } batx_loig(e) { … } cho phép lấy mã lỗi, số dòng và thông báo. Cả hai cách xử lý đều để lỗi biên dịch, giới hạn tài nguyên và yêu cầu bổ sung từ điển đi tiếp.'],
     ['dong-thoi','Đồng thời và xử lý theo lô','lo',
       'Lệnh loy 2 a.v b.v chạy tối đa hai tiến trình đồng thời. Mỗi tệp có môi trường R riêng. Công cụ thu kết quả theo thứ tự tệp, giữ mã thoát lỗi nếu bất kỳ tệp nào thất bại. Cho phép 1–4 tiến trình và tối đa 100 tệp.',
-      'Một chương trình V chạy tuần tự. Cột của bảng là đơn vị tính trong các hàm theo lô. Lời gọi Vlang đồng bộ trong tiến trình R. WebR dùng worker. Chưa có cú pháp tạo luồng, async/await hay actor trong V.'],
+      'Một chương trình V chạy tuần tự. Cột của bảng là đơn vị tính trong các hàm theo lô. Lời gọi Vlang đồng bộ trong tiến trình R. Chạy lô trên web nhận 1–32 dòng, chia cho tối đa hai worker WebR và xuất đúng thứ tự. Nếu có lỗi, cả lô dừng. Chưa có cú pháp tạo luồng, async/await hay actor trong V.'],
     ['runtime','Môi trường thực thi','lo',
       'Trình dịch JavaScript chuyển mã V thành R. Trên máy dùng Rscript. Trong trình duyệt dùng WebR. R quản lý đối tượng và thu gom bộ nhớ. Với --vlang, R gọi hàm đã đăng ký qua .Call và lớp C trên Linux x86-64.',
-      'Lõi Vlang đọc i32 và f64, ghi vào bộ đệm do R cấp rồi trả quyền điều khiển. bof_tihj() báo chế độ phiên. Bản xuất .R dùng được độc lập. Chưa có VM riêng hoặc thư viện Vlang chạy trong trình duyệt.'],
+      'Lõi Vlang đọc i32 và f64, ghi vào bộ đệm do R cấp rồi trả quyền điều khiển. bof_tihj() báo chế độ phiên. Trong trình duyệt, mô-đun WebAssembly biên dịch từ Vlang tạo bảng Base27, trit và CRT108 trước khi WebR chạy.'],
     ['thu-vien','Thư viện chuẩn','base27',
       'Hàm zuw_liwf đọc đầu vào, in_ra ghi kết quả. Các nhóm hàm gồm dãy, danh sách, ma trận, văn bản, CVNSS4.0, trit, thống kê, gán nhãn và âm thanh. Mỗi hàm có chữ ký trong từ điển.',
       'mas_sob nhận a…z và dấu cách ASCII của bài 040. cij_hiwf ghép số thành chuỗi. tam_fany chuyển số 0…26 thành ba trit. Mã có chữ hoa hoặc dấu câu cần quy ước xử lý riêng. Chương trình V không có hàm truy cập mạng hay đọc tệp tùy ý.'],
     ['cong-cu','Công cụ và hệ sinh thái','base27',
       'Dùng sodj để kiểm tra tĩnh, cayy để xem cây JSON, cano_led để căn lề, tra để tra chữ ký, doiq để chuyển bản nháp và zikr để xuất R. Chạy bằng chayr. Hệ thống đánh dấu dòng, hỗ trợ xem mã R và kiểm tra mẫu.',
-      'Dùng npm test để kiểm thử, npm run build để tạo lại tài liệu và ví dụ. Công cụ đồng bộ đối chiếu SHA-256 với nguồn R-Trit đã ghim. Chưa có trình gỡ lỗi dừng từng lệnh hay bộ cài gói V.']
+      'Dùng npm test để kiểm thử, npm run build để tạo lại tài liệu và ví dụ. Công cụ đồng bộ đối chiếu SHA-256 với phiên bản lõi đã ghim. Chưa có trình gỡ lỗi dừng từng lệnh hay bộ cài gói V.']
   ]}
 ];

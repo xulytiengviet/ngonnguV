@@ -1,5 +1,5 @@
-# V · runtime on base R. The compiler includes trit.R, runtime.R and study.R.
-v_bad <- function() stop("Giá trị không hợp lệ", call.=FALSE)
+# V · runtime on base R. The compiler includes trit.R, runtime.R, study.R and contracts.R.
+v_bad <- function() v_raise("E_DATA","Giá trị không hợp lệ")
 v_require <- function(x) { if (!isTRUE(x)) v_bad() }
 v_nat <- function(n, zero=FALSE) {
   v_require(is.numeric(n) && length(n)==1L && is.finite(n) &&
@@ -8,11 +8,11 @@ v_nat <- function(n, zero=FALSE) {
 }
 v_test <- function(x) {
   if (!is.logical(x) || length(x)!=1L || is.na(x))
-    stop("Điều kiện cần một giá trị đúng hoặc sai",call.=FALSE)
+    v_raise("E_TYPE","Điều kiện cần một giá trị đúng hoặc sai")
   x
 }
 v_assert <- function(x) {
-  if (!v_test(x)) stop("Kiểm tra thất bại",call.=FALSE)
+  if (!v_test(x)) v_raise("E_ASSERT","Kiểm tra thất bại")
   invisible(TRUE)
 }
 v_out <- function(...) {
@@ -174,15 +174,15 @@ v_crt <- function(x) {
   crt(x)
 }
 v_crt_back <- function(m) {
-  v_require(is.matrix(m) && ncol(m)==2L && all(m[,1] %in% 0:3) && all(m[,2] %in% 0:26))
-  crt_back(m)
+  v_require(is.matrix(m) && is.numeric(m) && ncol(m)==2L && all(m[,1] %in% 0:3) && all(m[,2] %in% 0:26))
+  as.vector(v_pair[cbind(m[,1]+1L,m[,2]+1L)])
 }
 v_quant <- function(x,threshold) {
   v_require(length(threshold)==1L && is.finite(threshold) && threshold>=0)
   ifelse(abs(x)>=threshold,sign(x),0)
 }
 v_markov <- function(x,a=1) {
-  v_require(length(unique(v_tokens(x)))<=1000L && length(a)==1L && is.finite(a) && a>0)
+  v_require(is.character(x) && length(unique(unlist(lapply(x,v_tokens),use.names=FALSE)))<=1000L && length(a)==1L && is.finite(a) && a>0)
   markov(v_fold(x),a)
 }
 v_path <- function(obs,A,B,p) {
@@ -212,11 +212,11 @@ v_type <- function(x) {
 }
 v_expect <- function(x,template) {
   if(v_type(x)!=v_type(template))
-    stop(paste("Cần kiểu",v_type(template),"nhưng nhận",v_type(x)),call.=FALSE)
+    v_raise("E_TYPE",paste("Cần kiểu",v_type(template),"nhưng nhận",v_type(x)))
   x
 }
 v_callable <- function(f) {
-  if(!is.function(f)) stop("Cần một hàm",call.=FALSE)
+  if(!is.function(f)) v_raise("E_TYPE","Cần một hàm")
   f
 }
 v_each <- function(xs,f) {
@@ -227,7 +227,7 @@ v_try <- function(value,fallback) {
   line <- v_loc$line
   tryCatch(value,error=function(e) {
     # Recompilation is an internal signal and must reach the compiler.
-    if(grepl("V_DICT[",conditionMessage(e),fixed=TRUE)) stop(e)
+    v_handle(e)
     v_loc$line <- line
     fallback
   })

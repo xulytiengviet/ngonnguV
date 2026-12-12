@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f7f3">
+<title>Kiểm chứng · Ngôn ngữ V</title>
+<link rel="icon" href="web/v.svg">
+<link rel="stylesheet" href="web/style.css">
+<link rel="stylesheet" href="web/audit.css">
+</head>
+<body class="audit">
+<header><div class="wrap header">
+  <a class="brand" href="./"><img src="web/v.svg" width="37" height="37" alt=""><span data-t="Ngôn ngữ V">Wony wuw V</span></a>
+  <a class="back" href="./" data-t="Trình soạn thảo"></a>
+  <div class="lang"><button id="vMode">CVNSS4.0</button><button id="qMode">Quốc ngữ</button></div>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <div class="kicker"><span class="bar"></span> V <span id="version"></span> <b>·</b> WebAssembly</div>
+      <h1><span data-t="Kiểm chứng bản phát hành"></span><span class="dot">.</span></h1>
+    </div>
+    <svg id="signal" aria-hidden="true" viewBox="0 0 490 106"></svg>
+  </section>
+  <section class="proof">
+    <div class="proofmain">
+      <div class="caption">RSA-PSS 3072 <b>·</b> SHA-256</div>
+      <h2 class="state" id="signatureState" role="status"></h2>
+      <p id="scope"></p>
+      <label for="digest" data-t="Mã băm của danh mục"></label>
+      <output id="digest">…</output>
+      <details>
+        <summary data-t="Dấu vân tay khóa công khai"></summary>
+        <output id="key"></output>
+        <p data-t="Khóa riêng cho bản phát hành này. Đối chiếu dấu vân tay với bản đã nhận qua một kênh tin cậy. Chữ ký không xác thực danh tính tác giả."></p>
+      </details>
+      <div class="links">
+        <a href="release/manifest.json" data-t="Danh mục"></a>
+        <a href="release/SHA256SUMS">SHA256SUMS</a>
+        <a href="release/public.pem" download data-t="Khóa công khai"></a>
+        <a href="release/signature.b64" download data-t="Chữ ký"></a>
+      </div>
+    </div>
+    <div class="webcheck">
+      <h2 data-t="Tệp trên trang"></h2>
+      <p data-t="Đọc lại các tệp ứng dụng và so sánh từng mã băm với danh mục đã ký."></p>
+      <progress id="progress" max="1" value="0"></progress>
+      <div id="filesState" role="status"></div>
+      <button id="verify" disabled data-t="Kiểm tra tệp"></button>
+      <p class="muted"><strong>WebR 0.6.0</strong> <span data-t="được tải riêng khi chạy và nằm ngoài phạm vi chữ ký."></span></p>
+    </div>
+  </section>
+  <section class="standard">
+    <div class="sectionTitle">
+      <h2 data-t="Bảy nhóm đặc tả"></h2>
+      <a href="https://github.com/xulytiengviet/ngonnguV/blob/main/docs/KIEM-TOAN.md" data-t="Báo cáo kiểm toán"></a>
+    </div>
+    <ol id="features"></ol>
+    <p class="muted"><a href="https://www.tiobe.com/tiobe-index/programminglanguages_definition/">TIOBE</a> <span data-t="đo độ phổ biến. Bảng trên mô tả năng lực kỹ thuật của dự án. Chưa có xác nhận xếp hạng."></span></p>
+  </section>
+  <section class="machine" id="machine">
+    <div>
+      <div class="caption">V01 <b>·</b> WebR</div>
+      <h2 data-t="Máy hai ngăn xếp"></h2>
+      <p data-t="Cộng một vào chuỗi nhị phân, kể cả khi cần thêm một ô bên trái. Thử bốn chữ số một để quan sát nhớ qua toàn bộ dãy."></p>
+      <a href="examples/spec/may.v" data-t="Xem mã nguồn"></a>
+    </div>
+    <form id="machineForm">
+      <label for="bits" data-t="Số nhị phân"></label>
+      <div class="try"><input id="bits" value="1011" maxlength="128" required pattern="[01]{1,128}" inputmode="numeric"><button id="compute" disabled data-t="Chạy mã"></button></div>
+      <output id="answer" role="status"></output>
+    </form>
+  </section>
+  <footer><span>Long Ngo <b>·</b> CVNSS4.0</span><a href="./" data-t="Trở về trình soạn thảo"></a></footer>
+</main>
+<noscript>Bật JavaScript để kiểm tra chữ ký trong trình duyệt.</noscript>
+<script type="module" src="web/audit.mjs"></script>
+</body>
+</html>

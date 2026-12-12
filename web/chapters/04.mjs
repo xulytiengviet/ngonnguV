@@ -196,15 +196,15 @@ export default [
     "repo": "Tokenizer",
     "problem": "Chuyển từng chữ trong mã tizb của “tiếng” thành ba trit rồi đọc ngược đúng thứ tự.",
     "steps": [
-      "Quy ước riêng cho bài học gồm a…z và khoảng trắng tương ứng chỉ số 0…26. Tách chỉ số thành ba cột rồi trừ 1.",
+      "Hạ chữ hoa, chuyển sang CVNSS4.0 rồi dùng bảng Base27 do Vlang tạo. Chữ a đến z mang số 0 đến 25, khoảng trắng là 26. Mỗi chữ số cho ba trit.",
       "Chuyển vị trước khi trải phẳng vì R đọc theo cột. Gom lại theo hàng, cộng 1 và nhân trọng số để tìm ký hiệu."
     ],
     "answer": "Bốn ký hiệu tạo 12 trit. Đây là bảng chữ cái minh họa, cần biết bảng thực tế và quy ước khung khi trao đổi với ứng dụng khác.",
     "try": "Mã hóa “tizb vidf” có khoảng trắng. Thử bỏ phép chuyển vị và tìm vị trí bị sai đầu tiên.",
     "chapter": 3,
     "file": "040.v",
-    "code": "mas lal mas_hoaj(zuw_liwf(\"tiếng\"))\nx lal mas_sob(mas)\nbof lal tam_fany(x)\nsogj lal sagp_sob(chylq_vir(bof))\ndocr lal tuk_tam_fany(ma_tranf(sogj, demb(x), 3))\nin_ra(mas, sogj, demb(sogj))\ncivq_tra(cij_hiwf(docr) == mas)\nin_ra(cij_hiwf(docr))\n",
-    "cqn": "mã là mã_hóa(dữ_liệu(\"tiếng\"))\nx là mã_số(mã)\nbộ là tam_phân(x)\nsóng là sang_số(chuyển_vị(bộ))\nđọc là từ_tam_phân(ma_trận(sóng, đếm(x), 3))\nin_ra(mã, sóng, đếm(sóng))\nkiểm_tra(ký_hiệu(đọc) == mã)\nin_ra(ký_hiệu(đọc))\n",
+    "code": "mas lal mas_hoaj(chuw_thuzk(zuw_liwf(\"tiếng\")))\nx @ zays_sob lal mas_sob(mas)\nbof lal tam_fany(x)\nsogj lal sagp_sob(chylq_vir(bof))\ndocr lal tuk_tam_fany(ma_tranf(sogj, demb(x), 3))\nin_ra(mas, sogj, demb(sogj))\ncivq_tra(cij_hiwf(docr) == mas)\nin_ra(cij_hiwf(docr))\n",
+    "cqn": "mã là mã_hóa(chữ_thường(dữ_liệu(\"tiếng\")))\nx @ dãy_số là mã_số(mã)\nbộ là tam_phân(x)\nsóng là sang_số(chuyển_vị(bộ))\nđọc là từ_tam_phân(ma_trận(sóng, đếm(x), 3))\nin_ra(mã, sóng, đếm(sóng))\nkiểm_tra(ký_hiệu(đọc) == mã)\nin_ra(ký_hiệu(đọc))\n",
     "data": "",
     "fallback": "tiếng",
     "sound": false,

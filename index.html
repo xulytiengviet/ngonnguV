@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f8f4">
-<meta name="description" content="100 bài toán xử lý tiếng Việt bằng ngôn ngữ V theo R-Trit. Viết chương trình bằng CVNSS4.0, biên dịch sang R và phân tích tiếng Việt ngay trên trình duyệt.">
+<meta name="description" content="100 bài toán xử lý tiếng Việt bằng ngôn ngữ V với CVNSS4.0, Vlang và Base27. Chạy trên trình duyệt bằng WebAssembly.">
 <title>Wony wuw V · 100 bài toán · CVNSS4.0</title>
 <link rel="icon" href="web/v.svg">
 <link rel="stylesheet" href="web/style.css">
@@ -22,7 +22,7 @@
 <main class="wrap">
   <section class="hero">
     <div>
-      <div class="kicker"><span class="bar"></span>V <span id="version"></span> <b>·</b> R-TRIT <b>·</b> <span data-t="10 chương">10 chugw</span></div>
+      <div class="kicker"><span class="bar"></span>V <span id="version"></span> <b>·</b> Base27 <b>·</b> <span data-t="10 chương">10 chugw</span></div>
       <h1><span data-t="Xử lý tiếng Việt">Xuv lij tizb Vidf</span><span class="dot">.</span></h1>
       <a id="spec-link" href="dac-ta.html"><span data-t="Đặc tả và thực hành">Đặc tả và thực hành</span> <span>R + Vlang + CVNSS4.0 + Base27</span> ↗</a>
     </div>
@@ -46,7 +46,7 @@
       </label>
       <button class="icon reset" id="reset" data-tip="Đặt lại bài"><i data-i="undo"></i></button>
       <div class="spacer"></div>
-      <button class="export" id="export"><i data-i="download"></i><span data-t="Tải">Taiz</span> .R</button>
+      <button class="batch" id="batch" aria-haspopup="dialog" data-tip="Chạy mỗi dòng thành một tác vụ riêng"><i data-i="layers"></i><span data-t="Chạy lô">Chayr loy</span></button>
       <button id="run"><i data-i="play"></i><span id="runText" data-t="Chạy mã">Chayr mas</span><kbd>Ctrl ↵</kbd></button>
     </div>
     <div class="question" id="question">
@@ -104,7 +104,7 @@
         </div>
         <div class="lesson" id="lesson">
           <button id="complete" aria-pressed="false"><i data-i="ok"></i><span id="completeLabel"></span></button>
-          <a id="related" target="_blank" rel="noopener">R-Trit</a>
+          <a id="related" href="kiem-chung.html"><i data-i="ok"></i><span data-t="Kiểm chứng">Kiểm chứng</span> SHA-256</a>
         </div>
       </div>
     </div>
@@ -114,7 +114,7 @@
       <span id="location"></span><span class="divide">UTF-8</span><span class="divide">WebR 0.6.0</span>
     </div>
   </section>
-  <footer><span>Long Ngo <b>·</b> <a href="https://xulytiengviet.github.io/CVNSS4.0/" target="_blank" rel="noopener">CVNSS4.0</a></span><a href="https://xulytiengviet.github.io/R-Trit/" target="_blank" rel="noopener"><span data-t="Giáo trình">Jaoj trihl</span> R-Trit</a></footer>
+  <footer><span>Long Ngo <b>·</b> <a href="https://xulytiengviet.github.io/CVNSS4.0/" target="_blank" rel="noopener">CVNSS4.0</a></span><a id="specPage" href="kiem-chung.html"><span data-t="Đặc tả và kiểm thử">Đặc tả và kiểm thử</span><i data-i="external"></i></a></footer>
 </main>
 <dialog id="modal">
   <div class="modal-head"><h2 id="modalTitle"></h2><button class="icon" id="close" data-tip="Đóng"><i data-i="x"></i></button></div>
@@ -138,7 +138,7 @@
   <div id="list" tabindex="0"></div>
   <div class="directoryFoot">
     <span id="matches" role="status"></span>
-    <a href="https://github.com/xulytiengviet/ngonnguV/blob/main/docs/100-BAI.md" target="_blank" rel="noopener"><span data-t="Giáo trình"></span><i data-i="external"></i></a>
+    <a href="https://github.com/xulytiengviet/ngonnguV/blob/main/docs/100-BAI.md" target="_blank" rel="noopener"><span data-t="Đọc lời giải"></span><i data-i="external"></i></a>
     <a href="https://github.com/xulytiengviet/ngonnguV/archive/refs/heads/main.zip"><i data-i="download"></i> ZIP</a>
   </div>
 </dialog>
@@ -150,6 +150,16 @@
     <h3 data-t="Thử tiếp"></h3><p id="exercise"></p>
     <details id="sourceNotes"><summary data-t="Đọc mã mẫu bằng Quốc ngữ"></summary><pre id="authorCode"></pre></details>
     <a id="project" target="_blank" rel="noopener"></a>
+  </div>
+</dialog>
+<dialog id="batchBox" aria-labelledby="batchTitle">
+  <div class="modal-head"><h2 id="batchTitle" data-t="Chạy theo dòng"></h2><button class="icon" data-close data-tip="Đóng"><i data-i="x"></i></button></div>
+  <p data-t="Mỗi dòng là dữ liệu cho một lần chạy riêng. Hai tác vụ có thể chạy đồng thời. Kết quả giữ thứ tự nhập."></p>
+  <label for="batchData" data-t="Nhập từ 1 đến 32 dòng văn bản"></label>
+  <textarea id="batchData" spellcheck="false" maxlength="524288"></textarea>
+  <div class="batchFoot">
+    <span id="batchCount" role="status"></span>
+    <button id="batchStart"><i data-i="play"></i><span data-t="Chạy lô"></span></button>
   </div>
 </dialog>
 <div id="toast" role="status" hidden></div>

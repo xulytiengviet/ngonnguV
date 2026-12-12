@@ -1,5 +1,6 @@
 import { parse, fail, K } from './parser.mjs';
-import { cv, functions, version } from './catalog.mjs';
+import { tables } from './kernel.mjs';
+import { cv, functions, version, id } from './catalog.mjs';
 
 export function quote(s) {
   if (/[\u0000\uD800-\uDFFF]/u.test(s)) fail(null,'Dữ liệu có mã Unicode không hợp lệ');
@@ -28,7 +29,7 @@ function vector(items) {
 function dictionary(strings, used) {
   const convert=['v_encode','v_decode','v_candidates','v_ambiguous','v_exact','v_keep','v_restore'].some(s=>used.has(s));
   const norm=convert || used.has('v_nfc') || used.has('v_plain');
-  const tokenize=['v_tokens','v_count','v_words','v_markov'].some(s=>used.has(s));
+  const tokenize=['v_tokens','v_count','v_words','v_markov','v_counts','v_context'].some(s=>used.has(s));
   const columns=[[],[],[],[],[],[]];
   const seen=new Set(), forms=new Set();
   function add(word) {
@@ -60,14 +61,25 @@ function dictionary(strings, used) {
 
 const vname=t=>'V_'+t.text;
 const ops=new Map([[K.và,'&'],[K.hoặc,'|'],[K.không,'!'],['%','%%']]);
+// Reject a provable mismatch at a typed binding. Unknown expressions are checked by R.
+function guard(value,contract,at,expr) {
+  if(!contract)return value;
+  const tag=contract.text;
+  const certain=expr?.kind==='number'?id('số'):expr?.kind==='string'?id('chữ'):
+    expr?.kind==='constant'?({TRUE:id('luận lý'),FALSE:id('luận lý'),NULL:id('rỗng'),NA:id('thiếu')})[expr.code]:null;
+  if(certain && certain!==tag && id('dãy')+'_'+certain!==tag)
+    fail(expr.at,'Sai kiểu, cần `'+tag+'`, nhận `'+certain+'`','E_TYPE');
+  return 'v_contract('+value+', '+quote(tag)+', '+at.line+'L)';
+}
 function generate(body) {
   const defs=new Map(), modules=new Set(), used=new Set(), declarations=[], statements=[];
+  let temp=0;
   function signature(params) {
     const args=[];
     for(const p of params) {
       if(args.some(a=>a.code===p.at.text)) fail(p.at,'Trùng tham số `'+p.at.text+'`');
       if(!p.value && args.some(a=>a.optional)) fail(p.at,'Tham số có mặc định phải đứng cuối');
-      args.push({code:p.at.text,optional:!!p.value});
+      args.push({code:p.at.text,contract:p.contract,optional:!!p.value});
     }
     return args;
   }
@@ -103,7 +115,7 @@ function generate(body) {
     if (!f) {
       if(!scope.has(at.text)) fail(at,'Chưa định nghĩa hàm `'+at.text+'`');
       if(args.some(a=>a.key)) fail(at,'Gọi qua biến chỉ nhận đối số theo vị trí');
-      return 'v_callable('+vname(at)+')('+args.map(a=>emit(a.value,scope)).join(', ')+')';
+      return 'v_invoke('+at.line+'L, v_callable('+vname(at)+')('+args.map(a=>emit(a.value,scope)).join(', ')+'))';
     }
     used.add(f.target);
     const ordered=[];
@@ -115,10 +127,12 @@ function generate(body) {
       if (pos<0) fail(arg.at,'Không có tham số `'+arg.key+'` trong `'+f.code+'`');
       if(pos>=f.max) fail(arg.at,'Thừa đối số của `'+f.code+'`');
       if(ordered[pos]!==undefined) fail(arg.at,'Lặp đối số `'+arg.key+'`');
+      if(f.args[pos]?.contract) guard('',f.args[pos].contract,arg.at,arg.value);
       ordered[pos]=emit(arg.value,scope);
     }
     for (let i=0;i<f.min;i++) if(ordered[i]===undefined) fail(at,'Thiếu đối số `'+f.args[i].code+'` của `'+f.code+'`');
-    return f.target+'('+ordered.join(', ')+')';
+    const call=f.target+'('+ordered.join(', ')+')';
+    return defs.has(at.text)?'v_invoke('+at.line+'L, '+call+')':call;
   }
   function emit(x,scope) {
     const sub=y=>emit(y,scope);
@@ -134,22 +148,26 @@ function generate(body) {
         if (!scope.has(x.at.text) && !defs.has(x.at.text)) fail(x.at,'Biến chưa được gán `'+x.at.text+'`');
         return vname(x.at);
       case 'call': return call(x,scope);
-      case 'index': return sub(x.base)+'['+x.items.map(sub).join(', ')+']';
+      case 'index': return 'v_read('+sub(x.base)+', list('+x.items.map(sub).join(', ')+'))';
       case 'unary': return '('+(ops.get(x.op)||x.op)+'('+sub(x.value)+'))';
       case 'binary': return '('+sub(x.a)+' '+(ops.get(x.op)||x.op)+' '+sub(x.b)+')';
       default: throw Error('AST');
     }
   }
   function closure(x,scope) {
-    const local=new Map(scope);
+    const local=new Map(scope), init=[];
     const params=x.params.map(p=>{
       checkName(p.at);
       const value=p.value?' = '+emit(p.value,local):'';
-      local.set(p.at.text,'var');
-      return vname(p.at)+value;
+      const name=vname(p.at);
+      local.set(p.at.text,p.contract||'var');
+      init.push(p.contract?name+' <- '+guard(name,p.contract,p.at,p.value):'force('+name+')');
+      return name+value;
     });
-    const inner=block(x.body,local,{fn:true,loop:false,direct:true});
-    return 'function('+params.join(', ')+') {\n'+inner.split('\n').map(s=>'  '+s).join('\n')+'\n  invisible(NULL)\n}';
+    const inner=block(x.body,local,{fn:true,loop:false,direct:true,result:x.contract});
+    const end=guard('NULL',x.contract,x.at);
+    const lines=['v_tick('+x.at.line+'L)',...init,inner,'invisible('+end+')'];
+    return 'function('+params.join(', ')+') {\n'+lines.join('\n').split('\n').map(s=>'  '+s).join('\n')+'\n}';
   }
   function block(nodes,scope,ctx) {
     const lines=[];
@@ -165,36 +183,55 @@ function generate(body) {
           if(!ctx.direct) fail(t,'Khai báo hằng ở đầu cấp chương trình hoặc trực tiếp trong hàm');
           checkName(x.label);
           if(scope.has(x.label.text)) fail(x.label,'Tên đã được gán `'+x.label.text+'`');
-          lines.push(vname(x.label)+' <- '+sub(x.value));
+          lines.push(vname(x.label)+' <- v_bound('+guard(sub(x.value),x.contract,t,x.value)+')');
           scope.set(x.label.text,'const');
           break;
         }
         case 'assign': {
-          const val=sub(x.value);
-          const name=x.x.kind==='ref'?x.x.at:x.x.base.at;
-          writable(name,scope);
-          if (x.x.kind==='ref') scope.set(name.text,'var');
-          lines.push(sub(x.x)+' <- '+val);
+          const target=x.x.kind==='ref'?x.x:x.x.base, name=target.at.text;
+          writable(target.at,scope);
+          let val=sub(x.value);
+          if(x.contract) {
+            if(!ctx.direct||scope.has(name)) fail(t,'Chỉ khai báo kiểu khi gán lần đầu ở đầu cấp chương trình hoặc thân hàm','E_TYPE');
+            scope.set(name,x.contract);
+          }
+          if (x.x.kind==='ref') { if(!scope.has(name))scope.set(name,'var'); }
+          else val='v_put('+sub(target)+', list('+x.x.items.map(sub).join(', ')+'), '+val+')';
+          val=guard(val,scope.get(name)?.text?scope.get(name):null,t,x.x.kind==='ref'?x.value:null);
+          lines.push(vname(target.at)+' <- v_bound('+val+')');
           break;
         }
         case 'expr': lines.push(sub(x.x)); break;
         case 'return':
           if(!ctx.fn) fail(t,'Chỉ được trả về trong hàm');
-          lines.push('return('+sub(x.value)+')'); break;
+          lines.push('return('+guard(sub(x.value),ctx.result,t,x.value)+')'); break;
         case 'jump':
           if(!ctx.loop) fail(t,'Lệnh cần đặt trong vòng lặp');
           lines.push(t.text===K.dừng?'break':'next'); break;
+        case 'attempt': {
+          checkName(x.label);
+          if(scope.has(x.label.text))fail(x.label,'Cần một tên lỗi mới');
+          const ok=new Map(scope),caught=new Map(scope);
+          caught.set(x.label.text,'var');
+          const issue='v_problem_'+(++temp);
+          const expr=nested(x.body,ok), handler=nested(x.handler,caught);
+          lines.push(issue+' <- tryCatch({\n'+expr+'\nNULL\n}, error=v_handle)');
+          lines.push('if (!is.null('+issue+')) {\n'+vname(x.label)+' <- '+issue+'\n'+handler+'\n}');
+          for(const [name,kind] of ok) if(name!==x.label.text&&caught.has(name)) scope.set(name,kind);
+          break;
+        }
         case 'if': {
           const yes=new Map(scope), no=new Map(scope);
           lines.push('if (v_test('+sub(x.test)+')) '+nested(x.yes,yes)+(x.no?' else '+nested(x.no,no):''));
           for(const [name,kind] of yes) if(no.has(name)) scope.set(name,kind);
           break;
         }
-        case 'while': lines.push('while (v_test('+sub(x.test)+')) '+nested(x.body,new Map(scope),true)); break;
+        case 'while': lines.push('while ({v_tick('+t.line+'L); v_test('+sub(x.test)+')}) '+nested(x.body,new Map(scope),true)); break;
         case 'for': {
           writable(x.label,scope);
+          if(scope.get(x.label.text)?.text) fail(x.label,'Tên vòng lặp đã có kiểu','E_TYPE');
           const it=new Map(scope); it.set(x.label.text,'var');
-          lines.push('for ('+vname(x.label)+' in '+sub(x.items)+') '+nested(x.body,it,true)); break;
+          lines.push('for ('+vname(x.label)+' in '+sub(x.items)+') {\nv_tick('+t.line+'L)\n'+nested(x.body,it,true)+'\n}'); break;
         }
         default: throw Error('AST');
       }
@@ -203,7 +240,7 @@ function generate(body) {
   }
   const declared=new Map();
   for(const x of statements) {
-    if(x.kind==='assign'&&x.x.kind==='ref') declared.set(x.x.at.text,'var');
+    if(x.kind==='assign'&&x.x.kind==='ref') declared.set(x.x.at.text,x.contract||declared.get(x.x.at.text)||'var');
     if(x.kind==='const') declared.set(x.label.text,'const');
   }
   const head=declarations.map(x=>vname(x.label)+' <- '+closure(x,declared));
@@ -221,9 +258,10 @@ export function compile(source,{runtime='',data='',extra=[]}={}) {
   const r=[
     '# V '+version+' · CVNSS4.0 · UTF-8 · GPL-3.0-or-later',
     'local({','v_loc <- new.env(parent = emptyenv())','v_loc$line <- 1L',
-    'v_data <- '+quote(input), table, runtime, 'tryCatch({',program,'invisible(NULL)',
+    'v_data <- '+quote(input), table, tables, runtime, 'tryCatch({',program,'invisible(NULL)',
     '}, error=function(e) {',
-    '  stop(paste0("V[", v_loc$line, "] ", conditionMessage(e)), call.=FALSE)',
+    '  failure <- v_issue(e)',
+    '  stop(paste0("V[", failure[[2]], "] ", failure[[1]], " · ", failure[[3]]), call.=FALSE)',
     '})','})',''
   ].join('\n');
   return {ast,program,r,used};
@@ -239,7 +277,7 @@ export async function evaluate(source,options,run) {
     if(!r) throw Error('R');
     try { return {r,result:await run(r)}; }
     catch(e) {
-      const add=e.message?.match(/V_DICT\[([\p{L}\p{M} ]+)\]/u);
+      const add=e.message?.match(/V\[\d+\] E_DICT · [^\n]*V_DICT\[([\p{L}\p{M} ]+)\]/u);
       if (!add || attempt>=7) throw e;
       const before=extra.size;
       for(const s of add[1].split(' ')) extra.add(s);

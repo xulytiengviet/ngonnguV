@@ -7,15 +7,15 @@ export default [
     "repo": "Tokenizer",
     "problem": "Câu “tôi yêu tiếng Việt” có bao nhiêu đơn vị nếu lấy mỗi dãy chữ làm một tiếng?",
     "steps": [
-      "Đưa chữ hoa về chữ thường để Việt và việt có cùng khóa. Tìm các đoạn liên tiếp gồm chữ cái hoặc dấu tổ hợp Unicode.",
+      "Hàm đếm nhận một chuỗi và trả về một số. Dấu @ ghi kiểu của tham số và kết quả. Hạ chữ hoa rồi tách các dãy chữ và dấu tổ hợp Unicode.",
       "Lấy các đoạn khớp theo thứ tự rồi đếm. Dấu phẩy, nếu có, chỉ ngăn cách hai đoạn."
     ],
     "answer": "Có bốn tiếng. Khi làm từ điển theo từ, người gán nhãn có thể ghép “tiếng Việt” thành một đơn vị.",
     "try": "Thử “ĐHQG-HCM, 2026!” và giải thích vì sao số bị bỏ qua.",
     "chapter": 0,
     "file": "001.v",
-    "code": "haml demb_cauy(cauy) {\n  tizb lal takj_tizb(cauy)\n  in_ra(tizb)\n  traz_ved demb(tizb)\n}\n\ndolr lal zuw_liwf(\"tôi yêu tiếng Việt\")\nin_ra(demb_cauy(dolr))\n",
-    "cqn": "hàm đếm_câu(câu) {\n  tiếng là tách_tiếng(câu)\n  in_ra(tiếng)\n  trả_về đếm(tiếng)\n}\n\nđoạn là dữ_liệu(\"tôi yêu tiếng Việt\")\nin_ra(đếm_câu(đoạn))\n",
+    "code": "haml demb_cauy(cauy @ chuw) @ sob {\n  tizb lal takj_tizb(cauy)\n  in_ra(tizb)\n  traz_ved demb(tizb)\n}\n\ndolr lal zuw_liwf(\"tôi yêu tiếng Việt\")\nin_ra(demb_cauy(dolr))\n",
+    "cqn": "hàm đếm_câu(câu @ chữ) @ số {\n  tiếng là tách_tiếng(câu)\n  in_ra(tiếng)\n  trả_về đếm(tiếng)\n}\n\nđoạn là dữ_liệu(\"tôi yêu tiếng Việt\")\nin_ra(đếm_câu(đoạn))\n",
     "data": "",
     "fallback": "tôi yêu tiếng Việt",
     "sound": false,

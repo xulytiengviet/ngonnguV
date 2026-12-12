@@ -1,5 +1,5 @@
-mas lal mas_hoaj(zuw_liwf("tiếng"))
-x lal mas_sob(mas)
+mas lal mas_hoaj(chuw_thuzk(zuw_liwf("tiếng")))
+x @ zays_sob lal mas_sob(mas)
 bof lal tam_fany(x)
 sogj lal sagp_sob(chylq_vir(bof))
 docr lal tuk_tam_fany(ma_tranf(sogj, demb(x), 3))

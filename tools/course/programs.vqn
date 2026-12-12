@@ -1,5 +1,5 @@
 %% 001
-hàm đếm_câu(câu) {
+hàm đếm_câu(câu @ chữ) @ số {
   tiếng là tách_tiếng(câu)
   in_ra(tiếng)
   trả_về đếm(tiếng)
@@ -273,8 +273,8 @@ y là phần_nguyên(b/w) % 3 - 1
 in_ra(b, y, 256 - 3^5)
 kiểm_tra(tất_cả(x == y))
 %% 040
-mã là mã_hóa(dữ_liệu("tiếng"))
-x là mã_số(mã)
+mã là mã_hóa(chữ_thường(dữ_liệu("tiếng")))
+x @ dãy_số là mã_số(mã)
 bộ là tam_phân(x)
 sóng là sang_số(chuyển_vị(bộ))
 đọc là từ_tam_phân(ma_trận(sóng, đếm(x), 3))
@@ -810,14 +810,20 @@ x là dữ_liệu("Gửi bài tới lop@example.org hoặc gọi 0000000000.")
 in_ra(che_liên_hệ(x))
 %% 092
 hàm ghi(gói) {
-  mã là lấy(gói,1)
-  giờ là lấy(gói,2)
-  kiểm_tra(thuộc(mã,["ok","error"]) và giờ>=0)
+  mã @ chữ là lấy(gói,1)
+  giờ @ số là lấy(gói,2)
+  nếu (không (thuộc(mã,["ok","error"]) và giờ>=0)) {
+    báo_lỗi("Bản ghi không hợp lệ")
+  }
   trả_về danh_sách(mã,làm_tròn(giờ,-1))
 }
 sự_kiện là danh_sách("ok",127,"Câu minh họa","mau.wav")
-kết_quả là ghi(sự_kiện)
-in_ra(lấy(kết_quả,1),lấy(kết_quả,2))
+thử_làm {
+  kết_quả là ghi(sự_kiện)
+  in_ra(lấy(kết_quả,1),lấy(kết_quả,2))
+} bắt_lỗi(e) {
+  in_ra(mã_lỗi(e),dòng_lỗi(e),lời_lỗi(e))
+}
 %% 093
 x là ["tôi yêu tiếng việt","tôi yêu tiếng Việt"]
 mốc là "5916b61ea775598c75f6a9e92c544a9830c08e0a74e37fd6f923e9ac911c8abd"
@@ -876,15 +882,13 @@ mỗi i trong khoảng(1,đếm(g)) {
 }
 in_ra(trung_bình(điểm==1),trung_bình(điểm>0),trung_bình(điểm))
 %% 100
-bảng là tách("abcdefghijklmnopqrstuvwxyz ","")
 mỗi câu trong ["tôi sẽ học","tôi soec học"] {
   x là tách_tiếng(câu)
   mã là mã_hóa(câu)
-  số là tìm_vị_trí(tách(mã,""),bảng)-1
-  kiểm_tra(không bất_kỳ(bị_thiếu(số)))
+  số là mã_số(mã)
   sóng là sang_số(chuyển_vị(tam_phân(số)))
   vị là từ_tam_phân(ma_trận(sóng,đếm(số),3))
-  về là ghép(bảng[vị+1],"")
+  về là ký_hiệu(vị)
   kiểm_tra(về==mã)
   đọc là tách_tiếng(giải_mã(về))
   phụ là vị_trí(x!=đọc)

@@ -51,8 +51,6 @@ export function course(ui,choose){
     $('next').disabled=s.lesson===samples.length;
     $('problem').textContent=prose(s.problem);
     document.title=num+' · '+prose(s.title)+' · '+ui('Ngôn ngữ V');
-    $('related').href='https://xulytiengviet.github.io/R-Trit/#bai-'+num;
-    $('related').textContent='R-Trit  /  '+num+'  ↗';
     updateProgress();
   }
   function labels(){

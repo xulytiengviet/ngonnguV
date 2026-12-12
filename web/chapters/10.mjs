@@ -29,14 +29,14 @@ export default [
     "problem": "Thiết kế bản ghi chẩn đoán để theo dõi lỗi và độ trễ mà không lưu câu người dùng đọc.",
     "steps": [
       "Chỉ lấy hai trường đầu của bản ghi. Kiểm tra trạng thái thuộc danh sách cho phép và độ trễ không âm trước khi làm tròn đến chục mili giây.",
-      "Tạo bản ghi mới chỉ có hai trường đã chọn. Khi thêm dữ liệu vào cuối danh sách đầu vào, bản ghi xuất ra vẫn giữ nguyên cấu trúc."
+      "Chỉ in hai trường của bản ghi mới. Nếu dữ liệu sai kiểu hoặc ngoài miền, khối bắt lỗi in mã, số dòng và lời chẩn đoán."
     ],
     "answer": "Nhật ký chỉ còn trạng thái và thời gian đã làm tròn. Dữ liệu tổng hợp vẫn cần chính sách truy cập và thời hạn lưu phù hợp.",
     "try": "Thêm trường ghi chú tự do. Kiểm tra nó không xuất hiện trong kết quả và thử một trạng thái ngoài danh sách.",
     "chapter": 9,
     "file": "092.v",
-    "code": "haml gi(goij) {\n  mas lal layb(goij,1)\n  jok lal layb(goij,2)\n  civq_tra(thusf(mas,[\"ok\",\"error\"]) val jok>=0)\n  traz_ved zahp_sakj(mas,laml_tronl(jok,-1))\n}\nsuh_cilf lal zahp_sakj(\"ok\",127,\"Câu minh họa\",\"mau.wav\")\ncetb_qaz lal gi(suh_cilf)\nin_ra(layb(cetb_qaz,1),layb(cetb_qaz,2))\n",
-    "cqn": "hàm ghi(gói) {\n  mã là lấy(gói,1)\n  giờ là lấy(gói,2)\n  kiểm_tra(thuộc(mã,[\"ok\",\"error\"]) và giờ>=0)\n  trả_về danh_sách(mã,làm_tròn(giờ,-1))\n}\nsự_kiện là danh_sách(\"ok\",127,\"Câu minh họa\",\"mau.wav\")\nkết_quả là ghi(sự_kiện)\nin_ra(lấy(kết_quả,1),lấy(kết_quả,2))\n",
+    "code": "haml gi(goij) {\n  mas @ chuw lal layb(goij,1)\n  jok @ sob lal layb(goij,2)\n  neub (kogy (thusf(mas,[\"ok\",\"error\"]) val jok>=0)) {\n    baoj_loig(\"Bản ghi không hợp lệ\")\n  }\n  traz_ved zahp_sakj(mas,laml_tronl(jok,-1))\n}\nsuh_cilf lal zahp_sakj(\"ok\",127,\"Câu minh họa\",\"mau.wav\")\nthuv_laml {\n  cetb_qaz lal gi(suh_cilf)\n  in_ra(layb(cetb_qaz,1),layb(cetb_qaz,2))\n} batx_loig(e) {\n  in_ra(mas_loig(e),zogl_loig(e),loik_loig(e))\n}\n",
+    "cqn": "hàm ghi(gói) {\n  mã @ chữ là lấy(gói,1)\n  giờ @ số là lấy(gói,2)\n  nếu (không (thuộc(mã,[\"ok\",\"error\"]) và giờ>=0)) {\n    báo_lỗi(\"Bản ghi không hợp lệ\")\n  }\n  trả_về danh_sách(mã,làm_tròn(giờ,-1))\n}\nsự_kiện là danh_sách(\"ok\",127,\"Câu minh họa\",\"mau.wav\")\nthử_làm {\n  kết_quả là ghi(sự_kiện)\n  in_ra(lấy(kết_quả,1),lấy(kết_quả,2))\n} bắt_lỗi(e) {\n  in_ra(mã_lỗi(e),dòng_lỗi(e),lời_lỗi(e))\n}\n",
     "data": "",
     "fallback": null,
     "sound": false,
@@ -203,8 +203,8 @@ export default [
     "try": "Mở rộng cho ed, giữ dấu câu, viết hoa và khoảng trắng. Lập bộ thử tách theo tài liệu, báo cả byte ngoại lệ, tỉ lệ khớp và số mã chưa biết.",
     "chapter": 9,
     "file": "100.v",
-    "code": "bagz lal takj(\"abcdefghijklmnopqrstuvwxyz \",\"\")\nmoig cauy trogp [\"tôi sẽ học\",\"tôi soec học\"] {\n  x lal takj_tizb(cauy)\n  mas lal mas_hoaj(cauy)\n  sob lal timl_vir_trij(takj(mas,\"\"),bagz)-1\n  civq_tra(kogy batb_cil(bir_thiwb(sob)))\n  sogj lal sagp_sob(chylq_vir(tam_fany(sob)))\n  vir lal tuk_tam_fany(ma_tranf(sogj,demb(sob),3))\n  ved lal gep(bagz[vir+1],\"\")\n  civq_tra(ved==mas)\n  docr lal takj_tizb(jaiz_mas(ved))\n  fur lal vir_trij(x!=docr)\n  in_ra(cauy,mas,demb(sogj),gep(docr)==cauy,demb(fur))\n  neub (demb(fur)>0) { in_ra(fur,x[fur]) }\n  docr[fur] lal x[fur]\n  civq_tra(gep(docr)==cauy)\n  in_ra(gep(docr))\n}\n",
-    "cqn": "bảng là tách(\"abcdefghijklmnopqrstuvwxyz \",\"\")\nmỗi câu trong [\"tôi sẽ học\",\"tôi soec học\"] {\n  x là tách_tiếng(câu)\n  mã là mã_hóa(câu)\n  số là tìm_vị_trí(tách(mã,\"\"),bảng)-1\n  kiểm_tra(không bất_kỳ(bị_thiếu(số)))\n  sóng là sang_số(chuyển_vị(tam_phân(số)))\n  vị là từ_tam_phân(ma_trận(sóng,đếm(số),3))\n  về là ghép(bảng[vị+1],\"\")\n  kiểm_tra(về==mã)\n  đọc là tách_tiếng(giải_mã(về))\n  phụ là vị_trí(x!=đọc)\n  in_ra(câu,mã,đếm(sóng),ghép(đọc)==câu,đếm(phụ))\n  nếu (đếm(phụ)>0) { in_ra(phụ,x[phụ]) }\n  đọc[phụ] là x[phụ]\n  kiểm_tra(ghép(đọc)==câu)\n  in_ra(ghép(đọc))\n}\n",
+    "code": "moig cauy trogp [\"tôi sẽ học\",\"tôi soec học\"] {\n  x lal takj_tizb(cauy)\n  mas lal mas_hoaj(cauy)\n  sob lal mas_sob(mas)\n  sogj lal sagp_sob(chylq_vir(tam_fany(sob)))\n  vir lal tuk_tam_fany(ma_tranf(sogj,demb(sob),3))\n  ved lal cij_hiwf(vir)\n  civq_tra(ved==mas)\n  docr lal takj_tizb(jaiz_mas(ved))\n  fur lal vir_trij(x!=docr)\n  in_ra(cauy,mas,demb(sogj),gep(docr)==cauy,demb(fur))\n  neub (demb(fur)>0) { in_ra(fur,x[fur]) }\n  docr[fur] lal x[fur]\n  civq_tra(gep(docr)==cauy)\n  in_ra(gep(docr))\n}\n",
+    "cqn": "mỗi câu trong [\"tôi sẽ học\",\"tôi soec học\"] {\n  x là tách_tiếng(câu)\n  mã là mã_hóa(câu)\n  số là mã_số(mã)\n  sóng là sang_số(chuyển_vị(tam_phân(số)))\n  vị là từ_tam_phân(ma_trận(sóng,đếm(số),3))\n  về là ký_hiệu(vị)\n  kiểm_tra(về==mã)\n  đọc là tách_tiếng(giải_mã(về))\n  phụ là vị_trí(x!=đọc)\n  in_ra(câu,mã,đếm(sóng),ghép(đọc)==câu,đếm(phụ))\n  nếu (đếm(phụ)>0) { in_ra(phụ,x[phụ]) }\n  đọc[phụ] là x[phụ]\n  kiểm_tra(ghép(đọc)==câu)\n  in_ra(ghép(đọc))\n}\n",
     "data": "",
     "fallback": null,
     "sound": false,

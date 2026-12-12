@@ -1,21 +1,22 @@
-import { cv, id, keywords, functions, encode } from './catalog.mjs';
+import { cv, id, keywords, functions, contracts, encode } from './catalog.mjs';
 
 export class VError extends Error {
-  constructor(token, reason) {
+  constructor(token, reason, code='E_SYNTAX') {
     const {line=1, column=1} = token || {};
     super(`${line}:${column} · ${reason}`);
     this.line = line;
     this.column = column;
     this.reason = reason;
+    this.code = code;
   }
   show(cqn=false) {
     // Only translate the diagnostic prose. Keep code between backticks intact.
     return cqn ? this.message : this.message.split('`').map((s,i) => i%2 ? s : encode(s)).join('`');
   }
 }
-export function fail(at, why) { throw new VError(at, why); }
+export function fail(at, why, code) { throw new VError(at, why, code); }
 
-const scan = /(?<space>[^\S\n]+)|(?<comment>#[^\n]*)|(?<line>\n)|(?<number>(?:\d*\.\d+|\d+)(?:[eE][+-]?\d+)?)|(?<word>[\p{L}_][\p{L}\p{M}_\d]*)|(?<string>"(?:[^"\\\n]|\\[^\n])*")|(?<op>\|>|<=|>=|==|!=|[.+*/%^(){}\[\],:;<>-])|(?<bad>.)/gu;
+const scan = /(?<space>[^\S\n]+)|(?<comment>#[^\n]*)|(?<line>\n)|(?<number>(?:\d*\.\d+|\d+)(?:[eE][+-]?\d+)?)|(?<word>[\p{L}_][\p{L}\p{M}_\d]*)|(?<string>"(?:[^"\\\n]|\\[^\n])*")|(?<op>\|>|<=|>=|==|!=|[.+*/%^(){}\[\],:;<>@-])|(?<bad>.)/gu;
 export function tokenize(input, raw=false) {
   const source = input.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
   if (source.length>131072) fail(null,'Tệp vượt quá giới hạn 131072 ký tự');
@@ -83,6 +84,12 @@ export function parse(source) {
       fail(t,'Cần tên mới. Không thể dùng `'+t.text+'`');
     return pop();
   }
+  function annotation() {
+    if(!take('@')) return null;
+    const t=peek();
+    if(!contracts.has(t.text)) fail(t,'Kiểu chưa được định nghĩa `'+t.text+'`','E_TYPE');
+    return pop();
+  }
   function series(end,read) {
     const items=[]; lines();
     if (!at(end)) do { lines(); items.push(read()); lines(); } while (take(','));
@@ -96,11 +103,11 @@ export function parse(source) {
   }
   function parameters() {
     need('(');
-    return series(')',()=>({at:name(),value:take(':')?expr():null}));
+    return series(')',()=>({at:name(),contract:annotation(),value:take(':')?expr():null}));
   }
   function atom() {
     const t=peek(), op=t.text;
-    if (take(K.hàm)) return {kind:'lambda',at:t,params:parameters(),body:block()};
+    if (take(K.hàm)) return {kind:'lambda',at:t,params:parameters(),contract:annotation(),body:block()};
     if (take('(')) { lines(); const x=expr(); lines(); need(')'); return x; }
     if (take('[')) return {kind:'vector',at:t,items:series(']',()=>expr())};
     if (take('-')||take('+')||take(K.không)) return {kind:'unary',at:t,op,value:expr(7)};
@@ -140,13 +147,17 @@ export function parse(source) {
     const t=peek();
     if (take(K.khối)) return {kind:'module',at:t,label:name(),body:block()};
     if (take(K.hằng)) {
-      const label=name();
+      const label=name(),contract=annotation();
       need(K.là);
-      return {kind:'const',at:t,label,value:expr()};
+      return {kind:'const',at:t,label,contract,value:expr()};
     }
     if (at(K.hàm) && ts[p+1].text!=='(') {
       pop();
-      return {kind:'fn',at:t,label:name(),params:parameters(),body:block()};
+      return {kind:'fn',at:t,label:name(),params:parameters(),contract:annotation(),body:block()};
+    }
+    if (take(K['thử làm'])) {
+      const body=block(); lines(); need(K['bắt lỗi']); need('('); const label=name(); need(')');
+      return {kind:'attempt',at:t,body,label,handler:block()};
     }
     if (take(K.nếu)) {
       const test=condition(), yes=block(), mark=p;
@@ -163,11 +174,12 @@ export function parse(source) {
     }
     if (take(K['trả về'])) return {kind:'return',at:t,value:expr()};
     if (take(K.dừng)||take(K.tiếp)) return {kind:'jump',at:t};
-    const x=expr();
+    const x=expr(), contract=annotation();
+    if (contract && (x.kind!=='ref'||!at(K.là))) fail(t,'Hợp đồng kiểu cần một khai báo biến','E_TYPE');
     if (take(K.là)) {
       const base=x.kind==='index'?x.base:x;
       if (base.kind!=='ref'||base.at.text.includes('.')||functions.has(base.at.text)) fail(t,'Vế trái phải là tên biến hoặc phần tử');
-      return {kind:'assign',at:t,x,value:expr()};
+      return {kind:'assign',at:t,x,contract,value:expr()};
     }
     return {kind:'expr',at:t,x};
   }

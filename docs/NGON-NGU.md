@@ -1,10 +1,10 @@
-# Ngôn ngữ V 0.3.0 · Đặc tả và thực hành
+# Ngôn ngữ V 0.4.0 · Đặc tả và thực hành
 
 [Mở phòng thực hành](https://xulytiengviet.github.io/ngonnguV/dac-ta.html) · [Văn phạm EBNF](CU-PHAP.md) · [Từ điển](TU-DIEN.md) · [100 bài](100-BAI.md) · [Nguồn và phiên bản](NGUON.md)
 
 **Ngôn ngữ V = từ vựng + cú pháp + ngữ nghĩa + hệ thống kiểu + tổ chức chương trình + môi trường thực thi, thư viện và công cụ.**
 
-V là ngôn ngữ chuyên xử lý tiếng Việt phát triển trên R-Trit. Chương trình dùng 19 từ khóa và 132 hàm thư viện. Cả hai trình dịch đều dùng đuôi .v. Dùng node bin/v.mjs cho tệp của sinh viên, dùng trình biên dịch Vlang cho vlang/kernels.v.
+V là ngôn ngữ chuyên xử lý tiếng Việt phát triển trên R-Trit. Chương trình dùng 21 từ khóa và 137 hàm thư viện. Cả hai trình dịch đều dùng đuôi .v. Dùng node bin/v.mjs cho tệp của sinh viên, dùng trình biên dịch Vlang cho vlang/kernels.v.
 
 | Thành phần | Vai trò trong một lần chạy | Mã thực thi |
 |---|---|---|
@@ -12,6 +12,8 @@ V là ngôn ngữ chuyên xử lý tiếng Việt phát triển trên R-Trit. Ch
 | V | Tạo AST, kiểm tra phạm vi, chữ ký và sinh R | [Trình dịch](../src/compiler.mjs) |
 | R / WebR | Đánh giá biểu thức, thư viện, bộ nhớ, kết quả | [Môi trường](../src/runtime.R) và [hàm bài học](../src/study.R) |
 | Base27 | Ánh xạ 27 ký hiệu của bài 040, ba trit cân bằng cho mỗi ký hiệu | [Lõi dùng chung](../src/trit.R) |
+| Vlang và WebAssembly | Tạo bảng Base27, ba trit và CRT108 cho trình duyệt và dòng lệnh | [Nguồn](../native/base27.v) và [bộ nạp](../src/kernel.mjs) |
+| Kiểu và lỗi | Kiểm tra chín hợp đồng, giới hạn và xử lý lỗi | [Bộ chạy](../src/contracts.R) và [báo cáo](KIEM-TOAN.md) |
 | Vlang | Tùy chọn cho tam phân, đếm ID, RMS và khoảng cách sửa theo lô trên Linux | [Cầu nối C](../vlang/bridge.c) và [lõi Vlang](../vlang/kernels.v) |
 
 ## Lần theo một chương trình
@@ -47,7 +49,7 @@ Thử đổi dấu ngoặc trong một lời gọi. Xem số dòng và cột r�
 
 ### 1.3 Ngữ nghĩa
 
-Các hàm có tên được đăng ký trước khi chạy lệnh chính. Phép gán lal ghi vào môi trường hiện tại. Lời gọi tạo môi trường con, đối số được R tính khi cần. traz_ved trả giá trị. Hàm đi hết thân mà chưa trả về cho kết quả rogg.
+Các hàm có tên được đăng ký trước khi chạy lệnh chính. Phép gán lal ghi vào môi trường hiện tại. Lời gọi tạo môi trường con, hàm do người dùng định nghĩa tính đối số theo thứ tự khai báo khi vào hàm. traz_ved trả giá trị. Hàm đi hết thân mà chưa trả về cho kết quả rogg.
 
 Hai hàm do taor(3) và taor(7) tạo ra giữ hai môi trường riêng. Cùng đối số 1, chúng trả 4 và 8. Có thể đọc phần mã R sinh ra để xem nơi tạo môi trường.
 
@@ -65,7 +67,7 @@ Dùng dữ liệu theo lô khi đo hiệu năng. So sánh cùng đầu vào, cù
 
 ### 2.1 Hệ thống kiểu
 
-V có kiểu động. Trình dịch kiểm tra tên, số đối số và phạm vi. R xác định kiểu giá trị khi chạy. ciwq_cuaz trả nhãn kiểu. civq_ciwq(x, 0) đòi x có kiểu số và trả lại x. sagp_sob và sagp_chuw ép kiểu theo R.
+V có kiểu động với chín hợp đồng kiểu tùy chọn. Viết x @ sob lal 3 để ràng buộc x là số hữu hạn. ciwq(x) cho biết kiểu chi tiết. Trình dịch kiểm tra tên, số đối số và phạm vi. R xác định kiểu giá trị khi chạy. ciwq_cuaz trả nhãn kiểu. civq_ciwq(x, 0) đòi x có kiểu số và trả lại x. sagp_sob và sagp_chuw ép kiểu theo R.
 
 Dãy cùng kiểu dùng một nhãn cho cả dãy. [1,"2"] được nâng thành dãy chữ. Kích thước, miền trit và giá trị thiếu cần kiểm tra riêng. Không suy luận kiểu tĩnh cho toàn chương trình.
 
@@ -115,7 +117,7 @@ Các hàm trong khối đều truy cập được qua tên đầy đủ. Chưa c
 
 Trình dịch báo dòng và cột khi gặp lỗi từ vựng, cú pháp, tên hoặc đối số. Lỗi lúc chạy mang dấu V[dòng]. thuv(x, y) chỉ tính y khi việc tính x phát sinh lỗi. civq_tra kiểm tra một mệnh đề.
 
-Cảnh báo và giá trị thiếu không tự trở thành ngoại lệ. thuv không đảo ngược dữ liệu đã in, không bắt lỗi biên dịch và để tín hiệu bổ sung từ điển đi tiếp đến trình dịch.
+thuv_laml { … } batx_loig(e) { … } cho phép lấy mã lỗi, số dòng và thông báo. Cả hai cách xử lý đều để lỗi biên dịch, giới hạn tài nguyên và yêu cầu bổ sung từ điển đi tiếp.
 
 [Thử trực tiếp · Kiểu và xử lý lỗi](https://xulytiengviet.github.io/ngonnguV/dac-ta.html#vd-kieu)
 
@@ -123,7 +125,7 @@ Cảnh báo và giá trị thiếu không tự trở thành ngoại lệ. thuv k
 
 Lệnh loy 2 a.v b.v chạy tối đa hai tiến trình đồng thời. Mỗi tệp có môi trường R riêng. Công cụ thu kết quả theo thứ tự tệp, giữ mã thoát lỗi nếu bất kỳ tệp nào thất bại. Cho phép 1–4 tiến trình và tối đa 100 tệp.
 
-Một chương trình V chạy tuần tự. Cột của bảng là đơn vị tính trong các hàm theo lô. Lời gọi Vlang đồng bộ trong tiến trình R. WebR dùng worker. Chưa có cú pháp tạo luồng, async/await hay actor trong V.
+Một chương trình V chạy tuần tự. Cột của bảng là đơn vị tính trong các hàm theo lô. Lời gọi Vlang đồng bộ trong tiến trình R. Chạy lô trên web nhận 1–32 dòng, chia cho tối đa hai worker WebR và xuất đúng thứ tự. Nếu có lỗi, cả lô dừng. Chưa có cú pháp tạo luồng, async/await hay actor trong V.
 
 [Thử trực tiếp · Xử lý theo lô](https://xulytiengviet.github.io/ngonnguV/dac-ta.html#vd-lo)
 
@@ -131,7 +133,7 @@ Một chương trình V chạy tuần tự. Cột của bảng là đơn vị t�
 
 Trình dịch JavaScript chuyển mã V thành R. Trên máy dùng Rscript. Trong trình duyệt dùng WebR. R quản lý đối tượng và thu gom bộ nhớ. Với --vlang, R gọi hàm đã đăng ký qua .Call và lớp C trên Linux x86-64.
 
-Lõi Vlang đọc i32 và f64, ghi vào bộ đệm do R cấp rồi trả quyền điều khiển. bof_tihj() báo chế độ phiên. Bản xuất .R dùng được độc lập. Chưa có VM riêng hoặc thư viện Vlang chạy trong trình duyệt.
+Lõi Vlang đọc i32 và f64, ghi vào bộ đệm do R cấp rồi trả quyền điều khiển. bof_tihj() báo chế độ phiên. Trong trình duyệt, mô-đun WebAssembly biên dịch từ Vlang tạo bảng Base27, trit và CRT108 trước khi WebR chạy.
 
 [Thử trực tiếp · Xử lý theo lô](https://xulytiengviet.github.io/ngonnguV/dac-ta.html#vd-lo)
 
@@ -147,7 +149,7 @@ mas_sob nhận a…z và dấu cách ASCII của bài 040. cij_hiwf ghép số t
 
 Dùng sodj để kiểm tra tĩnh, cayy để xem cây JSON, cano_led để căn lề, tra để tra chữ ký, doiq để chuyển bản nháp và zikr để xuất R. Chạy bằng chayr. Hệ thống đánh dấu dòng, hỗ trợ xem mã R và kiểm tra mẫu.
 
-Dùng npm test để kiểm thử, npm run build để tạo lại tài liệu và ví dụ. Công cụ đồng bộ đối chiếu SHA-256 với nguồn R-Trit đã ghim. Chưa có trình gỡ lỗi dừng từng lệnh hay bộ cài gói V.
+Dùng npm test để kiểm thử, npm run build để tạo lại tài liệu và ví dụ. Công cụ đồng bộ đối chiếu SHA-256 với phiên bản lõi đã ghim. Chưa có trình gỡ lỗi dừng từng lệnh hay bộ cài gói V.
 
 [Thử trực tiếp · CVNSS4.0 và Base27](https://xulytiengviet.github.io/ngonnguV/dac-ta.html#vd-base27)
 

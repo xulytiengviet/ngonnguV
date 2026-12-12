@@ -22,8 +22,8 @@ test('Bản MIT công khai, bộ tự kiểm tra và bảng R-Trit',()=>{
   assert.equal(hash(readFileSync(join(root,'src/trit.R'))),JSON.parse(readFileSync(join(root,'vlang/lock.json'))).files['src/trit.R']);
 });
 test('Mọi từ khóa, tên hàm và tham số đều sinh từ bản chuẩn',()=>{
-  assert.equal(keywords.size,19);
-  assert.equal(functions.size,132);
+  assert.equal(keywords.size,21);
+  assert.equal(functions.size,137);
   for(const [name,f] of [...keywords,...functions]) {
     assert.equal(name,id(f.name));
     assert.match(name,/^[a-z]+(_[a-z]+)*$/);
@@ -137,7 +137,7 @@ test('Gọi mọi đích trong thư viện bằng các chương trình V',()=>{
   const extra=fromCqn(`a là dãy(1,2,3)
 b là danh_sách(a, ["a", "b"])
 c là ma_trận([1,2,3,4],2,2)
-in_ra(đếm_tiếng("Tiếng Việt"), lấy(b, 1), tên(tần_số(a)), đảo(a), sắp_xếp(a,đúng), cuối(a,1))
+in_ra(kiểu(a), đếm_tiếng("Tiếng Việt"), lấy(b, 1), tên(tần_số(a)), đảo(a), sắp_xếp(a,đúng), cuối(a,1))
 in_ra(thuộc(a,[2]),chọn(a>1,a,0),bất_kỳ([sai,đúng]),bị_thiếu(thiếu))
 in_ra(sang_chữ(a),sang_số("42"),tích(a),phương_sai(a), tương_quan(a,a))
 in_ra(nhỏ_nhất(a),lớn_nhất(a),cực_đại(a),tổng_dồn(a),trị_tuyệt_đối(-1),căn(4))

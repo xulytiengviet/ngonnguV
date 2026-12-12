@@ -19,7 +19,9 @@ jobs:
         with:
           r-version: '4.5.2'
           use-public-rspm: true
-      - run: node --test test/language.test.mjs
+      - run: node tools/release.mjs --check
+      - run: npm test
       - run: node tools/build.mjs --check
       - run: node --check web/app.mjs
+      - run: node --check web/audit.mjs
       - run: node bin/v.mjs chayr examples/01_tand_sob_tizb.v examples/01_tand_sob_tizb.txt

@@ -2,13 +2,13 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { resolve,extname } from 'node:path';
 import { root } from '../src/node.mjs';
-const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.R':'text/plain','.svg':'image/svg+xml','.wasm':'application/wasm'};
+const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.R':'text/plain','.svg':'image/svg+xml','.json':'application/json','.v':'text/plain','.md':'text/plain','.pem':'text/plain','.sha256':'text/plain','.wasm':'application/wasm'};
 const port=Number(process.env.PORT||8173);
 createServer(async(req,res)=>{
   try {
     const p=new URL(req.url,'http://localhost').pathname;
     const path=p==='/'?'/index.html':p;
-    if(!/^\/(?:index\.html|dac-ta\.html|(?:web|src|vendor|runtime)\/[a-zA-Z0-9_+./-]+)$/.test(path)||path.includes('..')) throw Error();
+    if(!/^\/(?:index\.html|dac-ta\.html|kiem-chung\.html|(?:web|src|vendor|runtime|release|examples|native|docs)\/[a-zA-Z0-9_+./-]+)$/.test(path)||path.includes('..')) throw Error();
     const data=await readFile(resolve(root,'.'+path));
     res.writeHead(200,{'content-type':(mime[extname(path)]||'application/octet-stream')+'; charset=utf-8','Cache-Control':'no-cache'});
     res.end(data);

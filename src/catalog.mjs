@@ -4,10 +4,11 @@ export const cv = converter.default || globalThis.CVNSSConverter;
 if (!cv || !cv.selfTest().ok) throw new Error('CVNSS4.0');
 export const encode = s => cv.fromCqn(s).cvss;
 export const id = phrase => encode(phrase.trim().toLowerCase().replaceAll(' ', '_'));
-export const version = '0.3.0';
+export const version = '0.4.0';
 
 const words = {
   'hằng': 'Khai báo tên chỉ gán một lần', 'khối': 'Nhóm các hàm trong không gian tên',
+  'thử làm': 'Chạy khối có thể phát sinh lỗi', 'bắt lỗi': 'Xử lý lỗi trong khối thử',
   'hàm': 'Khai báo hàm', 'trả về': 'Trả kết quả của hàm', 'là': 'Gán giá trị',
   'nếu': 'Rẽ nhánh theo điều kiện', 'khác': 'Nhánh thay thế', 'khi': 'Lặp khi còn đúng',
   'mỗi': 'Duyệt từng phần tử', 'trong': 'Dãy được duyệt', 'dừng': 'Ra khỏi vòng lặp',
@@ -114,7 +115,7 @@ fn('giữ gốc','v_keep','văn bản','Lưu bản gốc và mã để phục h�
 fn('phục hồi','v_restore','gói','Lấy nguyên văn đã giữ, có đối chiếu mã');
 
 group = 'R-Trit';
-fn('tam phân','digits_trit','dãy','Từ 0 đến 26 sang ba trit cân bằng');
+fn('tam phân','v_trits','dãy','Từ 0 đến 26 sang ba trit cân bằng');
 fn('từ tam phân','trit_digits','bảng','Từ mỗi bộ ba trit về số');
 fn('cặp dư','v_crt','dãy','Phần dư theo 4 và 27 trên miền 0 đến 107');
 fn('từ cặp dư','v_crt_back','bảng','Khôi phục số từ cặp phần dư');
@@ -172,6 +173,12 @@ group = 'Toàn vẹn dữ liệu';
 fn('băm','v_hash','chữ','Băm chuỗi UTF-8 bằng SHA-256');
 fn('băm có khóa','v_hmac','chữ,khóa','HMAC-SHA-256 với khóa minh họa');
 
+group = 'Hợp đồng kiểu và lỗi';
+fn('kiểu','v_kind','giá trị','Tên kiểu hiện tại, ưu tiên giá trị đơn');
+fn('báo lỗi','v_abort','lời','Báo lỗi do chương trình yêu cầu');
+fn('mã lỗi','v_error_code','lỗi','Mã ổn định của lỗi đã bắt');
+fn('dòng lỗi','v_error_line','lỗi','Số dòng phát sinh lỗi');
+fn('lời lỗi','v_error_text','lỗi','Nội dung chẩn đoán lỗi đã bắt');
 group = 'Ngôn ngữ V';
 fn('kiểu của','v_type','giá trị','Tên kiểu CVNSS4.0 của giá trị lúc chạy');
 fn('kiểm kiểu','v_expect','giá trị,mẫu','Trả giá trị nếu cùng kiểu với mẫu, báo lỗi nếu khác');
@@ -179,8 +186,11 @@ fn('áp dụng','v_each','dãy,hàm','Gọi hàm một đối số theo thứ t�
 fn('thử','v_try','giá trị,thay thế','Chỉ tính biểu thức thay thế khi gặp lỗi lúc chạy');
 fn('bộ tính','rt_backend','','Chế độ của phiên R hoặc R+Vlang');
 group = 'Base27 và xử lý theo lô';
-fn('mã số','b27_digits','mã','Đổi a…z và dấu cách của bài 040 thành số 0…26');
-fn('ký hiệu','b27_text','dãy','Ghép dãy số Base27 thành chuỗi ký hiệu bài 040');
+fn('mã số','v_base27','mã','Đổi a…z và dấu cách của bài 040 thành số 0…26');
+fn('ký hiệu','v_unbase27','dãy','Ghép dãy số Base27 thành chuỗi ký hiệu bài 040');
 fn('đếm mã','rt_counts','dãy,cỡ','Đếm ID từ 1 đến cỡ, giữ cả ô bằng 0');
 fn('mức khung','rt_rms','bảng','Tính căn trung bình bình phương cho từng cột');
 fn('tỉ lệ lô','rt_rates','gốc,đoán','Mỗi cột là một cặp dãy ID, chia khoảng cách sửa cho số hàng gốc');
+
+export const contracts=new Map(['số','chữ','luận lý','dãy số','dãy chữ','dãy luận lý','bảng số','danh sách','rỗng']
+  .map(name=>[id(name),name]));

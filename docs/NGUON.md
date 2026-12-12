@@ -27,6 +27,10 @@ Bộ [100 bài thực hành](100-BAI.md) chuyển thể từ [đề bài, dữ l
 - Bài 082 và 083 dùng các mục trích trong R-Trit dựa trên [bảng âm vị B27-G2P](https://github.com/xulytiengviet/B27-G2P/blob/41c727e6f26df0cf50de259ace1e0553fe2646f5/data/phones.tsv). Ký hiệu được giữ nguyên theo nguồn.
 - Bài 098 dùng số đo mẫu do R-Trit ghi nhận từ B27 `8965d7d`. Bài 099 chấm bốn danh sách gợi ý ghi sẵn của KiFa `d53749e`. Liên kết ở mỗi bài cho phép xem dự án liên quan. Chạy ví dụ không cần gọi các dịch vụ đó.
 
+## Ngôn ngữ V 0.4.0
+
+Phiên bản 0.4.0 bổ sung lõi [Vlang](../native/base27.v) cho bảng chữ [Base27](https://github.com/xulytiengviet/B27/blob/8965d7d287bcd1c4e1613bfc43576e53bed5bedc/FORMAT_SPEC.md), hợp đồng kiểu, bộ chạy theo dòng và chữ ký tách rời. Xem [báo cáo, công cụ và cách tái lập](KIEM-TOAN.md). Mã Vlang do dự án viết và biên dịch bằng công cụ Vlang 0.5.1. Kho chỉ chứa mã nguồn lõi cùng đầu ra Wasm. Dữ liệu phiên bản của giáo trình được giữ để truy xuất nguồn gốc.
+
 ## Phần mềm và ghi công
 
 - Mã ứng dụng V và phần kế thừa R-Trit được phân phối theo [GNU GPL phiên bản 3 hoặc mới hơn](../LICENSE). R-Trit do Long Ngo phát triển. Tệp R sinh ra mang theo mã chạy của thư viện.

@@ -1,9 +1,9 @@
-import { version, keywords, functions, encode, signature } from '../src/catalog.mjs';
+import { version, keywords, functions, contracts, encode, signature } from '../src/catalog.mjs';
 import { fromCqn, tokenize, VError } from '../src/parser.mjs';
 import { compile, evaluate } from '../src/compiler.mjs';
 import { samples } from './samples.mjs';
 import { course,route } from './course.mjs';
-import { runtime,runR,stopR } from './engine.mjs';
+import { runtime,runR,stopR,orderedBatch } from './engine.mjs';
 import { $,art,icon,readable,download } from './ui.mjs';
 
 art();
@@ -32,7 +32,7 @@ function sound(blob=null){
   audio.hidden=$('saveWave').hidden=!blob;
   $('audioHint').hidden=!!blob;
 }
-let toastTimer, resolvedR;
+let toastTimer;
 function toast(msg){
   clearTimeout(toastTimer);
   set($('toast'),ui(msg)); $('toast').hidden=false;
@@ -47,6 +47,7 @@ function labels(){
   $('vMode').setAttribute('aria-pressed',String(!cqn));
   $('qMode').setAttribute('aria-pressed',String(cqn));
   $('search').placeholder=ui('Tìm tên hoặc công dụng')+' · CQN / CVNSS4.0';
+  $('related').href=$('specPage').href='kiem-chung.html'+(cqn?'?vi':'');
   lessons.labels();
   fileLabels(); highlight(); display(); runButton();
 }
@@ -57,6 +58,7 @@ function fileLabels(){
   $('lesson').hidden=$('question').hidden=fileName!==s.file;
 }
 function selectSample(i,reset=false) {
+  if($('batchBox').open)$('batchBox').close();
   if(busy) cancel();
   if(fileName && !reset) drafts.set(current,[fileName,code.value,data.value]);
   if(reset) drafts.delete(i);
@@ -99,12 +101,13 @@ function highlight(){
   }
 }
 function changed(){
-  resolvedR=null; sound();highlight();
+  sound();highlight();
   const input=code.value.match(/\bzuw_liwf\s*\(\s*("(?:[^"\\]|\\.)*")?/);
   let example='';
   if(input?.[1]) try {example=JSON.parse(input[1])}catch{}
   data.placeholder=example||ui('Văn bản cho hàm')+' zuw_liwf()';
   $('inputBox').hidden=!input && !data.value;
+  $('batch').hidden=!input;
   $('saveData').disabled=!data.value && !example;
   const s=samples[current];
   const same=fileName===s.file && code.value===s.code && data.value===s.data;
@@ -112,15 +115,15 @@ function changed(){
   detail=''; display();
 }
 function errorText(e){
-  if(e instanceof VError) return e.show(cqn);
-  const text=e.message||String(e);
-  if(!cqn && /V\[\d+\]/.test(text)) return text.replace(/.*?(V\[\d+\]) (.*)/,(_,k,m)=>k+' '+ui(m));
+  if(e instanceof VError) return e.code+' · '+e.show(cqn);
+  const text=(e.message||String(e)).replace(/^.*?(?=V\[\d+\] E_[A-Z]+ · )/s,'');
+  if(!cqn && /V\[\d+\]/.test(text)) return text.replace(/.*?(V\[\d+\] E_[A-Z]+) (.*)/,(_,k,m)=>k+' '+ui(m));
   return text;
 }
 function display(){
   const descriptions={
     sample:ui('Kết quả mẫu')+' · R 4.5',
-    idle:ui('Sẵn sàng chạy'), busy:detail==='init'?ui('Đang mở')+' WebR…':ui('Đang chạy')+'…',
+    idle:ui('Sẵn sàng chạy'), busy:detail==='init'?ui('Đang mở')+' WebR…':ui('Đang chạy')+' '+(detail==='run'?'…':detail),
     done:ui('Đã chạy')+' · WebR · '+elapsed+' ms',error:ui('Có lỗi'),stop:ui('Đã dừng')
   };
   $('resultState').parentNode.dataset.state=state;
@@ -151,18 +154,33 @@ function runButton(){
   set($('runText'),ui(busy?'Dừng':'Chạy mã'));
   $('run').classList.toggle('running',busy);
   $('run').querySelector('i').replaceWith(icon(busy?'stop':'play'));
-  for(const key of ['open','openData','convert','sample','reset','dictionary','export']) $(key).disabled=busy;
+  for(const key of ['open','openData','convert','sample','reset','dictionary','batch']) $(key).disabled=busy;
   code.readOnly=data.readOnly=busy;
 }
 function cancel(){
   ticket++; stopR(); busy=false; state='stop'; output=''; runButton();display();
 }
-async function build(){
-  if(resolvedR) return resolvedR;
-  const src=code.value, input=data.value;
-  return compile(src,{runtime:await runtime(),data:input}).r;
+function rows() {
+  return $('batchData').value.split(/\r?\n/).filter(x=>x.trim().length>0);
 }
-async function run(){
+function countRows(){
+  const n=rows().length;
+  set($('batchCount'),n+' / 32');
+  $('batchStart').disabled=n===0||n>32;
+}
+$('batch').onclick=()=>{
+  const fallback=samples[current].fallback||'';
+  const example=current===0?'tôi yêu tiếng Việt\nTôi học ở Bến Tre.':fallback;
+  $('batchData').value=data.value||example;
+  countRows();$('batchBox').showModal();$('batchData').focus();
+};
+$('batchData').oninput=countRows;
+$('batchStart').onclick=()=>{
+  const lines=rows();
+  if(!lines.length||lines.length>32)return;
+  $('batchBox').close();run(lines);
+};
+async function run(lines=null){
   if(busy) return cancel();
   const n=++ticket;
   sound();busy=true; state='busy'; detail='init'; output=''; runButton(); display();
@@ -172,23 +190,38 @@ async function run(){
     cancel(); state='error'; output=ui('Quá thời gian. Kiểm tra mạng và vòng lặp.'); display();
   },60000);
   try {
-    const opts={data:data.value,runtime:await runtime()};
+    const libs=await runtime(), src=code.value;
     if(ticket!==n)return;
-    const {result,r}=await evaluate(code.value,opts,program=>{
-      if(ticket!==n) throw Error();
-      return runR(program,()=>{
-        if(detail!=='run') start=performance.now();
-        detail='run'; display();
+    const job=async(input,slot,i)=>{
+      try {
+        const {result}=await evaluate(src,{data:input,runtime:libs},program=>{
+          if(ticket!==n) throw Error('E_CANCEL');
+          return runR(program,()=>{
+            if(n!==ticket)return;
+            if(detail==='init') {start=performance.now();detail=lines?'0 / '+lines.length:'run';}
+            display();
+          },slot);
+        });
+        return result;
+      } catch(e) {
+        if(lines && e.message!=='E_CANCEL') throw Error('['+(i+1)+'] '+errorText(e));
+        throw e;
+      }
+    };
+    let result;
+    if(lines){
+      const items=await orderedBatch(lines,job,(count,total)=>{
+        if(ticket===n){detail=count+' / '+total;display()}
       });
-    });
+      result={text:items.map((item,i)=>'['+(i+1)+']\n'+item.text).join('\n\n')};
+    } else result=await job(data.value,0,0);
     if(ticket!==n)return;
-    resolvedR=r;
     elapsed=Math.round(performance.now()-start);
     state='done'; output=result.text;sound(result.wav);
   } catch (e) {
     if(ticket!==n)return;
-    state='error'; output=errorText(e);
-    if(detail==='init' && !(e instanceof VError)) output=ui('Không mở được')+' WebR. '+ui('Kiểm tra kết nối hoặc tải tệp')+' .R\n'+output;
+    state='error'; output=lines?e.message:errorText(e);
+    if(detail==='init' && !(e instanceof VError) && !lines) output=ui('Không mở được')+' WebR. '+ui('Kiểm tra kết nối mạng')+'\n'+output;
   } finally {
     clearTimeout(limit);
     if(ticket===n){busy=false;runButton();display()}
@@ -217,7 +250,8 @@ function dictionary(){
   const q=readable($('search').value);
   const list=$('dictionaryBody'); list.replaceChildren();
   let group;
-  for(const [name,f] of [...keywords,...functions]){
+  const types=Array.from(contracts,([tag,name])=>['@ '+tag,{name,group:'Hợp đồng kiểu',help:'Ràng buộc kiểu của giá trị'}]);
+  for(const [name,f] of [...keywords,...functions,...types]){
     const text=f.target?signature(f):name, g=f.group||'Từ khóa';
     if(!readable([text,f.name,g,f.help,encode(f.help)].join(' ')).includes(q))continue;
     if(group!==g){group=g; const title=document.createElement('h3');set(title,ui(g));list.append(title)}
@@ -242,6 +276,8 @@ function guide(){
   p(ui('Mở mục 100 bài toán để tìm theo chương, số bài hoặc độ khó. Lời giải có các bước tính, kết quả mẫu và câu hỏi mở rộng. Tiến độ do bạn đánh dấu được lưu trong trình duyệt này.'));
   p(ui('Nếu có ô dữ liệu, để trống để dùng mẫu trong mã hoặc nhập văn bản mới. Với các bài còn lại, sửa trực tiếp các giá trị trong mã. Kết quả mẫu được tạo trên')+' R 4.5. '+ui('Cần mạng để tải')+' WebR 0.6.0. '+ui('Mã và dữ liệu được xử lý trong trình duyệt.'));
   p(ui('Những bài có tín hiệu âm thanh cho phép nghe và tải tệp sau khi chạy. Sóng tổng hợp dùng để thực hành xử lý tín hiệu.'));
+  p(ui('Gõ')+' @ '+ui('trong từ điển để xem chín kiểu. Sau tên biến, tham số hoặc dấu đóng ngoặc của hàm, chèn kiểu cần dùng. Ví dụ')+' x @ sob lal 3.');
+  p(ui('Chạy lô dùng tối đa hai bộ chạy riêng. Mỗi dòng có nội dung là một đầu vào. Một lỗi sẽ dừng cả lô. Kết quả lô chỉ gồm văn bản.'));
   p(ui('Nút')+' CQN / V '+ui('đổi tên trong chương trình viết bằng Quốc ngữ. Dùng gạch dưới giữa các tiếng của một tên. Chuỗi trong dấu nháy kép và lời chú thích được giữ nguyên.'));
   const pre=document.createElement('pre');
   set(pre,'câu là "Tôi yêu tiếng Việt"\nin_ra(tách_tiếng(câu))\n\n↓ CVNSS4.0\n\n'+fromCqn('câu là "Tôi yêu tiếng Việt"\nin_ra(tách_tiếng(câu))'));
@@ -261,7 +297,7 @@ function modal(lookup){
 $('reset').onclick=()=>selectSample(current,true);
 $('qMode').onclick=()=>{cqn=true;labels()};
 $('vMode').onclick=()=>{cqn=false;labels()};
-$('run').onclick=run;
+$('run').onclick=()=>run();
 $('dictionary').onclick=()=>modal(true);
 $('help').onclick=()=>modal(false);
 $('close').onclick=()=>$('modal').close();
@@ -273,10 +309,6 @@ $('openData').onclick=()=>openFile($('dataFile'),data,524288);
 $('save').onclick=()=>download(fileName,code.value);
 $('saveData').onclick=()=>download(fileName.replace(/\.v$/,'.txt'),data.value||data.placeholder);
 $('saveOutput').onclick=()=>download('cetb_qaz.txt',output);
-$('export').onclick=async()=>{
-  try { download(fileName.replace(/\.v$/,'.R'),await build()); }
-  catch(e){output=errorText(e);state='error';display()}
-};
 $('convert').onclick=()=>{
   try {
     try { compile(code.value); toast('Mã V đã hợp lệ'); return; } catch {}

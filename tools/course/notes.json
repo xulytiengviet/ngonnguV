@@ -6,7 +6,7 @@
     "repo": "Tokenizer",
     "problem": "Câu “tôi yêu tiếng Việt” có bao nhiêu đơn vị nếu lấy mỗi dãy chữ làm một tiếng?",
     "steps": [
-      "Đưa chữ hoa về chữ thường để Việt và việt có cùng khóa. Tìm các đoạn liên tiếp gồm chữ cái hoặc dấu tổ hợp Unicode.",
+      "Hàm đếm nhận một chuỗi và trả về một số. Dấu @ ghi kiểu của tham số và kết quả. Hạ chữ hoa rồi tách các dãy chữ và dấu tổ hợp Unicode.",
       "Lấy các đoạn khớp theo thứ tự rồi đếm. Dấu phẩy, nếu có, chỉ ngăn cách hai đoạn."
     ],
     "answer": "Có bốn tiếng. Khi làm từ điển theo từ, người gán nhãn có thể ghép “tiếng Việt” thành một đơn vị.",
@@ -513,7 +513,7 @@
     "repo": "Tokenizer",
     "problem": "Chuyển từng chữ trong mã tizb của “tiếng” thành ba trit rồi đọc ngược đúng thứ tự.",
     "steps": [
-      "Quy ước riêng cho bài học gồm a…z và khoảng trắng tương ứng chỉ số 0…26. Tách chỉ số thành ba cột rồi trừ 1.",
+      "Hạ chữ hoa, chuyển sang CVNSS4.0 rồi dùng bảng Base27 do Vlang tạo. Chữ a đến z mang số 0 đến 25, khoảng trắng là 26. Mỗi chữ số cho ba trit.",
       "Chuyển vị trước khi trải phẳng vì R đọc theo cột. Gom lại theo hàng, cộng 1 và nhân trọng số để tìm ký hiệu."
     ],
     "answer": "Bốn ký hiệu tạo 12 trit. Đây là bảng chữ cái minh họa, cần biết bảng thực tế và quy ước khung khi trao đổi với ứng dụng khác.",
@@ -1190,7 +1190,7 @@
     "problem": "Thiết kế bản ghi chẩn đoán để theo dõi lỗi và độ trễ mà không lưu câu người dùng đọc.",
     "steps": [
       "Chỉ lấy hai trường đầu của bản ghi. Kiểm tra trạng thái thuộc danh sách cho phép và độ trễ không âm trước khi làm tròn đến chục mili giây.",
-      "Tạo bản ghi mới chỉ có hai trường đã chọn. Khi thêm dữ liệu vào cuối danh sách đầu vào, bản ghi xuất ra vẫn giữ nguyên cấu trúc."
+      "Chỉ in hai trường của bản ghi mới. Nếu dữ liệu sai kiểu hoặc ngoài miền, khối bắt lỗi in mã, số dòng và lời chẩn đoán."
     ],
     "answer": "Nhật ký chỉ còn trạng thái và thời gian đã làm tròn. Dữ liệu tổng hợp vẫn cần chính sách truy cập và thời hạn lưu phù hợp.",
     "try": "Thêm trường ghi chú tự do. Kiểm tra nó không xuất hiện trong kết quả và thử một trạng thái ngoài danh sách."

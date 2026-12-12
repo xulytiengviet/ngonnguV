@@ -15,6 +15,8 @@ export function reference(save){
     '| V | Tạo AST, kiểm tra phạm vi, chữ ký và sinh R | [Trình dịch](../src/compiler.mjs) |',
     '| R / WebR | Đánh giá biểu thức, thư viện, bộ nhớ, kết quả | [Môi trường](../src/runtime.R) và [hàm bài học](../src/study.R) |',
     '| Base27 | Ánh xạ 27 ký hiệu của bài 040, ba trit cân bằng cho mỗi ký hiệu | [Lõi dùng chung](../src/trit.R) |',
+    '| Vlang và WebAssembly | Tạo bảng Base27, ba trit và CRT108 cho trình duyệt và dòng lệnh | [Nguồn](../native/base27.v) và [bộ nạp](../src/kernel.mjs) |',
+    '| Kiểu và lỗi | Kiểm tra chín hợp đồng, giới hạn và xử lý lỗi | [Bộ chạy](../src/contracts.R) và [báo cáo](KIEM-TOAN.md) |',
     '| Vlang | Tùy chọn cho tam phân, đếm ID, RMS và khoảng cách sửa theo lô trên Linux | [Cầu nối C](../vlang/bridge.c) và [lõi Vlang](../vlang/kernels.v) |','',
     '## Lần theo một chương trình','',
     'Trong [bài 040](../examples/100/040.v), từ “tiếng” chuyển thành “tizb”. mas_sob trả các số dưới đây, tam_fany tạo ma trận mỗi hàng ba trit. Đọc ngược bằng tuk_tam_fany rồi cij_hiwf.','',

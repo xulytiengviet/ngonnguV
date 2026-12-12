@@ -1,4 +1,4 @@
-haml demb_cauy(cauy) {
+haml demb_cauy(cauy @ chuw) @ sob {
   tizb lal takj_tizb(cauy)
   in_ra(tizb)
   traz_ved demb(tizb)

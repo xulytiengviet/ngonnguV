@@ -1,12 +1,10 @@
-bagz lal takj("abcdefghijklmnopqrstuvwxyz ","")
 moig cauy trogp ["tôi sẽ học","tôi soec học"] {
   x lal takj_tizb(cauy)
   mas lal mas_hoaj(cauy)
-  sob lal timl_vir_trij(takj(mas,""),bagz)-1
-  civq_tra(kogy batb_cil(bir_thiwb(sob)))
+  sob lal mas_sob(mas)
   sogj lal sagp_sob(chylq_vir(tam_fany(sob)))
   vir lal tuk_tam_fany(ma_tranf(sogj,demb(sob),3))
-  ved lal gep(bagz[vir+1],"")
+  ved lal cij_hiwf(vir)
   civq_tra(ved==mas)
   docr lal takj_tizb(jaiz_mas(ved))
   fur lal vir_trij(x!=docr)

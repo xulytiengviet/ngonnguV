@@ -14,7 +14,7 @@
   <nav class="wrap" aria-label="Điều hướng">
     <a class="brand" href="./"><img alt="" src="web/v.svg" width="34" height="34">Ngôn ngữ V</a>
     <a href="#dac-ta">Đặc tả</a>
-    <a class="rt" href="https://xulytiengviet.github.io/R-Trit/">R-Trit ↗</a>
+    <a class="rt" href="kiem-chung.html?vi">Kiểm chứng ↗</a>
     <a class="rt" href="https://github.com/xulytiengviet/ngonnguV">GitHub ↗</a>
     <a class="action" href="./">100 bài toán <span>→</span></a>
   </nav>
@@ -22,9 +22,9 @@
 <main class="wrap">
   <section class="intro">
     <div>
-      <div class="cap"><i></i> V <span id="release"></span> <b> / </b> R-TRIT</div>
+      <div class="cap"><i></i> V <span id="release"></span> <b> / </b> WebAssembly</div>
       <h1>Ngôn ngữ V<span>.</span></h1>
-      <p>Viết mã bằng CVNSS4.0, chạy trên R, biểu diễn ký hiệu bằng Base27. Bốn phép tính theo lô có thể dùng Vlang trên Linux.</p>
+      <p>Viết mã bằng CVNSS4.0 và chạy ngay trong trình duyệt. Vlang tạo bảng Base27 bằng WebAssembly. WebR xử lý dữ liệu tiếng Việt.</p>
     </div>
     <figure aria-label="Mỗi hàng trong ma trận trit tương ứng với một ký hiệu trong tizb">
       <figcaption>“tiếng” <span>→</span> tizb</figcaption>
@@ -69,7 +69,7 @@
   <aside id="native">
     <div><h2>Chạy trên máy</h2>
       <p>Mặc định dùng R. Trên Linux x86-64, cài V 0.5.3, GCC và R từ 4.5 kèm tệp tiêu đề để chọn Vlang. Chạy lệnh từ thư mục ngonnguV.</p>
-      <a href="https://github.com/xulytiengviet/R-Trit/tree/main/r-trit/vlang">Cách kiểm tra lõi R-Trit ↗</a></div>
+      <a href="https://github.com/xulytiengviet/ngonnguV/blob/main/docs/KIEM-TOAN.md">Báo cáo kiểm toán ↗</a></div>
     <pre>bash vlang/build.sh
 node bin/v.mjs --vlang chayr examples/language/lo.v
 npm run test:native</pre>
