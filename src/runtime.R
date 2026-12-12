@@ -1,4 +1,4 @@
-# V · runtime on base R. This file and trit.R are included by the compiler.
+# V · runtime on base R. The compiler includes trit.R, runtime.R and study.R.
 v_bad <- function() stop("Giá trị không hợp lệ", call.=FALSE)
 v_require <- function(x) { if (!isTRUE(x)) v_bad() }
 v_nat <- function(n, zero=FALSE) {
@@ -30,7 +30,7 @@ v_out <- function(...) {
   }
   invisible(NULL)
 }
-v_input <- function() v_data
+v_input <- function(default="") if(nzchar(v_data)) v_data else default
 v_get <- function(x,i) x[[i]]
 v_in <- function(x,s) x %in% s
 v_seq <- function(a,b,d=if(a<=b) 1 else -1) {

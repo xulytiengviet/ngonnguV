@@ -6,7 +6,8 @@ import { cv, keywords, functions, id } from '../src/catalog.mjs';
 import { fromCqn, VError } from '../src/parser.mjs';
 import { compile, evaluate } from '../src/compiler.mjs';
 import { build, execute, hash, root, runtime } from '../src/node.mjs';
-import { samples } from '../web/samples.mjs';
+import { samples } from '../web/legacy.mjs';
+import { samples as course } from '../web/samples.mjs';
 
 const go=(source,data='')=>execute(build(fromCqn(source),data).r).out.trimEnd();
 test('Bản MIT công khai, bộ tự kiểm tra và bảng R-Trit',()=>{
@@ -18,7 +19,7 @@ test('Bản MIT công khai, bộ tự kiểm tra và bảng R-Trit',()=>{
 });
 test('Mọi từ khóa, tên hàm và tham số đều sinh từ bản chuẩn',()=>{
   assert.equal(keywords.size,17);
-  assert.equal(functions.size,86);
+  assert.equal(functions.size,122);
   for(const [name,f] of [...keywords,...functions]) {
     assert.equal(name,id(f.name));
     assert.match(name,/^[a-z]+(_[a-z]+)*$/);
@@ -139,7 +140,7 @@ in_ra(nhỏ_nhất(a),lớn_nhất(a),cực_đại(a),tổng_dồn(a),trị_tuy�
 in_ra(mũ(0),lô_ga(8,2),dấu(-3),tổng_cột(c),số_hàng(c),số_cột(c))
 in_ra(tần_suất(a),chữ_thường("TÔI"),chữ_hoa("việt"),cắt("abc",2,3))
 in_ra(chứa("abc","b"),thay("abc","b","x"),ghép(a,"-"),xác_suất(a))`);
-  const calls=new Set([extra,...samples.map(x=>x.code)].flatMap(s=>[...compile(s).used]));
+  const calls=new Set([extra,...course.map(x=>x.code),...samples.map(x=>x.code)].flatMap(s=>[...compile(s).used]));
   assert.deepEqual([...functions.values()].filter(f=>!calls.has(f.target)).map(f=>f.name),[]);
   const result=execute(build(extra).r);
   assert.match(result.out,/axc/);
@@ -163,4 +164,86 @@ test('Chạy tất cả đoạn V trong hướng dẫn và đối chiếu kết 
   assert.equal(execute(build(b).r).out,result);
   assert.equal(execute(build(c).r).out.split('\n')[0],'tôi yêu\t2');
   assert.equal(execute(build(d).r).out,'10\n120\n');
+});
+
+test('Giáo trình đủ 10 chương theo thứ tự R-Trit, mỗi bài có đề, giải thích và câu hỏi mở rộng',()=>{
+  assert.equal(course.length,100);
+  assert.equal(new Set(course.map(x=>x.title)).size,100);
+  assert.equal(new Set(course.map(x=>x.code)).size,100);
+  const index=readFileSync(join(root,'docs/100-BAI.md'),'utf8');
+  for(const [i,s] of course.entries()){
+    const num=String(i+1).padStart(3,'0');
+    assert.equal(s.lesson,i+1);
+    assert.equal(s.file,num+'.v');
+    assert.equal(s.chapter,Math.floor(i/10));
+    assert.ok([1,2,3].includes(s.level));
+    assert.equal(s.steps.length,2);
+    assert.ok([s.problem,...s.steps,s.answer,s.try].every(t=>t.length>15),s.file);
+    assert.ok(index.includes('/ngonnguV/#bai-'+num+')') && index.includes('/R-Trit/#bai-'+num+')'));
+    assert.equal(s.sound,compile(s.code).used.has('v_listen'));
+    assert.equal(s.fallback!==null,compile(s.code).used.has('v_input'));
+  }
+  assert.deepEqual(course.filter(s=>s.sound).map(s=>s.lesson),[71,72,73,74,75,76,85,86,87,88]);
+});
+
+// Independent reference values and linguistic examples, in addition to full snapshots.
+const reference=[
+  /việt\n4$/, /tôi\t2\nhọc\t2/, /0.8333\n0.4167/, /yêu tiếng \| tiếng việt/, /việt mỗi ngày\n4$/,
+  /toiy iwy tizb vidf/, /^24\n18\n25$/, /sẽ soec[\s\S]*dugj sai/, /27\ndugj$/, /^108\ndugj$/,
+  /^2.2516/, /3.2391[\s\S]*3.1069/, /\[1,\]\s+-2\s+-1/, /0.85\n0.011/, /0.25\n0.1667/,
+  /học\t0.25/, /^-1 -1 -1 -1 -1$/, /0.25 0.25\n4/, /0.75\n0.75/, /0.6667\nrobotics/,
+  /^1\n0.25$/, /18\n0.05556/, /0.6667 0.6667 0.6667/, /0.7054.*\n0.349/, /0.8165 0.8165/,
+  /0.2875[\s\S]*0.64/, /^9\n3\n24$/, /19.4 23.93/, /0.000629/, /^14\n11\n1.27\n3$/,
+  /U\+0302 U\+0301[\s\S]*2\n1$/, /ma mà má mả mã mạ/, /ắ ă sắc/, /oà òa học\ndugj/, /5669E1BB8774/,
+  /10\ndugj$/, /ề oet ề\ndugj/, /-1 0 1 1 -1 0\ndugj/, /195[\s\S]*13$/, /12\ntizb$/,
+  /TS\. An đo 3\.5 m\.\nMai đo lại!/, /sinh_viên học_máy tại bến_tre/, /học \| sinh học\nhọc sinh \| học/,
+  /^học \| sinh học\n0.16$/, /^1\n0.8$/, /B E B E S B M E/, /cái bàn[\s\S]*người bạn/, /^trường\n1/,
+  /\[họ\]c \[họ\]p đọc/, /0.3333 0.6667\n3/,
+  /PROPN VERB NOUN X/, /NOUN\nVERB\nX/, /^N\nV\n0.4032/, /VERB\n0.7143/, /Lan · nsubj\nsách · obj/,
+  /B-PER O B-LOC I-LOC/, /^1 3 5[\s\S]*\n0$/, /3-3-LOC\n3-4-LOC\n0.5/, /Lan \| làm việc tại \| Đại học A\nrogg/, /0.75\n0.5\n0.5/,
+  /máy\t0.40547/, /máy\t2/, /0.6781/, /^1\n1$/, /tiếng_Việt \| học\n4/,
+  /1.32241 1.29907\ndugj/, /^đọc\n0.7689/, /5.45643 0.0983[\s\S]*dugj/, /kênh\t0.99293/, /tích cực\t0.6667/,
+  /^400\n98\n80\n80$/, /2 3 4$/, /0.04952 0.24962/, /250 500\n0.4 0.15/, /40\n200\n0.9875/,
+  /9.367$/, /0.1 3.1\nbật/, /^ba ba\nba$/, /0.25 0.1667/, /1.2 0.45 0.4\n0.5\n1/,
+  /hai không năm, mã không năm/, /ˈiɛw/, /^0.75\n0.6667\n4\nbenb$/, /1400\n450$/, /^160\n240\n0.9\n200\n200$/,
+  /180 360 540 720 900/, /0.7951\n0.0903/, /1584\n0.495\n0.9/, /55.248$/, /3.6\n4\n0.4\n2\n3\n0/,
+  /\[EMAIL\].*\[ĐT\]/, /^ok\n130$/, /5916b61ea775.*\ndugj sai/, /^dugj sai$/, /^2\n0\n3$/,
+  /dugj sai sai\nsai dugj sai\nd4/, /-0.05[\s\S]*-0.13514[\s\S]*0.04554/, /24\n18\n24\n65\n2.7083/,
+  /0.75\n1\n0.875/, /39\ndugj\n0[\s\S]*39\nsai\n1\n2\nsoec\ntôi soec học$/
+];
+for(const [i,s] of course.entries()) test(s.file+' · '+s.title,()=>{
+  const code=readFileSync(join(root,'examples/100',s.file),'utf8').replaceAll('\r\n','\n');
+  assert.equal(fromCqn(s.cqn),s.code);
+  assert.equal(code,s.code);
+  const {out,warn}=execute(build(code).r);
+  assert.equal(warn,'');
+  assert.equal(out,s.out);
+  assert.match(out.trimEnd(),reference[i]);
+});
+test('Tệp hoặc ô dữ liệu được ưu tiên hơn văn bản mẫu, kể cả chuỗi nhiều dòng',()=>{
+  const call=(i,data)=>execute(build(course[i-1].code,data).r).out.trimEnd();
+  assert.equal(call(1,'Tôi yêu\nBến Tre!'),'tôi yêu bến tre\n4');
+  assert.equal(call(6,'tôi học'),'toiy hocr\ntôi học\ndugj');
+  assert.equal(call(41,'TS. An tới. Ai đấy?'),'2\nTS. An tới.\nAi đấy?');
+  assert.equal(call(82,'hocr iwy'),'? ˈiɛw');
+  assert.equal(call(91,'Gọi 0900123456'),'Gọi [ĐT]');
+});
+test('Không chấp nhận HEX hỏng, chỉ số CoNLL-U sai và âm thanh ngoài giới hạn',()=>{
+  for(const src of ['từ_hệ_mười_sáu("aa")','từ_hệ_mười_sáu("0")','từ_hệ_mười_sáu("00")',
+    'nghe_thử([1],7999)','nghe_thử(lặp_lại(0,48001),8000)','lấy_mẫu_cặp([0],[1],[1],10,27)'])
+    assert.throws(()=>go(src),/V\[1\]/);
+  const s=course[54];
+  assert.throws(()=>execute(build(s.code,s.fallback.replace('\t2\tnsubj','\t99\tnsubj')).r),/V\[/);
+});
+test('WAV trên trình duyệt chứa đúng tần số, độ dài và mẫu PCM 16 bit',async()=>{
+  const {wave}=await import('../web/engine.mjs');
+  const wav=wave([16000,-32767,0,32767]);
+  const b=Buffer.from(await wav.arrayBuffer());
+  assert.equal(wav.type,'audio/wav');
+  assert.equal(b.subarray(0,4).toString(),'RIFF');
+  assert.equal(b.subarray(8,12).toString(),'WAVE');
+  assert.equal(b.readUInt32LE(4),b.length-8);
+  assert.equal(b.readUInt32LE(24),16000);
+  assert.equal(b.readUInt32LE(40),6);
+  assert.deepEqual([44,46,48].map(pos=>b.readInt16LE(pos)),[-32767,0,32767]);
 });

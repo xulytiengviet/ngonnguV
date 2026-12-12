@@ -1,0 +1,5 @@
+x lal zuw_liwf("Việt")
+mas lal hef_mujk_sauj(x)
+i lal tuk_hef_mujk_sauj(mas)
+in_ra(dof_zail(x), zugp_luzh(x), mas)
+in_ra(i, x == i)

@@ -1,0 +1,6 @@
+cauy lal zuw_liwf("Đại_học Quốc_gia TP Hồ_Chí_Minh")
+tuk lal takj(cauy, " ")
+nhans lal nhans_bily(tuk)
+tizb lal takj(thay(cauy, "_", " "), " ")
+civq_tra(demb(nhans) == demb(tizb))
+in_ra(tizb, nhans)

@@ -10,6 +10,15 @@
 
 Bản công khai của bộ chuyển mã có Git blob `1d9d336bf19d8aa59807761cf02f99f35718748e` và SHA-256 `8137cdf0949444f5e7cec215befc9391d768701c9dafc5f93adcf3d0e58ba708`. Bộ kiểm tra đối chiếu dấu vân tay với [hợp đồng R-Trit](https://github.com/xulytiengviet/R-Trit/blob/dbad1d750fbe1b43b09371ed5fd676f09a8f5dd6/r-trit/contract.json). Phiên bản này có 758 dòng gốc, 336 mục bổ sung, 56 nhóm mơ hồ và 5 nhóm va chạm trọng yếu. Cách đọc mặc định là lựa chọn theo quy tắc.
 
+## Giáo trình V 0.2.0
+
+Bộ [100 bài thực hành](100-BAI.md) chuyển thể từ [đề bài, dữ liệu, cách giải và câu hỏi mở rộng của R-Trit](https://github.com/xulytiengviet/R-Trit/blob/dbad1d750fbe1b43b09371ed5fd676f09a8f5dd6/r-trit/hoc/100-bai.R) cùng [mục lục 10 chương](https://github.com/xulytiengviet/R-Trit/blob/dbad1d750fbe1b43b09371ed5fd676f09a8f5dd6/r-trit/hoc/catalog.mjs) của Long Ngo theo GPL-3.0-or-later. Số bài và mức độ theo bản tham chiếu. Mã lời giải được viết lại cho V, biên dịch sang R để lấy kết quả. Có bài dùng hàm dùng chung trong [study.R](../src/study.R). Hình thức in, độ làm tròn và cách biểu diễn tên có thể khác R-Trit.
+
+- Bài 006, 008, 034, 036, 037 và 100 dùng trực tiếp bộ chuyển mã của V. Quy ước chữ thường a…z và khoảng trắng ở bài 040 và 100 chỉ áp dụng trong bài. Quy tắc phục hồi ở bài 100 giả định mỗi tiếng ngăn cách bởi đúng một dấu cách.
+- Bài 061–070 dùng ma trận và kho nhỏ để minh họa. Bài 071–090 dùng tín hiệu tổng hợp, chuỗi nhãn và số đo mẫu. Các kết quả này không đánh giá chất lượng một hệ thống STT hay TTS hoàn chỉnh.
+- Bài 082 và 083 dùng các mục trích trong R-Trit dựa trên [bảng âm vị B27-G2P](https://github.com/xulytiengviet/B27-G2P/blob/41c727e6f26df0cf50de259ace1e0553fe2646f5/data/phones.tsv). Ký hiệu được giữ nguyên theo nguồn.
+- Bài 098 dùng số đo mẫu do R-Trit ghi nhận từ B27 `8965d7d`. Bài 099 chấm bốn danh sách gợi ý ghi sẵn của KiFa `d53749e`. Liên kết ở mỗi bài cho phép xem dự án liên quan. Chạy ví dụ không cần gọi các dịch vụ đó.
+
 ## Phần mềm và ghi công
 
 - Mã ứng dụng V và phần kế thừa R-Trit được phân phối theo [GNU GPL phiên bản 3 hoặc mới hơn](../LICENSE). R-Trit do Long Ngo phát triển. Tệp R sinh ra mang theo mã chạy của thư viện.

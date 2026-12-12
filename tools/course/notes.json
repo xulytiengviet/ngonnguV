@@ -1,0 +1,1302 @@
+[
+  {
+    "lesson": 1,
+    "title": "Đếm tiếng trong một câu",
+    "level": 1,
+    "repo": "Tokenizer",
+    "problem": "Câu “tôi yêu tiếng Việt” có bao nhiêu đơn vị nếu lấy mỗi dãy chữ làm một tiếng?",
+    "steps": [
+      "Đưa chữ hoa về chữ thường để Việt và việt có cùng khóa. Tìm các đoạn liên tiếp gồm chữ cái hoặc dấu tổ hợp Unicode.",
+      "Lấy các đoạn khớp theo thứ tự rồi đếm. Dấu phẩy, nếu có, chỉ ngăn cách hai đoạn."
+    ],
+    "answer": "Có bốn tiếng. Khi làm từ điển theo từ, người gán nhãn có thể ghép “tiếng Việt” thành một đơn vị.",
+    "try": "Thử “ĐHQG-HCM, 2026!” và giải thích vì sao số bị bỏ qua."
+  },
+  {
+    "lesson": 2,
+    "title": "Lập bảng tần suất tiếng",
+    "level": 1,
+    "repo": "Vcorplus",
+    "problem": "Tìm các tiếng xuất hiện nhiều nhất trong “tôi học tiếng Việt tôi học toán”.",
+    "steps": [
+      "Tách tiếng, giữ thứ tự xuất hiện đầu tiên của từng loại. Đếm số lượt theo loại.",
+      "Xếp các loại theo số lượt giảm dần. Khi bằng nhau, loại xuất hiện trước đứng trên. Kiểm tra tổng số lượt bằng độ dài dãy tiếng."
+    ],
+    "answer": "“tôi” và “học” cùng xuất hiện hai lần. Tổng cột đếm phải bằng bảy, kể cả khi nhiều tiếng đồng hạng.",
+    "try": "Thêm “tôi” ở cuối và tính tần suất tương đối của tiếng đứng đầu."
+  },
+  {
+    "lesson": 3,
+    "title": "Độ đa dạng từ vựng theo tiếng",
+    "level": 1,
+    "repo": "Vcorplus",
+    "problem": "Hai đoạn dài khác nhau có thể so sánh trực tiếp bằng tỉ số type–token (TTR) không?",
+    "steps": [
+      "Tách sáu lượt tiếng, gom các lần lặp của “tôi” vào một loại. TTR bằng số loại chia số lượt.",
+      "Nối đoạn với chính nó rồi tính lại. Giữ nguyên số loại trong khi mẫu số tăng gấp đôi."
+    ],
+    "answer": "TTR từ 5/6 xuống 5/12 dù nội dung chỉ lặp lại. Hãy so sánh trên các cửa sổ cùng độ dài.",
+    "try": "Tính TTR cho hai nửa dài ba tiếng và lấy trung bình. Nếu đầu vào rỗng nên trả gì?"
+  },
+  {
+    "lesson": 4,
+    "title": "Bigram và thứ tự tiếng",
+    "level": 1,
+    "repo": "kifa",
+    "problem": "Liệt kê mọi cặp tiếng kề nhau của “tôi yêu tiếng Việt” theo thứ tự đọc.",
+    "steps": [
+      "Trượt cửa sổ hai tiếng sang phải, mỗi lần một tiếng. Giữ nguyên thứ tự trong mỗi cặp.",
+      "Ghép hai tiếng bằng dấu cách. Với n tiếng và n dương, có n − 1 cặp."
+    ],
+    "answer": "Ba bigram chia sẻ tiếng ở vùng chồng lấn. Ghép hai câu trước khi đếm có thể sinh cặp giả qua dấu chấm.",
+    "try": "Đếm riêng từng câu của “Tôi học. Em đọc.” và so với cách xóa dấu chấm trước."
+  },
+  {
+    "lesson": 5,
+    "title": "Trigram và cửa sổ trượt",
+    "level": 1,
+    "repo": "vinkey",
+    "problem": "Tạo đặc trưng ba tiếng liên tiếp cho “tôi học tiếng Việt mỗi ngày”.",
+    "steps": [
+      "Với cửa sổ rộng k, chỉ số bắt đầu cuối cùng là n − k + 1. Trả dãy rỗng nếu câu ngắn hơn k.",
+      "Tạo một chuỗi từ mỗi đoạn gồm đúng k tiếng. Dịch cửa sổ một vị trí nên các đoạn có thể chồng lên nhau."
+    ],
+    "answer": "Sáu tiếng sinh bốn trigram. Hai tiếng cuối một cửa sổ trở thành hai tiếng đầu cửa sổ kế tiếp.",
+    "try": "Đổi k thành 4 và tìm cửa sổ chứa cả “học” lẫn “mỗi”."
+  },
+  {
+    "lesson": 6,
+    "title": "Từ Quốc ngữ sang CVNSS4.0",
+    "level": 1,
+    "repo": "CVNSS4.0",
+    "problem": "Chuyển “tôi yêu tiếng việt” sang CVNSS4.0 rồi kiểm tra xem có đọc lại đúng từng chữ hay không.",
+    "steps": [
+      "Đưa nguyên câu qua bộ mã hóa. Ghi lại bốn mã và các khoảng trắng ngăn cách.",
+      "Giải mã theo cách đọc mặc định. So trực tiếp bản đọc với chuỗi đầu vào, kể cả chữ hoa và dấu."
+    ],
+    "answer": "Bản đọc trùng với cả bốn tiếng trong mẫu. Bài 008 và 037 cho thấy tại sao một số câu cần thêm thông tin để phục hồi.",
+    "try": "Thay “yêu” bằng “học” rồi quan sát mã mới. Thử viết hoa chữ đầu câu."
+  },
+  {
+    "lesson": 7,
+    "title": "Đo dung lượng UTF-8 trước và sau đổi mã",
+    "level": 1,
+    "repo": "B27",
+    "problem": "Với cùng câu ở bài 6, số byte thay đổi bao nhiêu nếu chỉ lưu phần văn bản?",
+    "steps": [
+      "Chuyển cả hai chuỗi sang UTF-8 trước khi đếm byte. Đếm cả ba khoảng trắng để hai phép đo cùng quy ước.",
+      "Lấy hiệu chia cho số byte CQN. Nhân 100 để biểu diễn phần trăm tiết kiệm."
+    ],
+    "answer": "Từ 24 xuống 18 byte, giảm 25% trên mẫu. Tiêu đề tệp, bảng tra và dữ liệu phục hồi có thể làm tổng tăng.",
+    "try": "Cộng 8 byte tiêu đề cho dạng CVSS rồi tính lại. Xác định khi nào lợi ích đổi dấu."
+  },
+  {
+    "lesson": 8,
+    "title": "Một mã có hai cách đọc",
+    "level": 1,
+    "repo": "CVNSS4.0",
+    "problem": "Mã ses có đủ thông tin để phân biệt “sẽ” và “soec” không?",
+    "steps": [
+      "Tra toàn bộ ứng viên của mã ses. So sánh danh sách đó với cách đọc mà bộ giải mã chọn mặc định.",
+      "Thử phục hồi cả hai đầu vào bằng lựa chọn mặc định. Ghi rõ trường hợp nào bị thay đổi."
+    ],
+    "answer": "Converter chọn “sẽ”. Cách đọc “soec” vẫn thuộc tập ứng viên. Muốn giữ đúng chính tả gốc cần thông tin bổ sung.",
+    "try": "Thay bảng bằng ed với hai ứng viên ề và oet. Thử đảo thứ tự hàng mà vẫn giữ đúng cờ ưu tiên."
+  },
+  {
+    "lesson": 9,
+    "title": "Biểu diễn 27 giá trị bằng ba trit",
+    "level": 2,
+    "repo": "B27",
+    "problem": "Lập ánh xạ hai chiều giữa các chỉ số 0…26 và bộ ba trit thuộc {−1, 0, 1}.",
+    "steps": [
+      "Tách chữ số theo trọng số 9, 3, 1. Trừ một ở mỗi cột để dời tập chữ số từ 0…2 sang −1…1.",
+      "Khi đọc lại, cộng một rồi nhân với cột trọng số. Kiểm tra mọi hàng và in ba mốc."
+    ],
+    "answer": "Chỉ số 13 có ba trit bằng 0. Đây là phép đánh số có độ lệch 13. Bảng chữ cái ứng dụng cần được quy định riêng.",
+    "try": "Liệt kê bộ trit của 14, rồi tính trực tiếp tổng có trọng số trước khi bù độ lệch."
+  },
+  {
+    "lesson": 10,
+    "title": "Ghép hai phần dư trên vòng 108",
+    "level": 2,
+    "repo": "TriNet",
+    "problem": "Khôi phục chỉ số pha từ phần dư modulo 4 và 27 bằng định lý số dư Trung Hoa (CRT).",
+    "steps": [
+      "Số 81 dư 1 theo 4 và dư 0 theo 27. Số 28 có cặp phần dư ngược lại. Hai hệ số giúp tách vai trò từng cột.",
+      "Lấy 81a + 28b theo modulo 108. Duyệt đủ 108 giá trị để tìm lỗi biên hoặc trùng lặp."
+    ],
+    "answer": "Mọi chỉ số trở lại đúng trong vòng 108. Việc một tổ hợp có âm tiết tương ứng còn phụ thuộc vào bảng quy tắc ngôn ngữ.",
+    "try": "Tìm hai chỉ số khác nhau 108 đơn vị và giải thích vì sao chúng có cùng cặp phần dư."
+  },
+  {
+    "lesson": 11,
+    "title": "Entropy của phân bố tiếng",
+    "level": 2,
+    "repo": "Vcorplus",
+    "problem": "Tính lượng thông tin trung bình trên mỗi tiếng trong câu “tôi học tôi yêu tiếng việt” khi giả sử các tiếng độc lập.",
+    "steps": [
+      "Đếm số lần mỗi tiếng xuất hiện và chia cho tổng. Tiếng “tôi” có xác suất 2/6, bốn tiếng khác cùng có xác suất 1/6.",
+      "Mỗi loại đóng góp −p log₂ p vào entropy Shannon. So với giới hạn log₂ số loại khi mọi loại đều xác suất."
+    ],
+    "answer": "Kết quả khoảng 2,252 bit mỗi tiếng. Phép đo bỏ qua quan hệ giữa các tiếng đứng cạnh nhau.",
+    "try": "Đảo trật tự câu và so hai entropy. Dùng bigram ở bài 4 để tìm thông tin đã mất."
+  },
+  {
+    "lesson": 12,
+    "title": "Entropy theo ký tự CVSS",
+    "level": 2,
+    "repo": "CVNSS4.0",
+    "problem": "Khoảng trắng tác động thế nào đến phân bố ký tự của “toiy iwy tizb vidf”?",
+    "steps": [
+      "Tách chuỗi mã thành từng ký tự. Tính xác suất thực nghiệm trên toàn chuỗi rồi tính lại sau khi loại khoảng trắng.",
+      "Dùng cùng cơ số 2 và báo cáo hai giá trị theo bit trên ký tự. Ghi rõ mẫu số tương ứng."
+    ],
+    "answer": "Giữ khoảng trắng cho khoảng 3,239 bit mỗi ký tự. Để so với bài 11 cần đưa về cùng một đơn vị hoặc cùng tổng thông tin ước lượng.",
+    "try": "Dùng chuỗi Quốc ngữ tương ứng và so cả số điểm mã lẫn số byte UTF-8."
+  },
+  {
+    "lesson": 13,
+    "title": "Tích vô hướng và tích ma trận trit",
+    "level": 1,
+    "repo": "TritCore",
+    "problem": "Hai dãy trit có tích vô hướng bằng 0 thì tích hai ma trận tạo từ chúng có bằng 0 không?",
+    "steps": [
+      "Cộng các tích cùng vị trí để đo tích vô hướng. V điền ma trận theo hàng, nên chuyển vị hai ma trận vuông để khớp cách điền theo cột ở bài R-Trit.",
+      "Nhân hai ma trận. Tính tay tích của hàng đầu với cột đầu để kiểm tra ô trên cùng bên trái."
+    ],
+    "answer": "Hai hạng tử −1 và 1 triệt tiêu trong tích vô hướng. Ô đầu của tích ma trận vẫn bằng −2 vì cách ghép chỉ số khác.",
+    "try": "Bỏ phép chuyển vị ở cả hai ma trận. Những ô nào thay đổi?"
+  },
+  {
+    "lesson": 14,
+    "title": "Lượng tử hóa trọng số về ba mức",
+    "level": 2,
+    "repo": "TritCore",
+    "problem": "Nén năm trọng số thành trit và một hệ số tỉ lệ. Mất bao nhiêu độ chính xác theo MSE?",
+    "steps": [
+      "Đặt ngưỡng 0,3. Giữ dấu của phần tử đủ lớn và đặt các phần tử còn lại về 0.",
+      "Với dấu đã cố định, lấy trung bình trị tuyệt đối trên các vị trí giữ lại để tối thiểu hóa tổng bình phương sai số. Nhân trở lại và đo sai số."
+    ],
+    "answer": "Hai trọng số khác 0 dùng chung tỉ lệ 0,85. MSE bằng 0,011 trên năm trọng số, chưa đo tác động đến dự đoán tiếng Việt.",
+    "try": "Quét ngưỡng từ 0 đến 1 theo bước 0,1. Tìm mức có sai số thấp nhất và số phần tử 0 đi kèm."
+  },
+  {
+    "lesson": 15,
+    "title": "Học ma trận chuyển Markov",
+    "level": 2,
+    "repo": "kifa",
+    "problem": "Từ sáu câu ngắn, hãy ước lượng xác suất tiếng tiếp theo sau “học”.",
+    "steps": [
+      "Khởi tạo mỗi ô đếm bằng 1 để làm trơn Laplace. Cộng một cho từng cặp kề nhau trong từng câu, giữ riêng ranh giới câu.",
+      "Chia mỗi hàng cho tổng của nó. Chọn hai cột “toán” và “tiếng” trong hàng “học” để diễn giải."
+    ],
+    "answer": "Có chín loại tiếng và ba lần “học” có tiếng theo sau. Xác suất “toán” là (2 + 1)/(3 + 9), còn “tiếng” là 2/12.",
+    "try": "Đổi số đếm khởi tạo thành 0,1. Hàng của một tiếng chỉ đứng cuối câu có dạng gì?"
+  },
+  {
+    "lesson": 16,
+    "title": "Gợi ý tiếng kế tiếp cho bộ gõ",
+    "level": 1,
+    "repo": "vinkey",
+    "problem": "Sau “tôi”, bộ gõ nên đưa hai gợi ý nào từ bảng đếm của bài 15?",
+    "steps": [
+      "Lấy riêng hàng “tôi” trước khi làm trơn. Điền số 0 cho bảy khả năng chưa từng theo sau “tôi”.",
+      "Cộng một cho mỗi khả năng rồi chia cho tổng mới. Sắp giảm dần, lấy hai phần tử đầu mà vẫn giữ tên."
+    ],
+    "answer": "“học” đứng đầu với 0,25. Hai gợi ý chỉ bao phủ 5/12 khối lượng xác suất nên cần cân nhắc trước khi tự điền.",
+    "try": "Thêm một lần “tôi yêu”, tìm trường hợp đồng hạng và đề xuất cách xử lý."
+  },
+  {
+    "lesson": 17,
+    "title": "Viterbi khôi phục chuỗi trit nhiễu",
+    "level": 3,
+    "repo": "kifa",
+    "problem": "Cảm biến gửi dãy −1, −1, 0, −1, −1. Với giả thiết trạng thái ít đổi, chuỗi ẩn nào có xác suất lớn nhất?",
+    "steps": [
+      "Dùng ba trạng thái. Ở mỗi bước, cộng log xác suất chuyển với điểm tốt nhất trước đó rồi cộng log xác suất phát quan sát. Lưu lại vị trí cực đại.",
+      "Ghi vị trí cực đại ở mỗi bước. Chọn trạng thái cuối tốt nhất, lần ngược các bước rồi trừ 2 để đổi chỉ số trạng thái về trit."
+    ],
+    "answer": "Đường tốt nhất giữ −1 ở cả năm bước. Một quan sát 0 chưa bù được chi phí đổi trạng thái hai lần trong mô hình này.",
+    "try": "Đổi hai quan sát giữa thành 0 rồi giảm xác suất ở lại. Nhớ chuẩn hóa lại từng hàng."
+  },
+  {
+    "lesson": 18,
+    "title": "Perplexity của mô hình bigram",
+    "level": 2,
+    "repo": "Student",
+    "problem": "Mô hình bài 15 gán độ bất ngờ bao nhiêu cho “tôi học toán” khi đã biết tiếng đầu?",
+    "steps": [
+      "Lấy hai cặp “tôi học” và “học toán”. Mỗi cặp xuất hiện hai lần trên ba lượt có tiếng kế tiếp, với từ vựng chín loại.",
+      "Làm trơn cộng một rồi lấy hàm mũ của trung bình các giá trị −ln(p). Mẫu số là hai lần dự đoán."
+    ],
+    "answer": "Cả hai xác suất đều là 1/4 nên perplexity bằng 4. Câu này đã có trong tập học, cần tập riêng khi so sánh mô hình.",
+    "try": "Đổi đích thành “tôi học tiếng”, thay số đếm thứ hai và dự đoán chiều thay đổi của perplexity."
+  },
+  {
+    "lesson": 19,
+    "title": "Cosine giữa hai câu tiếng Việt",
+    "level": 1,
+    "repo": "llmpdf",
+    "problem": "“Tôi yêu tiếng Việt” gần “Em yêu tiếng Việt” đến mức nào nếu chỉ dùng số lần xuất hiện?",
+    "steps": [
+      "Lập một từ vựng chung và đếm hai câu trên cùng trật tự cột. Ba trong bốn tiếng của mỗi câu trùng nhau.",
+      "Chia tích vô hướng cho tích hai độ dài Euclid. Quy ước trả 0 nếu một vectơ có độ dài 0."
+    ],
+    "answer": "Cosine bằng 3/4. Đảo trật tự vẫn cho điểm cũ vì biểu diễn túi tiếng mất vị trí.",
+    "try": "So sánh “tôi yêu em” với “em yêu tôi”. Thêm bigram để làm điểm số nhạy với trật tự."
+  },
+  {
+    "lesson": 20,
+    "title": "Từ ngoài từ vựng và độ phủ",
+    "level": 1,
+    "repo": "Tokenizer",
+    "problem": "Đo độ phủ của từ điển tiếng Việt trên câu pha tiếng Anh “tôi học robotics”.",
+    "steps": [
+      "Đánh dấu mỗi lượt tiếng theo việc có mặt trong từ vựng hay không. Trung bình các cờ logic cho độ phủ theo lượt.",
+      "Trích các phần tử bị thiếu và khử trùng để lập danh sách OOV cho nhóm cập nhật từ điển."
+    ],
+    "answer": "Độ phủ bằng 2/3 và có một mục OOV. Lặp lại “robotics” sẽ giảm độ phủ theo lượt dù danh sách OOV giữ nguyên.",
+    "try": "So sánh ba phương án giữ nguyên, gán UNK và tách ký tự cho “robotics”."
+  },
+  {
+    "lesson": 21,
+    "title": "SER khi bản chép thiếu tiếng",
+    "level": 2,
+    "repo": "BoxSpeech",
+    "problem": "Bản chép “tôi yêu việt” thiếu bao nhiêu tiếng so với “tôi yêu tiếng việt”? Tính tỉ lệ lỗi theo tiếng (SER).",
+    "steps": [
+      "Lập bảng khoảng cách giữa các tiền tố. Hàng và cột đầu là chi phí chèn hoặc xóa khi một bên rỗng.",
+      "Mỗi ô lấy nhỏ nhất trong xóa, chèn và thay. Chia ô cuối cho số tiếng tham chiếu, kể cả tiếng bị mất."
+    ],
+    "answer": "Xóa “tiếng” tốn một phép nên SER bằng 1/4. Trong bài này S chỉ âm tiết, ở tài liệu khác S có thể chỉ câu.",
+    "try": "Thử thêm “rất” vào đầu bản chép. So sánh khoảng cách chỉnh sửa với cách đếm sai theo vị trí."
+  },
+  {
+    "lesson": 22,
+    "title": "CER và lỗi mất dấu",
+    "level": 1,
+    "repo": "BoxSpeech",
+    "problem": "Một hệ thống nhận dạng viết “yeu” thay cho “yêu”. Tỉ lệ lỗi ký tự (CER) của cả câu bằng bao nhiêu?",
+    "steps": [
+      "Tính khoảng cách Levenshtein trên hai chuỗi Unicode cùng dạng, giữ cả khoảng trắng. Mỗi lần chèn, xóa hoặc thay một ký tự tốn một đơn vị.",
+      "Chia số phép sửa cho số điểm mã trong chuỗi tham chiếu. Chữ có dấu có thể chiếm nhiều byte UTF-8."
+    ],
+    "answer": "Chỉ có một lần thay ê thành e trong 18 ký tự. Nếu một bản dùng dấu tổ hợp cần thống nhất chuẩn Unicode trước khi chấm.",
+    "try": "Tính lại sau khi bỏ khoảng trắng ở cả hai chuỗi. Vì sao mẫu số mới làm tỉ lệ tăng?"
+  },
+  {
+    "lesson": 23,
+    "title": "Precision, recall và F1 cho nhãn",
+    "level": 1,
+    "repo": "Vcorplus",
+    "problem": "Bộ gán nhãn phát hiện tên riêng trên bốn vị trí. Tính độ chính xác dương, độ bao phủ và F1 theo vị trí.",
+    "steps": [
+      "Đếm từng vị trí đúng dương (TP), báo thừa (FP) và bỏ sót (FN). Các vị trí đúng âm không đi vào ba đại lượng này.",
+      "Chia TP cho số báo dương để có precision, cho số dương thật để có recall. F1 là trung bình điều hòa của hai tỉ lệ."
+    ],
+    "answer": "TP bằng 2 và FP, FN cùng bằng 1 nên ba chỉ số trùng nhau. Bài 58 sẽ chấm cả biên thực thể.",
+    "try": "Đổi dự đoán cuối sang sai. Tỉ lệ nào thay đổi và tỉ lệ nào giữ nguyên?"
+  },
+  {
+    "lesson": 24,
+    "title": "Softmax ổn định và cross-entropy",
+    "level": 2,
+    "repo": "Student",
+    "problem": "Mô hình cho ba điểm thô ứng với học, yêu, đọc. Xác suất và tổn thất của nhãn “học” là bao nhiêu?",
+    "steps": [
+      "Trừ điểm lớn nhất trước khi lấy hàm mũ. Nhân cả tử và mẫu với cùng một hệ số giữ nguyên xác suất và hạn chế tràn số.",
+      "Chuẩn hóa theo tổng. Với nhãn đúng duy nhất, cross-entropy là âm log tự nhiên của xác suất nhãn đó."
+    ],
+    "answer": "“học” có xác suất khoảng 0,705 và mất mát khoảng 0,349 nat. Điểm tuyệt đối lớn chưa chắc làm dự đoán tự tin hơn.",
+    "try": "Cộng 1000 vào cả ba điểm rồi so với cách tính exp trực tiếp."
+  },
+  {
+    "lesson": 25,
+    "title": "Truy xuất đoạn văn cho RAG",
+    "level": 2,
+    "repo": "llmpdf",
+    "problem": "Với truy vấn “học toán”, chọn hai câu thích hợp nhất trong sáu câu mẫu để chuyển sang bước trả lời.",
+    "steps": [
+      "Đưa truy vấn và mỗi câu về vectơ số lần xuất hiện trên cùng từ vựng. Chuẩn hóa độ dài bằng cosine để câu dài không tự được ưu tiên.",
+      "Xếp theo điểm giảm dần và lấy thứ tự tài liệu làm tiêu chí phụ khi bằng điểm. Giữ ID để truy lại nguồn."
+    ],
+    "answer": "Hai câu đều chứa cả “học” lẫn “toán” nên đồng hạng khoảng 0,816. Truy xuất tốt chưa đảm bảo câu trả lời được nguồn chứng minh.",
+    "try": "Thử “toán học” và tìm lí do vì sao kết quả không đổi. Thêm trọng số cho cụm đúng thứ tự."
+  },
+  {
+    "lesson": 26,
+    "title": "Điểm Brier cho dự đoán có dấu",
+    "level": 2,
+    "repo": "vinkey",
+    "problem": "Bộ gõ báo xác suất đúng cho bốn gợi ý khôi phục dấu. So sánh sai số xác suất với độ đúng ở ngưỡng 0,5.",
+    "steps": [
+      "Mã hóa phản hồi đúng thành 1, sai thành 0. Bình phương từng chênh lệch giữa xác suất và phản hồi.",
+      "Lấy trung bình bốn sai số để có Brier nhị phân. So ngưỡng để tính accuracy và tìm gợi ý chịu phạt nhiều nhất."
+    ],
+    "answer": "Gợi ý thứ hai sai với xác suất dự báo 0,8, đóng góp 0,64. Bốn mẫu còn quá ít để kết luận mô hình đã hiệu chỉnh tốt.",
+    "try": "Giảm 0,8 xuống 0,6 rồi tính lại. Vì sao accuracy giữ nguyên trong khi Brier giảm?"
+  },
+  {
+    "lesson": 27,
+    "title": "Hồi quy khối lượng gán nhãn",
+    "level": 2,
+    "repo": "Vcorplus",
+    "problem": "Nhóm sinh viên gán nhãn câu mô tả công trình trong bốn ca. Ước tính số câu xử lý ở ca thứ năm.",
+    "steps": [
+      "Khớp mô hình y = a + bx với x là số thứ tự ca và y là số câu. Hệ số b biểu diễn chênh lệch dự kiến giữa hai ca liên tiếp.",
+      "Trừ trung bình từng dãy. Chia tổng tích độ lệch của x và y cho tổng bình phương độ lệch của x để tìm b. Tính a từ hai trung bình rồi thay x = 5."
+    ],
+    "answer": "Dãy giả lập tuyến tính hoàn hảo cho 24 câu. Ngoại suy có thể sai nếu ca mới chứa câu khó hơn hoặc thời lượng khác.",
+    "try": "Thay 21 bằng 17 và tính sai số dự đoán nếu ca thứ năm thực tế hoàn thành 19 câu."
+  },
+  {
+    "lesson": 28,
+    "title": "Khoảng tin cậy cho độ trễ",
+    "level": 2,
+    "repo": "ViOS",
+    "problem": "Ước lượng khoảng tin cậy 95% cho thời gian trung bình tách một câu bằng sáu phép đo minh họa tính theo ms.",
+    "steps": [
+      "Tính trung bình và sai số chuẩn s/√n. Giả thiết các lần đo độc lập và phân bố độ trễ gần chuẩn.",
+      "Lấy phân vị 97,5% của phân bố t với n − 1 bậc tự do. Cộng và trừ biên sai số ở hai phía."
+    ],
+    "answer": "Khoảng xấp xỉ 19,40 đến 23,93 ms mô tả ước lượng trung bình. Một lần chạy riêng có thể vượt giới hạn này.",
+    "try": "Thêm lần chạy khởi động 90 ms và mô tả ảnh hưởng. Nên báo cáo thời gian khởi động như thế nào?"
+  },
+  {
+    "lesson": 29,
+    "title": "Kiểm định liên hệ giữa nguồn và lỗi",
+    "level": 2,
+    "repo": "NLP2026",
+    "problem": "Trên hai nhóm câu độc lập, tần suất lỗi dấu có liên hệ với nguồn báo hay hội thoại không?",
+    "steps": [
+      "Xếp hai nguồn thành hàng, đúng và lỗi thành cột. Nếu độc lập, số kỳ vọng bằng tổng hàng nhân tổng cột chia tổng chung.",
+      "Kiểm tra tần số kỳ vọng rồi tính χ² Pearson không hiệu chỉnh liên tục. Đối chiếu với phân bố χ² một bậc tự do."
+    ],
+    "answer": "p xấp xỉ 0,00063 trên bảng giả lập. Dữ liệu gợi ý có liên hệ. Khác biệt độ dài hoặc chủ đề cũng có thể góp phần.",
+    "try": "Tính tỉ lệ lỗi từng hàng. Nếu cùng một câu được chấm bởi hai mô hình, vì sao cần kiểm định ghép cặp?"
+  },
+  {
+    "lesson": 30,
+    "title": "Benchmark độ trễ LLM và LLS",
+    "level": 1,
+    "repo": "Student",
+    "problem": "So sánh độ trễ hai mô hình trên năm câu tương ứng bằng số đo giả lập.",
+    "steps": [
+      "Lấy trung vị mỗi dãy theo mili giây để giảm tác động của giá trị cực đoan. Chia trung vị gốc cho trung vị ứng viên.",
+      "Tính thêm chênh lệch theo từng cặp câu. Trung vị chênh lệch và hiệu hai trung vị là hai phép thống kê riêng."
+    ],
+    "answer": "Trung vị giảm từ 14 xuống 11 ms, tỉ số khoảng 1,27. Muốn đo trên máy thật cần cố định cấu hình, đầu vào và quy tắc dừng.",
+    "try": "Thêm một cặp có thời gian rất lớn. So sánh ảnh hưởng lên trung bình, trung vị và phân vị 95%."
+  },
+  {
+    "lesson": 31,
+    "title": "Một chữ, hai cách biểu diễn Unicode",
+    "level": 1,
+    "repo": "thuattoanlong",
+    "problem": "Vì sao hai chuỗi nhìn giống “ế” có thể tạo hai mục từ điển?",
+    "steps": [
+      "Dựng một chuỗi bằng điểm mã U+1EBF và chuỗi kia bằng e, dấu mũ, dấu sắc. Đếm điểm mã và byte UTF-8 của từng chuỗi.",
+      "In từng điểm mã dưới dạng U+. Đếm số giá trị phân biệt trước và sau khi chuẩn hóa NFC."
+    ],
+    "answer": "Chuỗi dựng sẵn có một điểm mã. Dạng tổ hợp có ba. Sau khi chuẩn hóa NFC, hai khóa gộp thành một. Nên giữ bản gốc khi cần truy vết.",
+    "try": "Dựng “ắ” theo hai cách rồi so số điểm mã với số cụm chữ nhìn thấy."
+  },
+  {
+    "lesson": 32,
+    "title": "Bỏ dấu có kiểm soát và đếm trùng",
+    "level": 1,
+    "repo": "thuattoanlong",
+    "problem": "Trong bộ sáu tiếng có âm chính a, khóa tìm kiếm không dấu làm mất phân biệt nào?",
+    "steps": [
+      "Tách tiếng và bỏ dấu để tạo khóa tra cứu. Giữ lại song song dãy gốc để biết từng khóa đã gộp những gì.",
+      "Lọc các tiếng có khóa “ma”. Lấy số dạng gốc phân biệt trừ số khóa phân biệt để đo số dạng bị gộp."
+    ],
+    "answer": "Sáu dạng của “ma” cùng chia sẻ một khóa. Khóa không dấu phù hợp để tìm ứng viên trước khi xét ngữ cảnh.",
+    "try": "Thêm “mã số” và “má số”. So sánh các khóa của “ô” và “ố”."
+  },
+  {
+    "lesson": 33,
+    "title": "Phân biệt dấu thanh với dấu chữ",
+    "level": 2,
+    "repo": "bila-g2p",
+    "problem": "Tách phần nguyên âm và thanh của dãy “a, á, ă, ắ, â, ấ” mà vẫn giữ khác biệt ă và â.",
+    "steps": [
+      "Sắp dãy mẫu thành ba cặp nguyên âm. Trong mỗi cặp, chữ thanh ngang đứng trước chữ thanh sắc.",
+      "Trừ 1 ở vị trí tìm được. Phần nguyên khi chia cho 2 chọn hàng nguyên âm, phần dư chọn cột thanh. Cộng 1 để tra hai dãy trong V."
+    ],
+    "answer": "Cả ắ và ấ mang thanh sắc nhưng khác hàng nguyên âm. Bảng mẫu chỉ bao phủ ba nguyên âm và hai thanh.",
+    "try": "Thêm thanh huyền với à, ằ, ầ. Kiểm tra cách thông báo khi gặp ặ ngoài bảng."
+  },
+  {
+    "lesson": 34,
+    "title": "Chuẩn hóa vị trí dấu và giữ bản gốc",
+    "level": 2,
+    "repo": "CVNSS4.0",
+    "problem": "Bộ chuyển đổi đọc oal thành “òa”. Làm sao biết tài liệu nào đã viết “oà”?",
+    "steps": [
+      "Lập bản ghi gồm chỉ số, nguyên văn, mã và kết quả mặc định đã kiểm tra bằng converter. So từng cặp theo đúng vị trí.",
+      "Chỉ lưu phần ngoại lệ gồm vị trí và chuỗi cũ. Dùng ngoại lệ để phục hồi sau khi giải mã."
+    ],
+    "answer": "Cách đặt dấu khác nhau vẫn có thể có cùng mã. Chuẩn hóa Unicode NFC riêng lẻ cũng không chuyển dấu từ nguyên âm này sang nguyên âm khác.",
+    "try": "Đảo thứ tự bản ghi trước khi phục hồi. Thử dùng ID ổn định thay cho số dòng."
+  },
+  {
+    "lesson": 35,
+    "title": "Mã UTF-8 sang HEX và trở lại",
+    "level": 1,
+    "repo": "ViOS",
+    "problem": "Truyền chữ “Việt” qua kênh chỉ chấp nhận ký tự HEX rồi phục hồi đầy đủ dấu.",
+    "steps": [
+      "Tách chuỗi UTF-8 thành byte thô. Mỗi byte dùng đúng hai ký tự HEX, kể cả khi chữ số đầu bằng 0.",
+      "Cắt từng cặp, đọc theo cơ số 16 rồi ghép lại thành chuỗi UTF-8. So cả dãy byte gốc để phát hiện sai khác."
+    ],
+    "answer": "Bốn điểm mã chiếm sáu byte và cần 12 ký tự HEX. Biểu diễn HEX công khai nội dung cho người biết quy tắc.",
+    "try": "Thử chuỗi có khoảng trắng và kiểm tra điều kiện độ dài chẵn trước khi đọc."
+  },
+  {
+    "lesson": 36,
+    "title": "Kiểm kê năm mã ngắn bị trùng",
+    "level": 2,
+    "repo": "CVNSS4.0",
+    "problem": "Với ed, es, od, of, os, xây dựng bảng kiểm tra giải mã có giữ đủ các cách đọc hay không.",
+    "steps": [
+      "Duyệt năm mã ngắn. Với mỗi mã, in cách đọc mặc định bên cạnh toàn bộ ứng viên.",
+      "Cộng số ứng viên trên năm dòng rồi kiểm tra xem từng mã có từ hai cách đọc trở lên hay không."
+    ],
+    "answer": "Năm mã trong bảng có mười cách đọc. Đây là nhóm va chạm ngắn trọng yếu của phiên bản, trong tổng kiểm kê 56 nhóm mơ hồ.",
+    "try": "Tạo thử một hàng có hai cột giống nhau. Xác định kiểm tra nào phát hiện mất ứng viên."
+  },
+  {
+    "lesson": 37,
+    "title": "Phục hồi có chọn lọc cho mã ed",
+    "level": 2,
+    "repo": "B27",
+    "problem": "Gửi chuỗi “ề oet ề” bằng ba mã ed. Cần lưu thêm thông tin ở những vị trí nào?",
+    "steps": [
+      "Đối chiếu mỗi tiếng với hai cách đọc của ed. Lấy “ề” làm mặc định theo converter, đánh dấu vị trí cần chọn “oet”.",
+      "Khởi tạo chuỗi toàn mặc định, thay đúng các vị trí đã đánh dấu rồi so với bản gốc."
+    ],
+    "answer": "Chỉ vị trí 2 cần ngoại lệ trong mẫu. Với dữ liệu lớn cần tính chi phí lưu vị trí, số ứng viên và phiên bản bảng.",
+    "try": "Thử chuỗi toàn “oet” rồi so lưu danh sách chỉ số với mặt nạ một bit mỗi vị trí."
+  },
+  {
+    "lesson": 38,
+    "title": "Hoán vị trit và phép nghịch đảo",
+    "level": 2,
+    "repo": "TritCore",
+    "problem": "Một khung gồm sáu trit được đổi thứ tự cột. Khôi phục khung ban đầu khi biết hoán vị.",
+    "steps": [
+      "Kiểm tra p là hoán vị đủ các chỉ số từ 1 đến 6. Đọc dữ liệu theo thứ tự p để tạo khung gửi.",
+      "Lấy thứ tự sắp xếp tăng dần của p làm hoán vị ngược. Đọc lại các phần tử và so với khung ban đầu."
+    ],
+    "answer": "Hoán vị giữ nguyên số lượng của từng loại trit. Người biết p đọc ngược được nên bước này chỉ đổi bố trí dữ liệu.",
+    "try": "Thay một chỉ số trong p bằng chỉ số lặp và giải thích vì sao cần kiểm tra trước khi gửi."
+  },
+  {
+    "lesson": 39,
+    "title": "Đóng gói năm trit trong một byte",
+    "level": 2,
+    "repo": "B27",
+    "problem": "Vì sao năm trit vừa một byte và làm thế nào loại các giá trị không hợp lệ?",
+    "steps": [
+      "Dời trit lên 0…2 rồi nhân với lũy thừa giảm dần của 3. Năm chữ số có 3⁵ = 243 tổ hợp.",
+      "Dùng chia lấy phần nguyên và modulo để lấy lại từng chữ số. Chỉ chấp nhận số nguyên trong 0…242."
+    ],
+    "answer": "Có 13 giá trị byte chưa gán. Trật tự chữ số do bài này quy ước, cần đối chiếu đặc tả trước khi đọc tệp B27.",
+    "try": "Duyệt 243 mã hợp lệ để kiểm tra hai chiều. Sáu trit cần tối thiểu bao nhiêu bit?"
+  },
+  {
+    "lesson": 40,
+    "title": "Từ mã CVSS đến tín hiệu tam phân",
+    "level": 3,
+    "repo": "Tokenizer",
+    "problem": "Chuyển từng chữ trong mã tizb của “tiếng” thành ba trit rồi đọc ngược đúng thứ tự.",
+    "steps": [
+      "Quy ước riêng cho bài học gồm a…z và khoảng trắng tương ứng chỉ số 0…26. Tách chỉ số thành ba cột rồi trừ 1.",
+      "Chuyển vị trước khi trải phẳng vì R đọc theo cột. Gom lại theo hàng, cộng 1 và nhân trọng số để tìm ký hiệu."
+    ],
+    "answer": "Bốn ký hiệu tạo 12 trit. Đây là bảng chữ cái minh họa, cần biết bảng thực tế và quy ước khung khi trao đổi với ứng dụng khác.",
+    "try": "Mã hóa “tizb vidf” có khoảng trắng. Thử bỏ phép chuyển vị và tìm vị trí bị sai đầu tiên."
+  },
+  {
+    "lesson": 41,
+    "title": "Tách câu có viết tắt và số thập phân",
+    "level": 2,
+    "repo": "Tokenizer",
+    "problem": "Tách “TS. An đo 3.5 m. Mai đo lại!” thành hai câu mà vẫn giữ TS. và 3.5.",
+    "steps": [
+      "Che tạm dấu chấm ở chữ viết tắt đã biết bằng ký hiệu chưa có trong văn bản. Dấu chấm thập phân đứng trước chữ số nên không thỏa điều kiện theo sau là khoảng trắng.",
+      "Tách sau dấu kết câu đi kèm khoảng trắng rồi phục hồi dấu chấm. Giữ dấu câu để truy nguyên."
+    ],
+    "answer": "Quy tắc giải quyết được mẫu nhờ biết trước TS. Dữ liệu có tên tổ chức, ngoặc kép và viết tắt mới sẽ cần thêm ngữ cảnh.",
+    "try": "Thêm “PGS. Lan tới.”, mở rộng danh sách viết tắt và kiểm tra chuỗi chứa sẵn ký hiệu che."
+  },
+  {
+    "lesson": 42,
+    "title": "Tách từ bằng khớp dài nhất",
+    "level": 2,
+    "repo": "Tokenizer",
+    "problem": "Viết segmenter từ trái sang phải cho “sinh viên học máy tại Bến Tre” với từ điển đa tiếng.",
+    "steps": [
+      "Tách tiếng, đưa về chữ thường. Tại mỗi vị trí, thử các mục dài trước rồi chọn mục đầu tiên khớp từ điển.",
+      "Nếu không khớp, giữ một tiếng và tiến lên. Nối các tiếng trong cùng một từ bằng gạch dưới để dễ đếm."
+    ],
+    "answer": "Kết quả gồm bốn từ theo từ điển mẫu. “tại” được giữ nhờ nhánh dự phòng nên không mất tiếng.",
+    "try": "Bỏ “học máy” khỏi từ điển, chạy lại và ghi số ranh giới phát sinh."
+  },
+  {
+    "lesson": 43,
+    "title": "Liệt kê các cách tách từ mơ hồ",
+    "level": 2,
+    "repo": "Vcorplus",
+    "problem": "Cụm “học sinh học” có thể được phân đoạn theo những cách nào trong từ điển nhỏ?",
+    "steps": [
+      "Thử mọi tiền tố hợp lệ của phần chưa đọc. Mỗi kết thúc tiền tố là một điểm bắt đầu mới.",
+      "Đệ quy trên phần còn lại, chỉ nhận đường đi phủ hết câu. Tại cuối câu trả một hậu tố rỗng để nối kết quả."
+    ],
+    "answer": "Có hai đường đi hợp lệ, “học | sinh học” và “học sinh | học”. Chỉ dựa vào từ điển chưa chọn được ý định người viết.",
+    "try": "Thêm mục “sinh” và đếm lại số đường đi. Với câu dài, hãy lưu kết quả cho từng vị trí để tránh tính lại."
+  },
+  {
+    "lesson": 44,
+    "title": "Tách từ tối ưu bằng quy hoạch động",
+    "level": 3,
+    "repo": "kifa",
+    "problem": "Trên câu bài 43, tìm cách tách có tích xác suất từ lớn nhất. Khi nào khớp dài nhất sai?",
+    "steps": [
+      "Gán xác suất minh họa học = 0,4, học sinh = 0,2, sinh học = 0,4. Lưu điểm log tốt nhất ở từng ranh giới, điểm trước câu bằng 0.",
+      "Với mỗi từ kết thúc ở j, thử cộng log xác suất vào điểm của tiền tố trước nó. Lưu vị trí thắng rồi truy vết từ cuối câu."
+    ],
+    "answer": "Đường “học | sinh học” đạt 0,16, gấp đôi cách khớp dài nhất từ trái. Đây là giả thiết các từ độc lập trên một từ vựng nhỏ.",
+    "try": "Đổi xác suất của “học sinh” thành 0,5 và “sinh học” thành 0,1. Xác định đường thắng mới."
+  },
+  {
+    "lesson": 45,
+    "title": "Chấm ranh giới phân đoạn bằng F1",
+    "level": 2,
+    "repo": "Vcorplus",
+    "problem": "So sánh “sinh_viên học_máy tốt” với “sinh viên học_máy tốt”. Hệ thống đặt thừa ranh giới nào?",
+    "steps": [
+      "Chuyển mỗi từ thành số tiếng. Lấy tổng tích lũy và bỏ mốc cuối câu vì mọi hệ thống đều kết thúc ở đó.",
+      "Giao hai tập ranh giới cho số lần đúng. Dùng hai kích thước tập làm mẫu số precision và recall."
+    ],
+    "answer": "Ranh giới thừa sau tiếng 1 làm precision bằng 2/3, recall vẫn bằng 1. F1 ranh giới bằng 0,8, khác cách chấm khớp toàn từ.",
+    "try": "Tách thêm “học_máy” và tính lại. Trước khi chấm hãy xác nhận hai dãy tiếng nền giống nhau."
+  },
+  {
+    "lesson": 46,
+    "title": "Gán nhãn B, M, E, S cho từng tiếng",
+    "level": 2,
+    "repo": "Tokenizer",
+    "problem": "Mã hóa các từ “Đại_học”, “Quốc_gia”, “TP” và “Hồ_Chí_Minh” thành nhãn ranh giới trên từng tiếng.",
+    "steps": [
+      "Từ một tiếng nhận S. Từ dài hơn nhận B ở đầu, E ở cuối và M cho mọi tiếng nằm giữa.",
+      "Tách các từ thành tiếng theo dấu gạch dưới rồi so số nhãn với số tiếng. Có thể đếm nhãn S và B để kiểm tra số từ ban đầu."
+    ],
+    "answer": "“Hồ_Chí_Minh” tạo B M E. Kiểu nhãn này cho phép huấn luyện một bộ phân đoạn như bài toán gán nhãn chuỗi.",
+    "try": "Viết hàm giải mã ngược, báo lỗi nếu mở đầu bằng M hoặc kết thúc khi vẫn đang ở B."
+  },
+  {
+    "lesson": 47,
+    "title": "Khôi phục dấu bằng ngữ cảnh bên trái",
+    "level": 2,
+    "repo": "vinkey",
+    "problem": "Cùng khóa “ban”, chọn “bàn” hay “bạn” trong “cái ban” và “người ban”?",
+    "steps": [
+      "Lập bảng đếm hai tiếng theo sau mỗi ngữ cảnh. Thêm một vào mọi ô để giữ xác suất dương.",
+      "Chia cho tổng hàng rồi chọn cột có xác suất cao nhất. Gắn lại ngữ cảnh và báo độ tin cậy theo mô hình."
+    ],
+    "answer": "“cái bàn” và “người bạn” cùng thắng với xác suất 0,8. Hai ứng viên chưa bao phủ các nghĩa khác như “ban” trong “ủy ban”.",
+    "try": "Thêm ngữ cảnh “ủy” và cột “ban”. Nếu hai điểm gần bằng nhau, đề xuất khi nào nên hỏi người gõ."
+  },
+  {
+    "lesson": 48,
+    "title": "Sửa lỗi chính tả bằng khoảng cách và tần suất",
+    "level": 2,
+    "repo": "VNIKey",
+    "problem": "Xếp hạng cách sửa “trườnng” trong một từ điển có ba từ gần giống.",
+    "steps": [
+      "Tính khoảng cách chỉnh sửa bằng số phép chèn, xóa, thay ký tự ít nhất. Giữ ứng viên cách tối đa hai phép để tránh sửa quá xa.",
+      "Xếp số lỗi tăng dần, rồi ưu tiên tần suất lớn nếu bằng lỗi. Khi cả hai bằng nhau, giữ thứ tự từ điển."
+    ],
+    "answer": "“trường” chỉ cần xóa một n. Từ phổ biến hơn vẫn có thể sai ngữ cảnh, vì vậy nên hiển thị danh sách để người dùng chọn.",
+    "try": "Thử “trườn” như một từ hợp lệ. Thêm nó vào từ điển rồi kiểm tra quy tắc giữ nguyên."
+  },
+  {
+    "lesson": 49,
+    "title": "Một vòng học từ con bằng BPE",
+    "level": 3,
+    "repo": "Tokenizer",
+    "problem": "Tìm cặp ký tự được gộp đầu tiên khi học Byte Pair Encoding trên “học”, “họp” và “đọc”.",
+    "steps": [
+      "Tạo cặp kề nhau trong từng từ để tránh vượt ranh giới. Nhân mỗi cặp với số lần xuất hiện của từ chứa nó.",
+      "Cộng số đếm theo cặp, lấy cặp có trọng số lớn nhất và thay bằng một đơn vị mới ở từng từ."
+    ],
+    "answer": "“h ọ” nhận 5 lượt và “ọ c” nhận 4. Đây là BPE trên ký tự Unicode, khác cách bắt đầu từ 256 byte.",
+    "try": "Tăng số lần “đọc” lên 4 rồi xác định cặp thắng. Theo dõi số đơn vị giảm sau một vòng."
+  },
+  {
+    "lesson": 50,
+    "title": "Đối chiếu bộ tách từ trên cùng câu",
+    "level": 2,
+    "repo": "NLP2026",
+    "problem": "So hai segmenter bằng tỉ lệ khớp toàn câu trên ba ví dụ đã gán nhãn. Tìm câu mà cả hai vẫn sai.",
+    "steps": [
+      "Dùng gạch dưới để đánh dấu từ nhiều tiếng. Kiểm tra sau khi bỏ ranh giới thì tiếng gốc của cả ba bản vẫn trùng.",
+      "So chuỗi theo đúng từng ID. Báo điểm khớp toàn câu của từng hệ và liệt kê lỗi chung để bổ sung bài kiểm tra."
+    ],
+    "answer": "B đạt 2/3 còn A đạt 1/3. Câu thứ ba là điểm yếu chung và cần xem lại từ điển “thành phố”.",
+    "try": "Dùng cách chấm theo ranh giới ở bài 45. Phân tích vì sao điểm toàn câu nhạy với câu dài."
+  },
+  {
+    "lesson": 51,
+    "title": "POS tagging bằng từ điển và nhãn dự phòng",
+    "level": 1,
+    "repo": "Vcorplus",
+    "problem": "Gán từ loại cho “Lan đọc sách mới” khi từ điển thiếu mục “mới”.",
+    "steps": [
+      "Tra từng từ trong bảng nhãn theo quy ước UPOS. Ghi lại vị trí tra thất bại trước khi điền giá trị thay thế.",
+      "Dùng X cho mục chưa biết trong bộ gán nhãn mẫu. Trả cả từ và nhãn để người duyệt thấy chỗ cần sửa."
+    ],
+    "answer": "Ba từ nhận PROPN, VERB, NOUN. Nhãn X đánh dấu thiếu thông tin ở vị trí cuối. Người duyệt có thể chọn ADJ theo ngữ cảnh.",
+    "try": "Thêm “mới” vào câu “Lan mới đọc sách”. Vì sao gán cố định ADJ có thể gây lỗi?"
+  },
+  {
+    "lesson": 52,
+    "title": "Phân biệt danh từ và động từ theo ngữ cảnh",
+    "level": 2,
+    "repo": "vinkey",
+    "problem": "Từ “bàn” có cùng từ loại trong “cái bàn gỗ” và “đang bàn việc” không?",
+    "steps": [
+      "Xác định vị trí từ đích trong từng câu đã tách. Trích từ ngay bên trái làm đặc trưng ngữ cảnh.",
+      "Áp dụng luật nhỏ, sau “cái” chọn NOUN và sau “đang” chọn VERB. Nếu thiếu tín hiệu thì để X cho người duyệt."
+    ],
+    "answer": "Hai lần “bàn” nhận hai nhãn. Câu “họ bàn kế hoạch” cho thấy giới hạn của luật chỉ nhìn một từ bên trái.",
+    "try": "Thêm một quy tắc dùng từ theo sau và thử câu “bàn này mới”."
+  },
+  {
+    "lesson": 53,
+    "title": "Giải mã POS bằng mô hình Markov ẩn",
+    "level": 3,
+    "repo": "kifa",
+    "problem": "Với “em học”, hãy tìm chuỗi nhãn tốt nhất trong hai trạng thái N và V của mô hình HMM nhỏ.",
+    "steps": [
+      "Xác định phân bố ban đầu, xác suất chuyển giữa nhãn và xác suất phát từ khi đã biết nhãn. Dùng N để gom nhóm danh ngữ cho ví dụ.",
+      "Nhân bốn thừa số cho mỗi trong bốn đường đi rồi chọn cực đại. Có thể kiểm chứng kết quả Viterbi bằng vét cạn khi câu ngắn."
+    ],
+    "answer": "Đường N → V đạt 0,8 × 0,7 × 0,8 × 0,9 = 0,4032. Đây là xác suất đồng thời, muốn có hậu nghiệm cần chia cho tổng mọi đường.",
+    "try": "Chuyển sang tính log như bài 17 và thêm một từ để thấy số đường đi tăng gấp đôi."
+  },
+  {
+    "lesson": 54,
+    "title": "Đọc ma trận nhầm lẫn từ loại",
+    "level": 2,
+    "repo": "NLP2026",
+    "problem": "Một hệ thống POS thường lẫn danh từ và động từ. Nhãn nào có recall thấp nhất?",
+    "steps": [
+      "Đặt nhãn tham chiếu trên hàng, dự đoán trên cột. Cố định cùng thứ tự nhãn để đường chéo là số đúng.",
+      "Chia đường chéo cho tổng hàng để tìm recall từng lớp. Lấy tổng đường chéo chia tổng mẫu để có accuracy."
+    ],
+    "answer": "VERB chỉ trúng một trong hai vị trí, trong khi ADJ trúng cả hai. Cần xem thêm số mẫu từng lớp khi diễn giải.",
+    "try": "Dùng tổng cột thay tổng hàng để tính precision, sau đó so macro-F1 và accuracy."
+  },
+  {
+    "lesson": 55,
+    "title": "Đọc quan hệ phụ thuộc từ CoNLL-U",
+    "level": 2,
+    "repo": "Vcorplus",
+    "problem": "Từ ba dòng CoNLL-U tự tạo, tìm vị từ trung tâm và hai từ phụ thuộc trong “Lan đọc sách”.",
+    "steps": [
+      "Đọc đúng mười trường ngăn bằng tab. Cột 1 là ID, cột 2 là dạng chữ, cột 7 là HEAD và cột 8 là quan hệ.",
+      "Tìm hàng HEAD bằng 0. Ghép ID các từ có HEAD bằng ID gốc với quan hệ tương ứng và kiểm tra tham chiếu."
+    ],
+    "answer": "“đọc” là gốc, “Lan” là chủ ngữ nsubj và “sách” là tân ngữ obj. Ví dụ chỉ gồm ID nguyên, chưa xử lý dòng từ đa thành phần.",
+    "try": "Thêm một trạng từ rồi kiểm tra HEAD. Thử sửa một HEAD thành 99 để tìm tham chiếu hỏng."
+  },
+  {
+    "lesson": 56,
+    "title": "Nhận dạng thực thể bằng danh mục địa danh",
+    "level": 2,
+    "repo": "Vcorplus",
+    "problem": "Gán nhãn BIO cho “Mai đến Bến Tre” với tên người, tỉnh và một tên ngắn cùng tiền tố.",
+    "steps": [
+      "Thử cụm hai tiếng trước rồi mới xét một tiếng. Nếu khớp, chọn loại PER hoặc LOC từ danh mục.",
+      "Gán B cho tiếng đầu, I cho phần tiếp nối, O cho tiếng ngoài thực thể. Bỏ qua toàn bộ cụm đã xử lý để tránh ghi đè."
+    ],
+    "answer": "Ưu tiên “Bến Tre” nên cả địa danh nhận B-LOC và I-LOC. “Mai” có thể là thời gian trong câu khác, danh mục cần thêm ngữ cảnh.",
+    "try": "Đổi câu thành “Mai là ngày nghỉ” rồi chỉ ra báo động giả. Bổ sung một luật giảm lỗi này."
+  },
+  {
+    "lesson": 57,
+    "title": "Bắt lỗi chuỗi nhãn BIO trong NER",
+    "level": 2,
+    "repo": "Vcorplus",
+    "problem": "Phát hiện nhãn I đứng đầu câu, sau O hoặc tiếp nối một loại thực thể khác.",
+    "steps": [
+      "Thêm O giả ở trước câu. Với mỗi nhãn I-X, xét nhãn ngay trước có thuộc B-X hoặc I-X hay không.",
+      "Đánh dấu vị trí sai và tạo bản đề nghị sửa thành B-X. Giữ bản gốc để người gán nhãn quyết định."
+    ],
+    "answer": "Vị trí 1, 3 và 5 vi phạm. Tự sửa tạo được chuỗi hợp lệ về hình thức nhưng ranh giới thật vẫn cần kiểm tra.",
+    "try": "Chạy lại hàm kiểm tra trên bản đề nghị. Thêm kiểm tra từ vựng loại nhãn được phép."
+  },
+  {
+    "lesson": 58,
+    "title": "F1 thực thể khớp chính xác",
+    "level": 2,
+    "repo": "NLP2026",
+    "problem": "Một hệ NER chỉ lấy “Bến” trong “Bến Tre”. Nó được tính đúng bao nhiêu thực thể?",
+    "steps": [
+      "Biểu diễn thực thể bằng bộ ba vị trí đầu, vị trí cuối tính cả hai biên và loại. Khóa phải trùng cả ba thành phần trên cùng câu.",
+      "Đếm khóa trùng là TP. Khóa thừa là FP, khóa thiếu là FN. Tính F1 bằng 2TP chia tổng số thực thể ở hai bản."
+    ],
+    "answer": "Chỉ tên người trùng hoàn toàn. Địa danh bị cắt tạo một FP và một FN nên F1 còn 0,5.",
+    "try": "Sửa biên đúng nhưng đổi LOC thành ORG. So điểm khớp tuyệt đối với điểm theo từng tiếng ở bài 23."
+  },
+  {
+    "lesson": 59,
+    "title": "Trích quan hệ người và nơi làm việc",
+    "level": 2,
+    "repo": "llmpdf",
+    "problem": "Trích bộ ba từ “Lan làm việc tại Đại học A” sau khi đã biết biên thực thể.",
+    "steps": [
+      "Quy ước tên người chỉ gồm tiếng đầu câu. Sau tên phải có đủ ba tiếng “làm việc tại”, tiếp theo là tên tổ chức.",
+      "So khớp trọn ba tiếng theo vị trí. Nếu khớp, ghép chủ thể, quan hệ và phần còn lại. Nếu thiếu trường hoặc gặp “không”, trả về rỗng."
+    ],
+    "answer": "Câu khẳng định cho bộ ba có chủ thể Lan. Bản có “không” bị loại, tránh suy diễn sai do bỏ qua phủ định.",
+    "try": "Thử câu “Lan từng làm việc tại Đại học A”. Mở rộng bộ ba bằng thông tin thời gian thay vì bỏ từ “từng”."
+  },
+  {
+    "lesson": 60,
+    "title": "Độ nhất trí giữa hai người gán nhãn",
+    "level": 2,
+    "repo": "Vcorplus",
+    "problem": "Hai sinh viên cùng gán PER hoặc O cho tám tiếng. Độ nhất trí còn bao nhiêu khi trừ mức trùng ngẫu nhiên?",
+    "steps": [
+      "Tính tỉ lệ đồng ý quan sát được. Ước lượng mức ngẫu nhiên bằng tổng tích tỉ lệ biên của hai người theo từng nhãn.",
+      "Tính Cohen κ = (pₒ − pₑ)/(1 − pₑ). Nếu pₑ bằng 1, để trống vì mẫu số bằng 0."
+    ],
+    "answer": "Hai người đồng ý 6/8 vị trí. Sau điều chỉnh, κ bằng 0,5. Hãy xem lại hai vị trí bất đồng trước khi hợp nhất nhãn.",
+    "try": "Tạo ví dụ cả hai chỉ gán O. Vì sao accuracy cao vẫn chưa chứng minh quy tắc gán PER rõ ràng?"
+  },
+  {
+    "lesson": 61,
+    "title": "TF-IDF cho tìm kiếm học liệu",
+    "level": 2,
+    "repo": "llmpdf",
+    "problem": "Trong ba tài liệu “học máy”, “học sâu”, “học máy nhanh”, từ nào giúp phân biệt tài liệu thứ nhất?",
+    "steps": [
+      "Lập ma trận số lượt từ trên từng tài liệu. Đếm số tài liệu chứa mỗi từ để có document frequency.",
+      "Dùng IDF = ln(N/df) và nhân theo cột với TF thô. Giữ số 0 cho từ vắng mặt."
+    ],
+    "answer": "“học” có mặt cả ba tài liệu nên IDF bằng 0. “máy” có trọng số ln(3/2) trong tài liệu đầu.",
+    "try": "Thêm tài liệu “xử lý ảnh” rồi tính lại IDF của “học”. So sánh với biến thể làm trơn cộng một."
+  },
+  {
+    "lesson": 62,
+    "title": "Ma trận đồng xuất hiện theo cửa sổ",
+    "level": 2,
+    "repo": "Student",
+    "problem": "Đếm những từ đứng sát “học” trong hai câu, giữ riêng ranh giới từng câu.",
+    "steps": [
+      "Lập ma trận vuông có cùng từ vựng ở hai trục. Với mỗi cặp kề, cộng một ở cả chiều trái và chiều phải.",
+      "Kiểm tra tính đối xứng và tổng số đếm bằng hai lần số cặp. Đọc hàng “học” như một vectơ ngữ cảnh."
+    ],
+    "answer": "“máy” xuất hiện hai lần cạnh “học”. Cặp “máy em” bị loại vì nằm khác câu.",
+    "try": "Mở rộng bán kính đến hai từ và dùng trọng số nghịch đảo khoảng cách."
+  },
+  {
+    "lesson": 63,
+    "title": "PPMI và liên kết giữa các từ",
+    "level": 2,
+    "repo": "NLP2026",
+    "problem": "Từ “đọc” đi với “sách” mạnh hơn mức ngẫu nhiên bao nhiêu trên bảng đếm minh họa?",
+    "steps": [
+      "Chia toàn bảng cho tổng để được xác suất đồng thời. Nhân hai phân bố biên để xây phân bố giả định độc lập.",
+      "Ở từng ô dương, tính log₂ tỉ số quan sát trên kỳ vọng. Giữ giá trị lớn hơn 0, các ô bằng 0 hoặc liên kết âm nhận 0."
+    ],
+    "answer": "“đọc sách” nhận log₂(1,6) xấp xỉ 0,678 bit. PPMI dễ làm cặp hiếm nổi bật nên cần đặt ngưỡng đếm khi dùng kho lớn.",
+    "try": "Tăng số “đọc báo” lên 4 rồi kiểm tra giá trị PPMI của “đọc sách”."
+  },
+  {
+    "lesson": 64,
+    "title": "Word embeddings từ phân rã SVD",
+    "level": 3,
+    "repo": "Student",
+    "problem": "Nén bốn vectơ từ có ba chiều ngữ cảnh xuống hai chiều rồi kiểm tra quan hệ giữa “đọc” và “xem”.",
+    "steps": [
+      "Phân rã ma trận X = U D Vᵀ. Lấy hai cột đầu của U và nhân với hai giá trị kỳ dị tương ứng.",
+      "Tái dựng ma trận xấp xỉ bằng cách nhân với Vᵀ rút gọn. Tính cosine giữa hai hàng đã nén và tổng bình phương phần dư."
+    ],
+    "answer": "Sai số bình phương bằng bình phương giá trị kỳ dị bị bỏ. Dấu từng trục có thể đảo giữa các thư viện nên hãy so cosine và sai số.",
+    "try": "Giữ một chiều, tính lại sai số và chỉ ra thông tin ngữ cảnh nào bị mất."
+  },
+  {
+    "lesson": 65,
+    "title": "Word2Vec · cặp học Skip-gram",
+    "level": 2,
+    "repo": "Student",
+    "problem": "Tạo các cặp từ trung tâm và từ ngữ cảnh từ “sinh_viên học tiếng_Việt” với bán kính một.",
+    "steps": [
+      "Duyệt từng từ trung tâm. Lấy các vị trí trong khoảng i − 1 đến i + 1, cắt ở biên và loại chính i.",
+      "Mỗi vị trí còn lại sinh một cặp có hướng. Một cặp đảo chiều biểu diễn một lần dự đoán khác."
+    ],
+    "answer": "Từ “học” ở giữa có hai ngữ cảnh. Hai đầu mỗi bên có một, tổng cộng bốn cặp dương cho Skip-gram.",
+    "try": "Đổi bán kính thành 2. So các cặp mới với ma trận đồng xuất hiện bài 62."
+  },
+  {
+    "lesson": 66,
+    "title": "Word2Vec · một bước negative sampling",
+    "level": 3,
+    "repo": "TritCore",
+    "problem": "Cập nhật vectơ trung tâm “học” với ngữ cảnh dương “máy” và mẫu âm “mưa”. Kiểm tra mất mát có giảm.",
+    "steps": [
+      "Nhân ma trận ngữ cảnh với vectơ trung tâm rồi dùng sigmoid. Với nhãn 1 và 0, đạo hàm theo từng logit là xác suất trừ nhãn.",
+      "Cố định hai vectơ ngữ cảnh trong bài này. Nhân chuyển vị để có gradient theo tâm, trừ 0,2 lần gradient và tính lại tổng binary cross-entropy."
+    ],
+    "answer": "Bước cập nhật đưa “học” gần “máy” hơn theo tích vô hướng. Một bước minh họa chưa tạo được bộ embedding dùng chung.",
+    "try": "Cập nhật thêm ma trận ngữ cảnh bằng gradient tính từ vectơ tâm cũ. So mức giảm sau cùng."
+  },
+  {
+    "lesson": 67,
+    "title": "Word2Vec · CBOW dự đoán từ ở giữa",
+    "level": 2,
+    "repo": "Student",
+    "problem": "Trong “em … sách”, hãy dự đoán từ còn thiếu bằng Continuous Bag of Words (CBOW).",
+    "steps": [
+      "Trung bình vectơ “em” và “sách” để tạo biểu diễn ngữ cảnh. Dùng ma trận đầu ra minh họa có ba hàng ứng viên.",
+      "Nhân từng hàng với vectơ trung bình rồi áp dụng softmax ổn định. Chọn nhãn có xác suất lớn nhất."
+    ],
+    "answer": "“đọc” thắng trên bộ trọng số đặt tay. CBOW trung bình giữ nguyên kết quả khi tráo hai phía nên không nhận ra trật tự.",
+    "try": "Thay vectơ “sách” bằng một vectơ thiên về “ăn”. Tìm điểm mà hai xác suất đứng đầu bằng nhau."
+  },
+  {
+    "lesson": 68,
+    "title": "Huấn luyện Skip-gram trên kho nhỏ",
+    "level": 3,
+    "repo": "Student",
+    "problem": "Cho bốn cặp dương giữa “học”, “đọc”, “máy”, “sách” và bốn cặp âm cố định. Học đồng thời hai bảng vectơ.",
+    "steps": [
+      "Một hàng là từ trung tâm, một cột là ngữ cảnh. Nhãn 1 là cặp quan sát, 0 là cặp âm được chọn cho bài.",
+      "Tính sai số sigmoid cho cả ma trận. Tính hai gradient từ cùng trạng thái cũ rồi cập nhật 60 vòng để so tổn thất."
+    ],
+    "answer": "Mất mát giảm trên các cặp đã học. Ở thí nghiệm lớn cần chọn mẫu âm từ phân bố xác định và chấm trên cặp chưa thấy.",
+    "try": "Giảm số vòng xuống 5, giữ nguyên khởi tạo và báo mức thay đổi mất mát. Sau đó thử một cặp âm khác."
+  },
+  {
+    "lesson": 69,
+    "title": "Tìm láng giềng trong không gian embedding",
+    "level": 2,
+    "repo": "TriNet",
+    "problem": "Tìm hai từ gần “sông” nhất trong bảng embedding minh họa có cả vectơ rỗng.",
+    "steps": [
+      "Tính chuẩn của từng hàng. Loại những hàng có chuẩn bằng 0 và loại chính truy vấn để tránh kết quả tầm thường.",
+      "Lấy tích vô hướng với truy vấn, chia tích hai chuẩn rồi xếp giảm dần. Giữ từ kèm theo điểm để đọc kết quả."
+    ],
+    "answer": "“kênh” gần “sông” nhất trên hình học đặt tay. Muốn kiểm tra ý nghĩa của embedding đã học cần dữ liệu độc lập.",
+    "try": "Nhân riêng vectơ “kênh” với 10 rồi so thứ hạng cosine với thứ hạng tích vô hướng."
+  },
+  {
+    "lesson": 70,
+    "title": "Phân loại cảm xúc với Naive Bayes",
+    "level": 3,
+    "repo": "NLP2026",
+    "problem": "Học từ bốn nhận xét ngắn để phân loại “rất tốt” theo hai lớp tích cực và tiêu cực.",
+    "steps": [
+      "Tách từ trong từng lớp rồi đếm trên từ vựng chung. Làm trơn Laplace và chia cho tổng số lượt sau làm trơn của mỗi lớp.",
+      "Cộng log tiên nghiệm và log xác suất của từng từ truy vấn. Chuẩn hóa điểm bằng softmax để so hai lớp."
+    ],
+    "answer": "“Tốt” kéo xác suất về lớp tích cực. Mô hình túi từ dễ sai khi có phủ định hoặc mỉa mai.",
+    "try": "Thử “không tốt”. Thêm ví dụ chứa phủ định và đặc trưng bigram, rồi chấm trên câu khác tập học."
+  },
+  {
+    "lesson": 71,
+    "title": "Chia tín hiệu thành khung 25 ms",
+    "level": 1,
+    "repo": "BoxSpeech",
+    "problem": "Một giây tín hiệu 16 kHz tạo bao nhiêu khung dài 25 ms khi bước nhảy là 10 ms?",
+    "steps": [
+      "Tạo sóng thử 220 Hz với chỉ số từ 0 đến 15.999. Đổi thời lượng khung và bước nhảy sang số mẫu bằng tần số lấy mẫu.",
+      "Lấy các vị trí bắt đầu còn đủ chỗ cho một khung. Xếp mỗi khung thành một cột, không đệm phần đuôi."
+    ],
+    "answer": "Có 98 khung, mỗi khung 400 mẫu. Phần cuối thiếu 80 mẫu để tạo khung thứ 99 nên quy tắc đệm sẽ làm thay đổi kích thước.",
+    "try": "Đổi bước nhảy thành 5 ms, tính số khung và phần dữ liệu chồng lên nhau."
+  },
+  {
+    "lesson": 72,
+    "title": "Phát hiện đoạn có tiếng bằng RMS",
+    "level": 2,
+    "repo": "BoxSpeech",
+    "problem": "Tìm đoạn hoạt động ở giữa hai khoảng im lặng trong một bản ghi giả lập.",
+    "steps": [
+      "Chia tín hiệu 0,5 giây thành năm khung 100 ms. Lấy căn trung bình bình phương để tránh biên độ âm và dương triệt tiêu.",
+      "Gán cờ cho khung có RMS lớn hơn 0,05. Đổi chỉ số khung về thời điểm bắt đầu tính từ 0 ms."
+    ],
+    "answer": "Khung 2 đến 4 vượt ngưỡng, tương ứng đoạn 100 đến trước 400 ms. Đây là VAD theo năng lượng, tiếng ồn lớn cũng có thể kích hoạt.",
+    "try": "Thêm tiếng nền biên độ 0,08 ở khung đầu. Đề xuất ngưỡng thích nghi từ vài khung im lặng."
+  },
+  {
+    "lesson": 73,
+    "title": "Tốc độ đổi dấu của tín hiệu",
+    "level": 1,
+    "repo": "Tokenizer",
+    "problem": "Hai sóng cùng biên độ nhưng khác tần số có thể được phân biệt bằng tỉ lệ vượt qua mức 0 không?",
+    "steps": [
+      "Tạo hai đoạn cùng độ dài, lệch nửa mẫu để tránh đúng điểm 0. Chuyển từng mẫu thành cờ âm hoặc dương.",
+      "Đếm số lần cờ thay đổi giữa hai mẫu liên tiếp rồi chia cho số cặp. So ZCR của hai đoạn."
+    ],
+    "answer": "Đoạn 1.000 Hz đổi dấu gần năm lần nhanh hơn đoạn 200 Hz. ZCR đơn lẻ chưa đủ nhận dạng nguyên âm hay phụ âm.",
+    "try": "Thêm nhiễu cao tần nhỏ rồi đo lại ZCR. So độ nhạy với RMS ở bài 72."
+  },
+  {
+    "lesson": 74,
+    "title": "Đỉnh phổ bằng biến đổi Fourier nhanh",
+    "level": 2,
+    "repo": "BoxSpeech",
+    "problem": "Tìm hai tần số thành phần trong tín hiệu tổng mà không đọc chúng trực tiếp từ tham số khởi tạo.",
+    "steps": [
+      "Lấy độ lớn FFT ở nửa phổ không âm. Với chỉ số k bắt đầu từ 1, tần số là (k − 1) × fs/N Hz.",
+      "Xếp theo biên độ và lấy hai ô mạnh nhất. Mẫu dùng số chu kỳ nguyên trong cửa sổ để hạn chế rò phổ."
+    ],
+    "answer": "Các đỉnh ở 250 và 500 Hz có biên độ khác nhau. Với giọng thật, đỉnh cao nhất có thể là một họa âm.",
+    "try": "Đổi 250 thành 253,5 Hz. So phổ trước và sau khi nhân cửa sổ Hann."
+  },
+  {
+    "lesson": 75,
+    "title": "Ước lượng F0 bằng tự tương quan",
+    "level": 2,
+    "repo": "Bila-TTS",
+    "problem": "Ước lượng tần số cơ bản của một âm tuần hoàn có họa âm thứ hai bằng cách dò độ trễ.",
+    "steps": [
+      "Thử các độ trễ từ 20 đến 80 mẫu. Với mỗi độ trễ, nhân các cặp mẫu còn chồng nhau và cộng lại.",
+      "Lấy độ trễ cho tổng lớn nhất rồi tính F0 = fs/độ trễ. Dùng cùng mẫu số chuẩn hóa cho tất cả độ trễ."
+    ],
+    "answer": "Độ trễ 40 mẫu ứng với 200 Hz. Tín hiệu thực có thể vô thanh, khi đó cần kiểm tra độ tin cậy trước khi xuất F0.",
+    "try": "Giảm thành phần 200 Hz và tăng thành phần 400 Hz. Tìm ví dụ bị nhầm quãng tám."
+  },
+  {
+    "lesson": 76,
+    "title": "Lượng tử hóa âm thanh thành trit",
+    "level": 2,
+    "repo": "TritCore",
+    "problem": "Dùng ba mức cho biên độ âm thanh và đo sai số khi tái dựng sóng.",
+    "steps": [
+      "Sinh một sóng có biên độ thay đổi. Đặt vùng chết quanh 0, lấy dấu ở phần vượt ngưỡng để thu được −1, 0, 1.",
+      "Ước lượng hệ số tái dựng trên mẫu khác 0. Tính SNR bằng 10 log₁₀ tỉ số tổng năng lượng tín hiệu và sai số."
+    ],
+    "answer": "Hai nửa khi nghe lần lượt là sóng gốc và sóng tái dựng. SNR đo sai số dạng sóng, khả năng nghe rõ lời còn phụ thuộc nhiều đặc trưng.",
+    "try": "Thử ngưỡng 0,05 và 0,25 rồi so số trit 0, SNR và cảm nhận khi nghe."
+  },
+  {
+    "lesson": 77,
+    "title": "Nhận dạng từ khóa bằng DTW",
+    "level": 3,
+    "repo": "BoxSpeech",
+    "problem": "Chọn “bật” hoặc “tắt” cho một dãy đặc trưng có đoạn bị kéo dài, dùng hai mẫu giả lập.",
+    "steps": [
+      "Lập bảng khoảng cách tích lũy giữa hai chuỗi. Mỗi cặp khung tốn trị tuyệt đối chênh lệch đặc trưng.",
+      "Cho phép đi chéo, ngang hoặc dọc để co giãn thời gian. So tổng chi phí cuối đường cho hai mẫu cùng chiều dài."
+    ],
+    "answer": "Dãy gần mẫu “bật” hơn dù có thêm một khung. Đây là minh họa so khớp chuỗi một chiều, chưa phải nhận dạng tiếng nói liên tục.",
+    "try": "Thử chuỗi xa cả hai mẫu và thêm ngưỡng từ chối. Khi chiều dài mẫu khác nhau, cân nhắc chuẩn hóa theo đường đi."
+  },
+  {
+    "lesson": 78,
+    "title": "Giải mã tham lam CTC cho ASR",
+    "level": 2,
+    "repo": "TriNet",
+    "problem": "Từ nhãn thắng từng khung, khôi phục “ba ba” khi hai lần phát âm được ngăn bởi nhãn trống.",
+    "steps": [
+      "Trước tiên gộp các nhãn liên tiếp giống nhau bằng rle. Dấu ∅ là nhãn trống trong bài.",
+      "Sau đó xóa nhãn trống và ghép các tiếng. Thử đảo thứ tự hai bước để tìm phản ví dụ."
+    ],
+    "answer": "Hai tiếng “ba” được giữ lại vì có khoảng trống giữa chúng. Đảo thứ tự sẽ làm mất một tiếng. CTC tham lam cũng có thể khác chuỗi đạt tổng xác suất cao nhất.",
+    "try": "Thay dãy bằng hai cụm không có nhãn trống giữa chúng. Giải thích vì sao cần nhãn trống cho từ lặp."
+  },
+  {
+    "lesson": 79,
+    "title": "WER trên từ ghép tiếng Việt",
+    "level": 2,
+    "repo": "BoxSpeech",
+    "problem": "Chấm bản chép “sinh viên học tại Bến Tre” khi câu chuẩn là “sinh viên học ở Bến Tre”. So lỗi từ với lỗi tiếng.",
+    "steps": [
+      "Dùng chung một từ điển để ghép “sinh viên” và “Bến Tre” ở cả hai bản. Tính khoảng cách chỉnh sửa theo từ rồi chia cho số từ tham chiếu.",
+      "Chia cho số từ chuẩn. Sau đó tách lại theo tiếng và lặp phép đo với mẫu số mới."
+    ],
+    "answer": "Một lần thay trên bốn từ cho WER 25%. Trên sáu tiếng, tỉ lệ khoảng 16,67%. Công bố quy tắc phân đoạn cùng kết quả.",
+    "try": "Bỏ “Bến Tre” trong bản chép rồi tính lại cả hai tỉ lệ. Thử bỏ mục này khỏi từ điển ghép từ."
+  },
+  {
+    "lesson": 80,
+    "title": "Đo tốc độ STT bằng real-time factor",
+    "level": 1,
+    "repo": "BoxSpeech",
+    "problem": "Ba bản ghi dài khác nhau được nhận dạng trong bao lâu so với thời lượng âm thanh?",
+    "steps": [
+      "Đổi độ trễ từ ms sang giây. Tính real-time factor (RTF) của từng tệp bằng thời gian xử lý chia thời lượng bản ghi.",
+      "Lấy tổng thời gian chia tổng thời lượng để có RTF chung. Đếm số tệp có RTF vượt 1."
+    ],
+    "answer": "Toàn lô có RTF 0,5 nhưng tệp một giây chậm hơn thời gian thực. Cần báo thêm độ trễ riêng cho ứng dụng tương tác.",
+    "try": "Thêm 300 ms khởi tạo cho mỗi lần mở tệp và so với khởi tạo một lần cho cả lô."
+  },
+  {
+    "lesson": 81,
+    "title": "Chuẩn hóa số trước khi đọc thành lời",
+    "level": 1,
+    "repo": "Bila-TTS",
+    "problem": "Đổi “Phòng 205, mã 05” sang chuỗi có thể đưa vào bộ tổng hợp tiếng nói theo cách đọc từng chữ số.",
+    "steps": [
+      "Quy định mã phòng và mã ngắn được đọc từng chữ số. Giữ dữ liệu dạng chuỗi để bảo toàn số 0 đứng đầu.",
+      "Tìm cụm số bằng biểu thức chính quy, thay từng ký tự bằng tên tiếng Việt rồi chèn lại vào đúng vị trí."
+    ],
+    "answer": "Mã 05 được đọc “không năm”. Với số lượng hoặc ngày tháng, cần quy tắc khác theo ngữ cảnh.",
+    "try": "Thử “05 kg” rồi đề xuất cách phân biệt lượng đo và mã số khi thiết kế đầu vào cho TTS."
+  },
+  {
+    "lesson": 82,
+    "title": "Từ CVSS sang âm vị B27-G2P",
+    "level": 2,
+    "repo": "B27-G2P",
+    "problem": "Tra chuỗi âm vị cho “Toiy iwy tizb Vidf” bằng bốn mục mẫu từ bảng phones.tsv của B27-G2P.",
+    "steps": [
+      "Tách mã theo khoảng trắng và chuyển khóa ASCII về chữ thường. Giữ nguyên ký hiệu thanh và dấu phụ của hệ SEA-G2P ở đầu ra.",
+      "Tìm từng mã trong bảng có bốn dòng, in dấu hỏi ở vị trí không khớp. So số ký hiệu đầu ra với số mã."
+    ],
+    "answer": "Bốn mã đều có cách đọc trong mẫu. Ký hiệu ɜ và 6 theo quy ước của bảng, không nên tự diễn giải chúng thành số thứ tự thanh tiếng Việt.",
+    "try": "Thêm “hocr” và quan sát cờ thiếu. Đối chiếu cách đọc với dữ liệu của B27-G2P rồi bổ sung mục đúng."
+  },
+  {
+    "lesson": 83,
+    "title": "Độ phủ âm vị và cách xử lý mã lạ",
+    "level": 1,
+    "repo": "bila-g2p",
+    "problem": "Một bảng phát âm chỉ chứa hai mã trong bốn lượt yêu cầu. Cần bổ sung bao nhiêu mục từ?",
+    "steps": [
+      "Dùng bảng con gồm hai cách đọc đã kiểm tra. Đánh dấu từng lượt tra cứu thành công, giữ nguyên vị trí của mã thiếu.",
+      "Đo cả tỉ lệ theo lượt và theo mã khác nhau. Gom khóa chưa biết để người soạn bổ sung sau."
+    ],
+    "answer": "Độ phủ theo lượt là 3/4, theo loại là 2/3 vì hocr lặp hai lần. Chỉ số này đo có mục tra, chưa chấm chất lượng phát âm.",
+    "try": "Bổ sung mã benb rồi thử một khóa mới ngoài từ điển. Thiết kế cách đánh dấu thay vì im lặng bỏ qua."
+  },
+  {
+    "lesson": 84,
+    "title": "Lập lịch âm tiết và khoảng nghỉ",
+    "level": 1,
+    "repo": "Bila-TTS",
+    "problem": "Với “Xin chào, Việt Nam.”, tạo mốc thời gian từng tiếng và khoảng nghỉ để kiểm tra đồng bộ phụ đề.",
+    "steps": [
+      "Gán thời lượng minh họa cho từng tiếng và hai dấu câu. Cộng dồn để tính mốc kết thúc theo ms.",
+      "Dịch mốc kết thúc một hàng và thêm 0 để có thời điểm bắt đầu. Kiểm tra các đoạn liền nhau, không có khoảng hở ngoài kế hoạch."
+    ],
+    "answer": "“Việt” bắt đầu ở 600 ms sau phần nghỉ 150 ms. Đây là lịch đặt tay để kiểm thử đồng bộ.",
+    "try": "Tăng tốc độ đọc lên 1,25 lần với thời lượng dấu câu giữ nguyên, tính thời điểm bắt đầu mới của “Việt”."
+  },
+  {
+    "lesson": 85,
+    "title": "Tạo đường cao độ lên và xuống",
+    "level": 2,
+    "repo": "Bila-TTS",
+    "problem": "Tạo hai âm 0,4 giây có cùng biên độ, một cao dần và một thấp dần để nghe sự khác biệt.",
+    "steps": [
+      "Tạo dãy F0 từ 160 đến 240 Hz và dãy đảo ngược. Tích lũy 2πF0/fs thành pha để tần số thay đổi liên tục.",
+      "Lấy sin của pha và nhân cửa sổ giảm biên ở hai đầu. Chèn khoảng nghỉ 100 ms để tách hai lượt nghe."
+    ],
+    "answer": "Hai hướng biến thiên đối nhau có cùng F0 trung bình. Thanh điệu tiếng Việt còn phụ thuộc chất giọng, trường độ và phương ngữ.",
+    "try": "Thay đường thẳng bằng đường võng đi xuống rồi lên. Không gán nhãn thanh thật khi chưa có người nghe đánh giá."
+  },
+  {
+    "lesson": 86,
+    "title": "Tổng hợp âm hữu thanh bằng họa âm",
+    "level": 2,
+    "repo": "Bila-TTS",
+    "problem": "Tạo âm thử có tần số cơ bản 180 Hz và năm họa âm với biên độ giảm dần.",
+    "steps": [
+      "Tạo cột thứ k bằng sin ở tần số kF0, chia biên độ cho k. Giới hạn tần số cao nhất dưới một nửa tần số lấy mẫu.",
+      "Cộng các cột rồi chuẩn hóa theo đỉnh để còn khoảng dự phòng. Tính RMS của kết quả cuối cùng."
+    ],
+    "answer": "Có năm thành phần từ 180 đến 900 Hz. Sóng điều hòa này minh họa nguồn kích thích, còn thiếu bộ lọc đường thanh quản và âm vị để tạo lời.",
+    "try": "Giữ cùng đỉnh biên độ rồi so âm chỉ có một thành phần với âm có năm thành phần."
+  },
+  {
+    "lesson": 87,
+    "title": "Nối hai đoạn âm bằng crossfade",
+    "level": 3,
+    "repo": "Bila-TTS",
+    "problem": "Hai đoạn âm ghép thẳng tạo một bước nhảy lớn. Làm trơn vùng nối trong 20 ms bằng cách nào?",
+    "steps": [
+      "Lấy 160 mẫu cuối của đoạn đầu và 160 mẫu đầu đoạn sau ở 8 kHz. Tạo trọng số tuyến tính tăng từ 0 tới 1.",
+      "Trộn hai đoạn với trọng số bù nhau. Đo bước nhảy lớn nhất quanh chỗ ghép rồi kiểm tra chiều dài giảm đúng phần chồng lấn."
+    ],
+    "answer": "Vùng nối có bước nhảy nhỏ hơn. Với sóng ngược pha vẫn có thể hụt năng lượng ở giữa nên xem cả RMS.",
+    "try": "Thử độ dài 5 ms rồi 40 ms. So bước nhảy và độ dài âm cuối trong cả hai trường hợp."
+  },
+  {
+    "lesson": 88,
+    "title": "Phát hiện âm thanh bị cắt đỉnh",
+    "level": 2,
+    "repo": "Bila-TTS",
+    "problem": "Khi khuếch đại vượt dải chuẩn hóa [−1, 1], có bao nhiêu mẫu bị cắt và cách phòng tránh là gì?",
+    "steps": [
+      "Sinh sóng thử vượt mức rồi tạo phiên bản cắt bằng hai phép giới hạn trên và dưới. Đếm mẫu thay đổi trước khi nghe.",
+      "Từ tín hiệu gốc chưa cắt, giảm hệ số để đỉnh chỉ còn 0,9. Nghe đoạn đã cắt trước rồi đến đoạn giữ hình dạng."
+    ],
+    "answer": "Giảm âm lượng sau khi mẫu đã mất đỉnh không phục hồi được hình sóng. Muốn tránh méo phải điều chỉnh mức trước khi giới hạn.",
+    "try": "Thay biên độ 1,4 bằng 0,8 và xác nhận tỉ lệ bị cắt bằng 0."
+  },
+  {
+    "lesson": 89,
+    "title": "Đánh giá cao độ trên các khung hữu thanh",
+    "level": 2,
+    "repo": "Bila-TTS",
+    "problem": "So sánh đường F0 dự đoán và tham chiếu khi một số khung không có cao độ.",
+    "steps": [
+      "Quy ước 0 là vô thanh. Tách lỗi phân loại hữu thanh và vô thanh khỏi sai số F0 trên những khung cả hai đều hữu thanh.",
+      "Tính sai số theo cent bằng 1200 log₂ tỉ số F0, rồi lấy căn trung bình bình phương trên các khung hợp lệ."
+    ],
+    "answer": "Hai trong năm khung sai trạng thái. RMSE cao độ chỉ dựa vào ba khung chung nên cần báo kèm số lượng đó.",
+    "try": "Nhân mọi F0 dương trong tham chiếu với 2 để tạo dự đoán mới. Kiểm tra sai số đúng một quãng tám."
+  },
+  {
+    "lesson": 90,
+    "title": "Thử nghe ghép cặp và điểm MOS",
+    "level": 2,
+    "repo": "Bila-TTS",
+    "problem": "Cùng năm người nghe đánh giá hai bản đọc A và B theo thang 1 đến 5. Bản nào có điểm ý kiến trung bình cao hơn?",
+    "steps": [
+      "Kiểm tra mỗi người cho hai điểm hợp lệ. Tính MOS bằng trung bình điểm từng bản.",
+      "Lấy hiệu B − A theo người nghe và đếm số thích B, hòa hoặc thích A. Tránh coi hai cột là hai nhóm độc lập."
+    ],
+    "answer": "B hơn trung bình 0,4 điểm với hai người thích B và ba người chấm hòa. Dữ liệu giả lập này chỉ minh họa cách tổng hợp.",
+    "try": "Thiết kế thử nghe ẩn tên hệ thống, đảo thứ tự A/B và giữ cùng mức âm. Xác định đơn vị lấy mẫu lại khi có nhiều câu mỗi người."
+  },
+  {
+    "lesson": 91,
+    "title": "Che thông tin liên hệ trong câu tiếng Việt",
+    "level": 1,
+    "repo": "VNIKey",
+    "problem": "Trước khi đưa một câu giả lập lên màn chiếu, hãy che email và chuỗi số điện thoại liền nhau.",
+    "steps": [
+      "Khớp email mẫu và dãy mười chữ số bắt đầu bằng 0. Dùng biên số để tránh cắt một đoạn bên trong mã dài hơn.",
+      "Thay mỗi loại bằng nhãn riêng. Kiểm tra đầu ra không còn chuỗi liên hệ mẫu, vẫn giữ nguyên phần lời nhắn."
+    ],
+    "answer": "Biểu thức chỉ nhận một số dạng quen thuộc. Tên người, địa chỉ, số có dấu cách và thông tin suy ra từ ngữ cảnh vẫn cần được rà soát.",
+    "try": "Thử số giả có khoảng trắng giữa các nhóm. Lập danh sách trường hợp lọt và trường hợp che nhầm trước khi mở rộng."
+  },
+  {
+    "lesson": 92,
+    "title": "Giảm dữ liệu lưu trong nhật ký STT",
+    "level": 1,
+    "repo": "ViOS",
+    "problem": "Thiết kế bản ghi chẩn đoán để theo dõi lỗi và độ trễ mà không lưu câu người dùng đọc.",
+    "steps": [
+      "Chỉ lấy hai trường đầu của bản ghi. Kiểm tra trạng thái thuộc danh sách cho phép và độ trễ không âm trước khi làm tròn đến chục mili giây.",
+      "Tạo bản ghi mới chỉ có hai trường đã chọn. Khi thêm dữ liệu vào cuối danh sách đầu vào, bản ghi xuất ra vẫn giữ nguyên cấu trúc."
+    ],
+    "answer": "Nhật ký chỉ còn trạng thái và thời gian đã làm tròn. Dữ liệu tổng hợp vẫn cần chính sách truy cập và thời hạn lưu phù hợp.",
+    "try": "Thêm trường ghi chú tự do. Kiểm tra nó không xuất hiện trong kết quả và thử một trạng thái ngoài danh sách."
+  },
+  {
+    "lesson": 93,
+    "title": "Kiểm tra toàn vẹn dữ liệu bằng SHA-256",
+    "level": 2,
+    "repo": "B27",
+    "problem": "Hai bản của câu “tôi yêu tiếng việt” khác một chữ hoa. Kiểm tra bản nào khớp dấu băm tham chiếu.",
+    "steps": [
+      "Băm dãy byte UTF-8 chính xác của mỗi chuỗi, không thêm dấu xuống dòng. Hàm băm trong V sử dụng SHA-256 từ R 4.5 trở lên.",
+      "So giá trị đủ 64 ký tự HEX với mốc đã biết. Chỉ in tiền tố để trình bày gọn sau khi so đầy đủ."
+    ],
+    "answer": "Chỉ bản viết thường khớp. Dấu băm công khai phát hiện sai khác khi mốc tham chiếu đáng tin, tự nó chưa chứng minh người gửi.",
+    "try": "Thêm một ký tự xuống dòng và dự đoán kết quả. Tại sao cần phân phối mốc băm qua nguồn đáng tin?"
+  },
+  {
+    "lesson": 94,
+    "title": "Phân biệt xác thực HMAC và đổi mã",
+    "level": 3,
+    "repo": "B27-PQC-128",
+    "problem": "Dùng khóa công khai dành riêng cho bài tập để kiểm chứng một thẻ HMAC-SHA-256 của câu CVSS.",
+    "steps": [
+      "Với khóa mẫu ngắn hơn 64 byte, đệm 0 cho đủ một khối SHA-256. Theo RFC 2104, băm lớp trong với ipad rồi băm lớp ngoài với opad và kết quả nhị phân bên trong.",
+      "Đối chiếu đủ 32 byte thẻ với giá trị tham chiếu độc lập. Đổi một chữ hoa rồi tính lại để kiểm tra thẻ có thay đổi."
+    ],
+    "answer": "HMAC dùng khóa chung và vẫn để lộ bản rõ. Bài chỉ minh họa công thức với khóa giả, không triển khai chữ ký hậu lượng tử. Ứng dụng thật cần thư viện xác thực đã kiểm định, so thẻ thời gian hằng và quản lý khóa riêng.",
+    "try": "Dùng thư viện HMAC độc lập trong môi trường thực hành để đối chiếu. Giải thích vì sao không thể thay thẻ bằng mã CVSS."
+  },
+  {
+    "lesson": 95,
+    "title": "Rà soát nhóm hiếm trước khi chia sẻ ngữ liệu",
+    "level": 2,
+    "repo": "Vcorplus",
+    "problem": "Bảng câu đã bỏ tên vẫn có tổ hợp lớp và tuổi chỉ xuất hiện một lần. Hãy tìm các nhóm hiếm.",
+    "steps": [
+      "Dùng cặp lớp và tuổi làm khóa gần định danh. Với từng dòng, đếm các dòng đồng thời trùng lớp và trùng tuổi.",
+      "Thử thay tuổi cụ thể bằng khoảng mười năm rồi đếm lại. So số dòng thuộc nhóm dưới hai người ở mỗi phương án."
+    ],
+    "answer": "Gom tuổi làm giảm các dòng đơn lẻ trong mẫu. Đây chỉ là phép sàng lọc, nội dung câu hoặc nguồn ngoài vẫn có thể nhận diện người.",
+    "try": "Thêm trường mã địa bàn rồi đếm lại. Thảo luận khi nào cần bỏ hẳn trường dữ liệu thay vì tiếp tục gom nhóm."
+  },
+  {
+    "lesson": 96,
+    "title": "Phát hiện rò rỉ giữa tập học và kiểm thử",
+    "level": 2,
+    "repo": "Vcorplus",
+    "problem": "Kiểm tra bản ghi kiểm thử có trùng tài liệu nguồn hoặc trùng câu đã chuẩn hóa với tập học không.",
+    "steps": [
+      "So ID tài liệu giữa hai tập trước khi đếm. Tạo thêm khóa văn bản bằng cách thu gọn khoảng trắng và đổi sang chữ thường.",
+      "Đánh dấu từng điều kiện riêng để biết nguyên nhân. Dùng hợp hai cờ để lập danh sách cần xem lại."
+    ],
+    "answer": "Một dòng cùng tài liệu nhưng khác câu, một dòng khác tài liệu lại trùng câu. Chỉ một dòng vượt qua cả hai phép so.",
+    "try": "Thử thêm câu chỉ khác dấu chấm. Nêu giới hạn của chuẩn hóa mạnh với tên riêng hoặc dấu thanh."
+  },
+  {
+    "lesson": 97,
+    "title": "Bootstrap ghép cặp cho hai hệ ASR",
+    "level": 3,
+    "repo": "BoxSpeech",
+    "problem": "Ước lượng khoảng bất định của chênh lệch tỉ lệ lỗi từ giữa hai hệ trên năm bản ghi giả lập.",
+    "steps": [
+      "Mỗi bản ghi có số từ chuẩn và số lỗi của cả hai hệ. Tính chênh lệch micro-WER bằng tổng chênh lệch lỗi chia tổng số từ.",
+      "Lấy mẫu lại chỉ số bản ghi có hoàn lại 1.000 lần với cùng chỉ số cho hai hệ. Dùng phân vị 2,5% và 97,5% của các chênh lệch."
+    ],
+    "answer": "Điểm âm nghiêng về hệ mới. Nếu khoảng còn chứa 0, dữ liệu chưa phân biệt rõ hai hệ. Với câu cùng người nói nên lấy mẫu theo cụm người nói.",
+    "try": "So với trung bình chênh lệch trên từng câu và giải thích ảnh hưởng của câu dài. Tăng số lần lấy mẫu để xem độ ổn định."
+  },
+  {
+    "lesson": 98,
+    "title": "Đo chi phí đóng gói B27 thực tế",
+    "level": 2,
+    "repo": "B27",
+    "problem": "Với “tôi yêu tiếng Việt”, tại sao đổi mã giảm số byte mà tệp B27N lại lớn hơn bản gốc?",
+    "steps": [
+      "Đếm số byte UTF-8 của CQN và CVSS. Dùng số đo lưu sẵn từ bài R-Trit với B27 tại 8965d7d. Tệp đầu vào 24 byte cho gói 65 byte và phục hồi đúng.",
+      "Tách 41 byte tiêu đề của phiên bản B27N này để tìm kích thước phần thân. Dùng kích thước cả gói khi tính tỉ số lưu trữ."
+    ],
+    "answer": "Chế độ tự chọn lưu thân 24 byte trên mẫu ngắn. Mã CVSS 18 byte là một phép đo riêng. Không thể lấy 18 cộng 41 để giải thích tệp đã đo.",
+    "try": "Chạy lại CLI với đoạn lặp 100 lần. Ghi số byte cả gói, kiểm tra bản phục hồi và so tỉ số với mẫu ngắn."
+  },
+  {
+    "lesson": 99,
+    "title": "Chấm gợi ý KiFa bằng top-k và MRR",
+    "level": 2,
+    "repo": "kifa",
+    "problem": "Dùng ba gợi ý đầu từ KiFa cho mỗi tiền tố sinh, tiếng, học, Bến. So độ trúng đầu bảng với độ trúng trong ba vị trí.",
+    "steps": [
+      "Dùng bốn hàng kết quả KiFa mà R-Trit đã ghi lại ở phiên bản d53749e. Chọn một từ đích cho mỗi hàng và tìm vị trí đầu tiên khớp từ đó.",
+      "Tính tỉ lệ hạng 1, tỉ lệ xuất hiện trong top 3 và trung bình nghịch đảo thứ hạng đến 3. Đích vắng nhận điểm 0."
+    ],
+    "answer": "“Kỹ” ở hạng hai sau “học”. MRR@3 đạt 0,875 trên bốn trường hợp chọn sẵn, chưa phản ánh hiệu năng ngoài mẫu.",
+    "try": "Thay đích “kỹ” bằng “toán” và tính lại cả ba chỉ số. Khi đánh giá thật, chọn đích từ kho độc lập trước khi xem gợi ý."
+  },
+  {
+    "lesson": 100,
+    "title": "Đồ án · từ Quốc ngữ qua trit rồi phục hồi",
+    "level": 3,
+    "repo": "CVNSS4.0",
+    "problem": "Xây chu trình cho “tôi sẽ học” và một ca kiểm thử “tôi soec học”. So bản đọc mặc định với bản giữ biến thể gốc.",
+    "steps": [
+      "Mã hóa mỗi câu. Đổi từng ký hiệu thành ba trit theo quy ước bài 040, gom trit thành từng bộ ba và kiểm tra chuỗi ký hiệu được tái dựng.",
+      "Giải mã mặc định, so từng tiếng với câu gốc. Lưu vị trí cùng dạng gốc của những tiếng khác nhau. Thay lại riêng những vị trí này rồi kiểm tra toàn câu."
+    ],
+    "answer": "Cả hai câu cho “toiy ses hocr” và cùng 39 trit. Bản đọc mặc định khớp một câu. Ở câu thứ hai, lưu “soec” tại vị trí 2 giúp khôi phục cả hai mẫu. Kết quả này áp dụng cho hai câu chữ thường, cách nhau bằng một khoảng trắng giữa các tiếng.",
+    "try": "Mở rộng cho ed, giữ dấu câu, viết hoa và khoảng trắng. Lập bộ thử tách theo tài liệu, báo cả byte ngoại lệ, tỉ lệ khớp và số mã chưa biết."
+  }
+]

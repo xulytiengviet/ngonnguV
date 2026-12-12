@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f8f4">
-<meta name="description" content="Ngôn ngữ V. Viết chương trình bằng CVNSS4.0, biên dịch sang R và phân tích tiếng Việt ngay trên trình duyệt.">
-<title>Wony wuw V · CVNSS4.0</title>
+<meta name="description" content="100 bài toán xử lý tiếng Việt bằng ngôn ngữ V theo R-Trit. Viết chương trình bằng CVNSS4.0, biên dịch sang R và phân tích tiếng Việt ngay trên trình duyệt.">
+<title>Wony wuw V · 100 bài toán · CVNSS4.0</title>
 <link rel="icon" href="web/v.svg">
 <link rel="stylesheet" href="web/style.css">
 </head>
@@ -22,21 +22,35 @@
 <main class="wrap">
   <section class="hero">
     <div>
-      <div class="kicker"><span class="bar"></span>V <span id="version"></span> <b>·</b> R-TRIT</div>
+      <div class="kicker"><span class="bar"></span>V <span id="version"></span> <b>·</b> R-TRIT <b>·</b> <span data-t="10 chương">10 chugw</span></div>
       <h1><span data-t="Xử lý tiếng Việt">Xuv lij tizb Vidf</span><span class="dot">.</span></h1>
     </div>
     <svg id="signal" aria-hidden="true" viewBox="0 0 490 106" preserveAspectRatio="xMidYMid meet"></svg>
   </section>
+  <div class="coursebar">
+    <button id="browse" aria-haspopup="dialog"><i data-i="list"></i><span data-t="100 bài toán">100 bài toán</span></button>
+    <span id="chapterName"></span>
+    <span id="difficulty"></span>
+    <div class="pager">
+      <button id="prev" class="icon" data-tip="Bài trước"><i data-i="arrow"></i></button>
+      <span id="count"></span>
+      <button id="next" class="icon" data-tip="Bài tiếp theo"><i data-i="arrow"></i></button>
+    </div>
+  </div>
   <section class="bench">
     <div class="toolbar">
       <label class="picker">
         <i data-i="layers"></i><span id="sampleName"></span><i data-i="chevron"></i>
-        <select id="sample" aria-label="Chọn ví dụ"></select>
+        <select id="sample" aria-label="Chọn bài toán"></select>
       </label>
-      <button class="icon reset" id="reset" data-tip="Đặt lại ví dụ"><i data-i="undo"></i></button>
+      <button class="icon reset" id="reset" data-tip="Đặt lại bài"><i data-i="undo"></i></button>
       <div class="spacer"></div>
       <button class="export" id="export"><i data-i="download"></i><span data-t="Tải">Taiz</span> .R</button>
       <button id="run"><i data-i="play"></i><span id="runText" data-t="Chạy mã">Chayr mas</span><kbd>Ctrl ↵</kbd></button>
+    </div>
+    <div class="question" id="question">
+      <p id="problem"></p>
+      <button id="solve" aria-haspopup="dialog"><i data-i="book"></i><span data-t="Lời giải">Lời giải</span></button>
     </div>
     <div class="workspace">
       <div class="left">
@@ -82,8 +96,13 @@
           <div id="chart"></div>
           <pre id="out" tabindex="0"></pre>
         </div>
+        <div id="listen" hidden>
+          <span id="audioHint" data-t="Chạy mã để nghe tín hiệu mẫu"></span>
+          <audio controls id="audio" hidden></audio>
+          <a id="saveWave" hidden><i data-i="download"></i> WAV</a>
+        </div>
         <div class="lesson" id="lesson">
-          <span><i data-i="arrow"></i><span data-t="Bài liên quan">Bail lily qan</span></span>
+          <button id="complete" aria-pressed="false"><i data-i="ok"></i><span id="completeLabel"></span></button>
           <a id="related" target="_blank" rel="noopener">R-Trit</a>
         </div>
       </div>
@@ -103,6 +122,34 @@
     <div id="dictionaryBody"></div>
   </div>
   <div id="guide"></div>
+</dialog>
+<dialog id="directory" aria-labelledby="directoryTitle">
+  <div class="modal-head">
+    <h2 id="directoryTitle" data-t="100 bài toán">100 bài toán</h2>
+    <span id="progress"></span>
+    <button class="icon" data-close data-tip="Đóng"><i data-i="x"></i></button>
+  </div>
+  <div class="search"><i data-i="search"></i><input id="find" type="search" autocomplete="off" autofocus></div>
+  <div class="filters">
+    <select id="chapter"></select><select id="level"></select>
+    <label><input type="checkbox" id="pending"><span data-t="Chưa xong"></span></label>
+  </div>
+  <div id="list" tabindex="0"></div>
+  <div class="directoryFoot">
+    <span id="matches" role="status"></span>
+    <a href="https://github.com/xulytiengviet/ngonnguV/blob/main/docs/100-BAI.md" target="_blank" rel="noopener"><span data-t="Giáo trình"></span><i data-i="external"></i></a>
+    <a href="https://github.com/xulytiengviet/ngonnguV/archive/refs/heads/main.zip"><i data-i="download"></i> ZIP</a>
+  </div>
+</dialog>
+<dialog id="solution" aria-labelledby="solutionTitle">
+  <div class="modal-head"><h2 id="solutionTitle"></h2><button class="icon" data-close data-tip="Đóng"><i data-i="x"></i></button></div>
+  <div id="explain" tabindex="0">
+    <h3 data-t="Cách làm"></h3><ol id="steps"></ol>
+    <h3 data-t="Kết quả mẫu"></h3><pre id="exampleResult"></pre><p id="meaning"></p>
+    <h3 data-t="Thử tiếp"></h3><p id="exercise"></p>
+    <details id="sourceNotes"><summary data-t="Đọc mã mẫu bằng Quốc ngữ"></summary><pre id="authorCode"></pre></details>
+    <a id="project" target="_blank" rel="noopener"></a>
+  </div>
 </dialog>
 <div id="toast" role="status" hidden></div>
 <noscript>Trang cần JavaScript. Có thể chạy các ví dụ bằng Node.js và Rscript.</noscript>

@@ -1,0 +1,5 @@
+cauy lal zuw_liwf("tôi học tiếng Việt tôi học toán")
+tizb lal takj_tizb(cauy)
+bagz lal tand_sob(tizb)
+civq_tra(togq(bagz) == demb(tizb))
+in_ra(bagz)

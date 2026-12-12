@@ -11,7 +11,7 @@ export function read(path) {
   return new TextDecoder('utf-8',{fatal:true}).decode(readFileSync(path));
 }
 export const hash = bytes=>createHash('sha256').update(bytes).digest('hex');
-export const runtime=['trit.R','runtime.R'].map(f=>read(resolve(root,'src',f))).join('\n');
+export const runtime=['trit.R','runtime.R','study.R'].map(f=>read(resolve(root,'src',f))).join('\n');
 export function build(source,data='') { return compile(source,{runtime,data}); }
 
 export function execute(r,{timeout=20000}={}) {

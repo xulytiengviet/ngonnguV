@@ -1,0 +1,5 @@
+maug lal zuw_liwf("ma mà má mả mã mạ đá")
+x lal takj_tizb(maug)
+koaj lal boz_zaub(x)
+in_ra(x[koaj == "ma"])
+in_ra(demb(rizy(x)) - demb(rizy(koaj)))

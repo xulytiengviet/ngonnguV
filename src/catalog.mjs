@@ -4,7 +4,7 @@ export const cv = converter.default || globalThis.CVNSSConverter;
 if (!cv || !cv.selfTest().ok) throw new Error('CVNSS4.0');
 export const encode = s => cv.fromCqn(s).cvss;
 export const id = phrase => encode(phrase.trim().toLowerCase().replaceAll(' ', '_'));
-export const version = '0.1.0';
+export const version = '0.2.0';
 
 const words = {
   'hàm': 'Khai báo hàm', 'trả về': 'Trả kết quả của hàm', 'là': 'Gán giá trị',
@@ -29,7 +29,7 @@ function fn(name, target, signature, help) {
 }
 group = 'Dữ liệu';
 fn('in ra','v_out','…','In lần lượt các kết quả');
-fn('dữ liệu','v_input','','Đọc nguyên văn đầu vào');
+fn('dữ liệu','v_input','mặc định?','Đọc đầu vào, dùng mặc định nếu trống');
 fn('dãy','c','…','Ghép các phần tử thành một dãy');
 fn('danh sách','list','…','Giữ các đối tượng khác kiểu trong một danh sách');
 fn('lấy','v_get','dãy,vị trí','Lấy một phần tử theo tên hoặc vị trí');
@@ -128,3 +128,45 @@ export function signature(f, cqn=false) {
     (cqn ? a.name.replaceAll(' ', '_') : a.code) + (a.optional ? '?' : ''));
   return (cqn ? f.name.replaceAll(' ', '_') : f.code) + '(' + parts.join(', ') + ')';
 }
+
+group = 'Dãy và thống kê';
+fn('gắn tên','v_named','dãy,tên','Đặt tên cho từng giá trị');
+fn('thứ tự','v_order','dãy,giảm?','Chỉ số để sắp xếp, giữ thứ tự khi đồng hạng');
+fn('tìm vị trí','match','dãy,bảng','Vị trí khớp đầu tiên trong bảng');
+fn('lấy hàng','v_row','bảng,hàng','Trích một hàng theo tên hoặc số');
+fn('lấy cột','v_col','bảng,cột','Trích một cột theo tên hoặc số');
+fn('phần nguyên','floor','số','Làm tròn xuống');
+fn('phân vị mẫu','stats::qt','xác suất,bậc','Phân vị phân bố t của Student');
+fn('đuôi bình phương','v_chi','điểm,bậc','Xác suất đuôi phải của phân bố chi bình phương');
+fn('tích ngoài','v_outer','trái,phải','Ma trận mọi tích từng cặp phần tử');
+fn('đường chéo','v_diag','bảng','Lấy đường chéo chính của ma trận');
+fn('lấy mẫu cặp','v_boot','độ dài,trước,sau,lượt,hạt','Bootstrap ghép cặp chênh lệch tỉ lệ lỗi');
+group = 'Văn bản và nhãn';
+fn('điểm mã','v_points','chữ','Dãy điểm mã Unicode dạng U+');
+fn('hệ mười sáu','v_hex','chữ','Đọc các byte UTF-8 thành HEX');
+fn('từ hệ mười sáu','v_unhex','mã','Giải HEX về văn bản UTF-8 hợp lệ');
+fn('tách câu','v_sentences','câu,viết tắt','Tách sau dấu kết câu, bảo vệ danh sách viết tắt');
+fn('ranh giới','v_edges','từ','Chỉ số biên nội bộ với từ nối bằng gạch dưới');
+fn('nhãn biên','v_bmes','từ','Nhãn đầu, giữa, cuối hoặc đơn cho từng tiếng');
+fn('gắn thực thể','v_ner','tiếng,tên,loại','Gán nhãn BIO bằng mục từ dài nhất');
+fn('lỗi nhãn','v_bio','nhãn','Tìm vị trí nhãn BIO không hợp lệ');
+fn('gộp liền','v_merge','dãy','Giữ một phần tử cho mỗi đoạn giống nhau');
+fn('đọc chữ số','v_say','câu','Đọc theo từng chữ số và giữ số không ở đầu');
+fn('gọn trắng','v_space','câu','Gộp khoảng trắng, bỏ khoảng trắng ở hai đầu');
+fn('che liên hệ','v_redact','câu','Che email và chuỗi mười chữ số bắt đầu bằng 0');
+group = 'Biểu diễn ngữ cảnh';
+fn('đếm theo câu','v_counts','các câu','Ma trận đếm theo văn bản và tiếng');
+fn('đồng hiện','v_context','các câu,bán kính','Đếm cặp ngữ cảnh trong từng câu');
+fn('phân rã','v_svd','bảng,hạng','Vectơ từ và ma trận phục dựng từ SVD');
+fn('hàm cong','stats::plogis','dãy','Ánh xạ logistic vào khoảng từ 0 đến 1');
+group = 'Âm thanh';
+fn('hằng số tròn','v_pi','','Hằng số π');
+fn('hàm sin','sin','góc','Giá trị sin, góc tính bằng radian');
+fn('hàm cô sin','cos','góc','Giá trị cosin, góc tính bằng radian');
+fn('chênh lệch','diff','dãy','Lấy hiệu hai phần tử kề nhau');
+fn('chia đều','v_grid','đầu,cuối,cỡ','Dãy cách đều, gồm cả hai đầu khi cỡ lớn hơn một');
+fn('phổ biên độ','v_fft','sóng','Độ lớn biến đổi Fourier một phía, chưa chuẩn hóa');
+fn('nghe thử','v_listen','sóng,tần số','Tạo bản nghe WAV trên trình duyệt khi chạy bài');
+group = 'Toàn vẹn dữ liệu';
+fn('băm','v_hash','chữ','Băm chuỗi UTF-8 bằng SHA-256');
+fn('băm có khóa','v_hmac','chữ,khóa','HMAC-SHA-256 với khóa minh họa');

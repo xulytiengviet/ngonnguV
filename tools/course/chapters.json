@@ -1,0 +1,42 @@
+[
+  [
+    "Tiếng, ký hiệu và mã",
+    "tokenization n-gram trit base27 crt cvnss"
+  ],
+  [
+    "Xác suất và suy luận",
+    "entropy quantization markov viterbi hmm trit"
+  ],
+  [
+    "Đánh giá mô hình",
+    "benchmark ser cer f1 llm lls"
+  ],
+  [
+    "Unicode và trit",
+    "chuẩn hóa chuyển đổi mã hoán vị cvnss4.0 trit"
+  ],
+  [
+    "Tách từ và phục hồi dấu",
+    "segmenter word segmentation tokenization bpe"
+  ],
+  [
+    "Từ loại và thực thể",
+    "pos tagging ner bio named entity recognition"
+  ],
+  [
+    "Vectơ từ và Word2Vec",
+    "word embeddings word2vec skip-gram cbow"
+  ],
+  [
+    "Nhận dạng tiếng nói",
+    "speech to text stt asr tín hiệu âm thanh"
+  ],
+  [
+    "Tổng hợp tiếng nói",
+    "speech synthesis tts tss g2p tín hiệu âm thanh"
+  ],
+  [
+    "An toàn và kiểm chuẩn",
+    "bảo mật an toàn benchmark đánh giá đồ án"
+  ]
+]

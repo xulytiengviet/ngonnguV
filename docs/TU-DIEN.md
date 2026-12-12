@@ -24,14 +24,14 @@ Bảng này được sinh từ danh mục thực thi bằng bộ chuyển mã 5.
 | `hash` | hoặc | Tuyển theo phần tử |
 | `kogy` | không | Phủ định |
 
-## 86 hàm
+## 122 hàm
 
 ### Dữ liệu
 
 | Chữ ký V | Tên Quốc ngữ | Công dụng |
 |---|---|---|
 | `in_ra(…)` | in ra | In lần lượt các kết quả |
-| `zuw_liwf()` | dữ liệu | Đọc nguyên văn đầu vào |
+| `zuw_liwf(mach_dihr?)` | dữ liệu | Đọc đầu vào, dùng mặc định nếu trống |
 | `zays(…)` | dãy | Ghép các phần tử thành một dãy |
 | `zahp_sakj(…)` | danh sách | Giữ các đối tượng khác kiểu trong một danh sách |
 | `layb(zays, vir_trij)` | lấy | Lấy một phần tử theo tên hoặc vị trí |
@@ -137,7 +137,70 @@ Bảng này được sinh từ danh mục thực thi bằng bộ chuyển mã 5.
 | `duzk_totb_nhatb(qan_sat, chylq, fat, daud)` | đường tốt nhất | Giải mã Viterbi với ba trạng thái |
 | `divq_hail_hoal(gocb, dolj)` | điểm hài hòa | Điểm F1 cho hai dãy đúng sai |
 
-## Ví dụ đối chiếu với R-Trit
+### Dãy và thống kê
+
+| Chữ ký V | Tên Quốc ngữ | Công dụng |
+|---|---|---|
+| `ganx_teny(zays, teny)` | gắn tên | Đặt tên cho từng giá trị |
+| `thux_tuh(zays, jamz?)` | thứ tự | Chỉ số để sắp xếp, giữ thứ tự khi đồng hạng |
+| `timl_vir_trij(zays, bagz)` | tìm vị trí | Vị trí khớp đầu tiên trong bảng |
+| `layb_hagl(bagz, hagl)` | lấy hàng | Trích một hàng theo tên hoặc số |
+| `layb_cotf(bagz, cotf)` | lấy cột | Trích một cột theo tên hoặc số |
+| `fand_wyly(sob)` | phần nguyên | Làm tròn xuống |
+| `fany_vir_maug(xac_sadb, bacf)` | phân vị mẫu | Phân vị phân bố t của Student |
+| `dujy_bihl_fuzo(divq, bacf)` | đuôi bình phương | Xác suất đuôi phải của phân bố chi bình phương |
+| `tikj_wojl(traij, faiz)` | tích ngoài | Ma trận mọi tích từng cặp phần tử |
+| `duzk_cheoj(bagz)` | đường chéo | Lấy đường chéo chính của ma trận |
+| `layb_maug_caph(dof_zail, trusx, sau, ludh, hatr)` | lấy mẫu cặp | Bootstrap ghép cặp chênh lệch tỉ lệ lỗi |
+
+### Văn bản và nhãn
+
+| Chữ ký V | Tên Quốc ngữ | Công dụng |
+|---|---|---|
+| `divq_mas(chuw)` | điểm mã | Dãy điểm mã Unicode dạng U+ |
+| `hef_mujk_sauj(chuw)` | hệ mười sáu | Đọc các byte UTF-8 thành HEX |
+| `tuk_hef_mujk_sauj(mas)` | từ hệ mười sáu | Giải HEX về văn bản UTF-8 hợp lệ |
+| `takj_cauy(cauy, vidb_tatx)` | tách câu | Tách sau dấu kết câu, bảo vệ danh sách viết tắt |
+| `rahp_joix(tuk)` | ranh giới | Chỉ số biên nội bộ với từ nối bằng gạch dưới |
+| `nhans_bily(tuk)` | nhãn biên | Nhãn đầu, giữa, cuối hoặc đơn cho từng tiếng |
+| `ganx_thuch_theq(tizb, teny, lojr)` | gắn thực thể | Gán nhãn BIO bằng mục từ dài nhất |
+| `loig_nhans(nhans)` | lỗi nhãn | Tìm vị trí nhãn BIO không hợp lệ |
+| `gopf_lild(zays)` | gộp liền | Giữ một phần tử cho mỗi đoạn giống nhau |
+| `docr_chuw_sob(cauy)` | đọc chữ số | Đọc theo từng chữ số và giữ số không ở đầu |
+| `gonr_tragx(cauy)` | gọn trắng | Gộp khoảng trắng, bỏ khoảng trắng ở hai đầu |
+| `che_lily_hef(cauy)` | che liên hệ | Che email và chuỗi mười chữ số bắt đầu bằng 0 |
+
+### Biểu diễn ngữ cảnh
+
+| Chữ ký V | Tên Quốc ngữ | Công dụng |
+|---|---|---|
+| `demb_theo_cauy(cac_cauy)` | đếm theo câu | Ma trận đếm theo văn bản và tiếng |
+| `dogd_hilf(cac_cauy, banj_cihj)` | đồng hiện | Đếm cặp ngữ cảnh trong từng câu |
+| `fany_ras(bagz, hagr)` | phân rã | Vectơ từ và ma trận phục dựng từ SVD |
+| `haml_cogp(zays)` | hàm cong | Ánh xạ logistic vào khoảng từ 0 đến 1 |
+
+### Âm thanh
+
+| Chữ ký V | Tên Quốc ngữ | Công dụng |
+|---|---|---|
+| `hagk_sob_tronl()` | hằng số tròn | Hằng số π |
+| `haml_sin(goc)` | hàm sin | Giá trị sin, góc tính bằng radian |
+| `haml_coy_sin(goc)` | hàm cô sin | Giá trị cosin, góc tính bằng radian |
+| `chehy_lekf(zays)` | chênh lệch | Lấy hiệu hai phần tử kề nhau |
+| `chia_deud(daud, cujb, cow)` | chia đều | Dãy cách đều, gồm cả hai đầu khi cỡ lớn hơn một |
+| `foq_bily_dof(sogj)` | phổ biên độ | Độ lớn biến đổi Fourier một phía, chưa chuẩn hóa |
+| `we_thuv(sogj, tand_sob)` | nghe thử | Tạo bản nghe WAV trên trình duyệt khi chạy bài |
+
+### Toàn vẹn dữ liệu
+
+| Chữ ký V | Tên Quốc ngữ | Công dụng |
+|---|---|---|
+| `bamo(chuw)` | băm | Băm chuỗi UTF-8 bằng SHA-256 |
+| `bamo_coj_koaj(chuw, koaj)` | băm có khóa | HMAC-SHA-256 với khóa minh họa |
+
+## Ví dụ gốc
+
+Xem thêm [100 bài thực hành](100-BAI.md).
 
 Trong thư mục gốc, chạy từng dòng bằng Node.js và Rscript. Có thể sửa tệp văn bản UTF-8 hoặc dùng tệp riêng.
 

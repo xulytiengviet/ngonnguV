@@ -1,0 +1,5 @@
+m lal ma_tranf([20,5,8,17], 2, 2)
+e lal tikj_wojl(togq_hagl(m),togq_cotf(m)) / togq(m)
+civq_tra(nhoz_nhatb(e) >= 5)
+x lal togq((m-e)^2 / e)
+in_ra(laml_tronl(x,4), laml_tronl(dujy_bihl_fuzo(x,1),6))

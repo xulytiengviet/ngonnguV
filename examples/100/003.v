@@ -1,0 +1,5 @@
+cauy lal zuw_liwf("tôi học tôi yêu tiếng Việt")
+x lal takj_tizb(cauy)
+in_ra(demb(rizy(x)), demb(x))
+in_ra(laml_tronl(da_zagr(x), 4))
+in_ra(laml_tronl(da_zagr(laph_lair(x, 2)), 4))

@@ -1,0 +1,5 @@
+x lal zuw_liwf("tôi học tôi yêu tiếng việt") |> takj_tizb()
+p lal tand_sadb(x)
+h lal -togq(p * loy_ga(p, 2))
+in_ra(laml_tronl(h, 4), laml_tronl(luzh_tin(x), 4))
+in_ra(laml_tronl(loy_ga(demb(rizy(x)), 2), 4))

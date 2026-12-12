@@ -1,0 +1,898 @@
+%% 001
+hàm đếm_câu(câu) {
+  tiếng là tách_tiếng(câu)
+  in_ra(tiếng)
+  trả_về đếm(tiếng)
+}
+
+đoạn là dữ_liệu("tôi yêu tiếng Việt")
+in_ra(đếm_câu(đoạn))
+%% 002
+câu là dữ_liệu("tôi học tiếng Việt tôi học toán")
+tiếng là tách_tiếng(câu)
+bảng là tần_số(tiếng)
+kiểm_tra(tổng(bảng) == đếm(tiếng))
+in_ra(bảng)
+%% 003
+câu là dữ_liệu("tôi học tôi yêu tiếng Việt")
+x là tách_tiếng(câu)
+in_ra(đếm(riêng(x)), đếm(x))
+in_ra(làm_tròn(đa_dạng(x), 4))
+in_ra(làm_tròn(đa_dạng(lặp_lại(x, 2)), 4))
+%% 004
+x là dữ_liệu("tôi yêu tiếng Việt") |> tách_tiếng()
+cặp là nhóm_tiếng(x, 2)
+in_ra(ghép(cặp, " | "))
+in_ra(đếm(cặp))
+%% 005
+hàm cửa_sổ(câu, cỡ: 3) {
+  x là tách_tiếng(câu)
+  cụm là nhóm_tiếng(x, cỡ)
+  in_ra(ghép(cụm, "\n"))
+  trả_về đếm(cụm)
+}
+x là dữ_liệu("tôi học tiếng Việt mỗi ngày")
+in_ra(cửa_sổ(x))
+%% 006
+gốc là dữ_liệu("tôi yêu tiếng việt")
+mã là mã_hóa(gốc)
+đọc là giải_mã(mã)
+in_ra(mã, đọc, đọc == gốc)
+%% 007
+gốc là dữ_liệu("tôi yêu tiếng việt")
+a là dung_lượng(gốc)
+b là dung_lượng(mã_hóa(gốc))
+in_ra(a,b)
+nếu (a > 0) {
+  in_ra(làm_tròn(100 * (a-b) / a, 2))
+}
+%% 008
+mã là dữ_liệu("ses")
+các_tiếng là ứng_viên(mã)
+in_ra(các_tiếng, giải_mã(mã))
+in_ra(khớp_gốc(các_tiếng))
+%% 009
+số là khoảng(0, 26)
+bộ là tam_phân(số)
+mỗi i trong [1,14,27] {
+  in_ra(lấy_hàng(bộ, i))
+}
+đọc là từ_tam_phân(bộ)
+in_ra(đếm(đọc), tất_cả(số == đọc))
+%% 010
+x là khoảng(0, 107)
+bộ là cặp_dư(x)
+a là lấy_cột(bộ, 1)
+b là lấy_cột(bộ, 2)
+y là (81*a + 28*b) % 108
+in_ra(đếm(riêng(y)), tất_cả(y == x))
+kiểm_tra(tất_cả(từ_cặp_dư(bộ) == y))
+%% 011
+x là dữ_liệu("tôi học tôi yêu tiếng việt") |> tách_tiếng()
+p là tần_suất(x)
+h là -tổng(p * lô_ga(p, 2))
+in_ra(làm_tròn(h, 4), làm_tròn(lượng_tin(x), 4))
+in_ra(làm_tròn(lô_ga(đếm(riêng(x)), 2), 4))
+%% 012
+mã là dữ_liệu("toiy iwy tizb vidf")
+x là tách(mã, "")
+y là x[x != " "]
+in_ra(đếm(x), làm_tròn(lượng_tin(x), 4))
+in_ra(đếm(y), làm_tròn(lượng_tin(y), 4))
+%% 013
+a là [1,0,-1,1]
+b là [-1,1,0,1]
+x là chuyển_vị(ma_trận(a,2,2))
+y là chuyển_vị(ma_trận(b,2,2))
+in_ra(tổng(a*b))
+in_ra(nhân_ma_trận(x,y))
+%% 014
+x là [-0.9,-0.1,0,0.2,0.8]
+q là lượng_tử(x, 0.3)
+s là 0
+nếu (bất_kỳ(q != 0)) {
+  s là trung_bình(trị_tuyệt_đối(x[q != 0]))
+}
+sai_số là trung_bình((x-s*q)^2)
+in_ra(q, s, làm_tròn(sai_số, 5))
+%% 015
+kho là ["tôi yêu tiếng việt", "tôi học tiếng việt",
+  "tôi học toán", "em yêu tiếng việt",
+  "em học toán", "đọc sách tiếng việt"]
+m là chuyển_tiếp(kho, 1)
+in_ra(số_cột(m))
+in_ra(làm_tròn(m["học","toán"], 4))
+in_ra(làm_tròn(m["học","tiếng"], 4))
+%% 016
+kho là ["tôi yêu tiếng việt", "tôi học tiếng việt",
+  "tôi học toán", "em yêu tiếng việt",
+  "em học toán", "đọc sách tiếng việt"]
+m là chuyển_tiếp(kho)
+tiếng là chữ_thường(dữ_liệu("tôi"))
+p là lấy_hàng(m, tiếng)
+in_ra(làm_tròn(đầu(sắp_xếp(p, đúng), 2), 4))
+%% 017
+đường là [-1,-1,0,-1,-1] + 2
+a là ma_trận([0.8,0.1,0.1,
+  0.1,0.8,0.1, 0.1,0.1,0.8], 3, 3)
+b là ma_trận([0.85,0.1,0.05,
+  0.1,0.8,0.1, 0.05,0.1,0.85], 3, 3)
+p là lặp_lại(1/3, 3)
+in_ra(đường_tốt_nhất(đường, a, b, p))
+%% 018
+cặp là [2,2]
+lượt là [3,3]
+loại là 9
+p là (cặp+1) / (lượt+loại)
+in_ra(p, mũ(-trung_bình(lô_ga(p))))
+%% 019
+a là dữ_liệu("Tôi yêu tiếng Việt") |> tách_tiếng()
+b là tách_tiếng("Em yêu tiếng Việt")
+in_ra(tương_đồng(a,b))
+in_ra(tương_đồng(đảo(a),b))
+%% 020
+kho là tách_tiếng("tôi yêu tiếng việt học toán em đọc sách")
+x là tách_tiếng(dữ_liệu("tôi học robotics"))
+có là thuộc(x, kho)
+in_ra(làm_tròn(trung_bình(có),4), riêng(x[không có]))
+%% 021
+gốc là tách_tiếng("tôi yêu tiếng việt")
+đoán là tách_tiếng(dữ_liệu("tôi yêu việt"))
+lỗi là tỉ_lệ_lỗi(gốc, đoán)
+in_ra(lỗi * đếm(gốc), lỗi)
+%% 022
+gốc là "tôi yêu tiếng việt"
+đoán là chuẩn_hóa(dữ_liệu("tôi yeu tiếng việt"))
+lỗi là khoảng_cách_chữ(gốc, đoán)
+in_ra(lỗi, độ_dài(gốc))
+in_ra(làm_tròn(lỗi / độ_dài(gốc), 5))
+%% 023
+a là [đúng, đúng, đúng, sai]
+b là [đúng, đúng, sai, đúng]
+khớp là tổng(a và b)
+in_ra(khớp, tổng(không a và b), tổng(a và không b))
+in_ra(làm_tròn([khớp / tổng(b), khớp / tổng(a),
+  điểm_hài_hòa(a,b)], 4))
+%% 024
+điểm là [2, 1, -1]
+p là xác_suất(điểm)
+in_ra(làm_tròn(p, 4))
+in_ra(làm_tròn(-lô_ga(p[1]), 4))
+kiểm_tra(lớn_nhất(trị_tuyệt_đối(p - xác_suất(điểm+1000))) < 1e-9)
+%% 025
+kho là ["tôi yêu tiếng việt", "tôi học tiếng việt",
+  "tôi học toán", "em yêu tiếng việt",
+  "em học toán", "đọc sách tiếng việt"]
+hỏi là tách_tiếng(dữ_liệu("học toán"))
+điểm là []
+mỗi câu trong kho {
+  điểm là dãy(điểm, tương_đồng(hỏi, tách_tiếng(câu)))
+}
+hạng là đầu(thứ_tự(điểm, đúng), 2)
+in_ra(hạng, kho[hạng], làm_tròn(điểm[hạng], 4))
+%% 026
+p là [0.9,0.8,0.3,0.1]
+gốc là [1,0,1,0]
+e là (p-gốc)^2
+in_ra(trung_bình(e))
+in_ra(trung_bình((p >= 0.5) == gốc))
+in_ra(cực_đại(e), lớn_nhất(e))
+%% 027
+x là khoảng(1,4)
+y là [12,15,18,21]
+u là x - trung_bình(x)
+b là tổng(u*(y-trung_bình(y))) / tổng(u^2)
+a là trung_bình(y) - b*trung_bình(x)
+in_ra(a, b, a + b*5)
+%% 028
+x là [20,22,21,19,23,25]
+n là đếm(x)
+s là độ_lệch_chuẩn(x) / căn(n)
+biên là phân_vị_mẫu(0.975,n-1) * s
+in_ra(làm_tròn(trung_bình(x) + [-1,1]*biên, 2))
+%% 029
+m là ma_trận([20,5,8,17], 2, 2)
+e là tích_ngoài(tổng_hàng(m),tổng_cột(m)) / tổng(m)
+kiểm_tra(nhỏ_nhất(e) >= 5)
+x là tổng((m-e)^2 / e)
+in_ra(làm_tròn(x,4), làm_tròn(đuôi_bình_phương(x,1),6))
+%% 030
+a là [12,14,13,16,15]
+b là [10,11,11,13,12]
+in_ra(trung_vị(a),trung_vị(b))
+in_ra(làm_tròn(trung_vị(a)/trung_vị(b),2))
+in_ra(trung_vị(a-b))
+%% 031
+x là ["\u1ebf","e\u0302\u0301"]
+in_ra(điểm_mã(x), độ_dài(x), dung_lượng(x))
+in_ra(đếm(riêng(x)))
+in_ra(đếm(riêng(chuẩn_hóa(x))))
+%% 032
+mẫu là dữ_liệu("ma mà má mả mã mạ đá")
+x là tách_tiếng(mẫu)
+khóa là bỏ_dấu(x)
+in_ra(x[khóa == "ma"])
+in_ra(đếm(riêng(x)) - đếm(riêng(khóa)))
+%% 033
+x là ["a","á","ă","ắ","â","ấ"]
+âm là ["a","ă","â"]
+thanh là ["ngang","sắc"]
+mỗi chữ trong x {
+  j là tìm_vị_trí(chữ,x) - 1
+  hàng là phần_nguyên(j/2) + 1
+  cột là j % 2 + 1
+  kiểm_tra(x[(hàng-1)*2+cột] == chữ)
+  in_ra(ghép([chữ, âm[hàng], thanh[cột]]))
+}
+%% 034
+x là ["oà","òa","học"]
+mã là mã_hóa(x)
+y là giải_mã(mã)
+phụ là vị_trí(x != y)
+in_ra(mã, y, phụ)
+y[phụ] là x[phụ]
+in_ra(y, tất_cả(x == y))
+%% 035
+x là dữ_liệu("Việt")
+mã là hệ_mười_sáu(x)
+y là từ_hệ_mười_sáu(mã)
+in_ra(độ_dài(x), dung_lượng(x), mã)
+in_ra(y, x == y)
+%% 036
+nhóm là ["ed","es","od","of","os"]
+n là 0
+mỗi mã trong nhóm {
+  x là ứng_viên(mã)
+  n là n + đếm(x)
+  in_ra(ghép([mã, giải_mã(mã), ghép(x, " / ")], " | "))
+}
+in_ra(n, tất_cả(va_chạm(nhóm)))
+%% 037
+x là tách_tiếng(dữ_liệu("ề oet ề"))
+mã là mã_hóa(x)
+đọc là giải_mã(mã)
+i là vị_trí(đọc != x)
+phụ là x[i]
+in_ra(mã, i, phụ)
+đọc[i] là phụ
+in_ra(đọc, tất_cả(x == đọc))
+%% 038
+x là [-1,0,1,1,-1,0]
+p là [3,6,1,5,2,4]
+kiểm_tra(tất_cả(sắp_xếp(p) == khoảng(1,đếm(x))))
+gửi là x[p]
+nhận là gửi[thứ_tự(p)]
+in_ra(gửi, nhận, tất_cả(x == nhận))
+%% 039
+x là [1,0,-1,1,-1]
+kiểm_tra(tất_cả(thuộc(x,[-1,0,1])))
+w là 3 ^ khoảng(4,0)
+b là tổng((x+1)*w)
+kiểm_tra(b >= 0 và b < 3^5)
+y là phần_nguyên(b/w) % 3 - 1
+in_ra(b, y, 256 - 3^5)
+kiểm_tra(tất_cả(x == y))
+%% 040
+bảng là tách("abcdefghijklmnopqrstuvwxyz ", "")
+mã là mã_hóa(dữ_liệu("tiếng"))
+x là tìm_vị_trí(tách(mã, ""), bảng) - 1
+kiểm_tra(không bất_kỳ(bị_thiếu(x)))
+bộ là tam_phân(x)
+sóng là sang_số(chuyển_vị(bộ))
+đọc là từ_tam_phân(ma_trận(sóng, đếm(x), 3))
+in_ra(mã, sóng, đếm(sóng))
+in_ra(ghép(bảng[đọc+1], ""))
+%% 041
+x là dữ_liệu("TS. An đo 3.5 m. Mai đo lại!")
+câu là tách_câu(x, ["TS.", "PGS."])
+in_ra(đếm(câu), ghép(câu, "\n"))
+%% 042
+x là dữ_liệu("sinh viên học máy tại Bến Tre")
+kho là ["sinh viên","học","học máy","Bến Tre"]
+từ là tách_từ(x, kho)
+in_ra(từ, đếm(từ))
+%% 043
+x là tách_tiếng(dữ_liệu("học sinh học"))
+kho là ["học","học sinh","sinh học"]
+kiểm_tra(đếm(x) <= 14)
+hàm các_cách(i) {
+  nếu (i > đếm(x)) { trả_về "" }
+  các_dòng là []
+  mỗi j trong khoảng(i, đếm(x)) {
+    từ là ghép(x[khoảng(i,j)])
+    nếu (thuộc(từ,kho)) {
+      mỗi sau trong các_cách(j+1) {
+        dòng là từ
+        nếu (sau != "") { dòng là ghép([từ,sau], " | ") }
+        các_dòng là dãy(các_dòng, dòng)
+      }
+    }
+  }
+  trả_về các_dòng
+}
+a là các_cách(1)
+in_ra(đếm(a), ghép(a, "\n"))
+%% 044
+x là tách_tiếng(dữ_liệu("học sinh học"))
+kho là ["học","học sinh","sinh học"]
+p là [0.4,0.2,0.4]
+n là đếm(x)
+kiểm_tra(n > 0 và n <= 64)
+điểm là dãy(0,lặp_lại(-1e9,n))
+trước là lặp_lại(0,n)
+mỗi j trong khoảng(1,n) {
+  mỗi i trong khoảng(1,j) {
+    từ là ghép(x[khoảng(i,j)])
+    u là tìm_vị_trí(từ,kho)
+    nếu (bị_thiếu(u)) { tiếp }
+    mới là điểm[i] + lô_ga(p[u])
+    nếu (mới > điểm[j+1]) {
+      điểm[j+1] là mới
+      trước[j] là i
+    }
+  }
+}
+kiểm_tra(trước[n] > 0)
+a là []
+cuối_câu là n
+khi (cuối_câu > 0) {
+  vị là trước[cuối_câu]
+  a là dãy(ghép(x[khoảng(vị, cuối_câu)]), a)
+  cuối_câu là vị-1
+}
+in_ra(ghép(a," | "), làm_tròn(mũ(điểm[n+1]),5))
+%% 045
+a là ["sinh_viên","học_máy","tốt"]
+b là ["sinh","viên","học_máy","tốt"]
+gốc là ranh_giới(a)
+đoán là ranh_giới(b)
+x là riêng(dãy(gốc,đoán))
+in_ra(đoán[không thuộc(đoán,gốc)])
+in_ra(điểm_hài_hòa(thuộc(x,gốc), thuộc(x,đoán)))
+%% 046
+câu là dữ_liệu("Đại_học Quốc_gia TP Hồ_Chí_Minh")
+từ là tách(câu, " ")
+nhãn là nhãn_biên(từ)
+tiếng là tách(thay(câu, "_", " "), " ")
+kiểm_tra(đếm(nhãn) == đếm(tiếng))
+in_ra(tiếng, nhãn)
+%% 047
+trái là ["cái","người"]
+sau là ["bàn","bạn"]
+m là ma_trận([7,1,1,7],2,2)
+p là (m+1)/tổng_hàng(m+1)
+mỗi i trong [1,2] {
+  j là cực_đại(lấy_hàng(p,i))
+  in_ra(ghép([trái[i],sau[j]]),p[i,j])
+}
+%% 048
+x là dữ_liệu("trườnng")
+kho là ["trường","trưởng","trương"]
+lượt là [50,30,70]
+hạng là thứ_tự(lượt, đúng)
+giá là []
+mỗi i trong hạng {
+  giá là dãy(giá, khoảng_cách_chữ(x,kho[i]))
+}
+mỗi j trong thứ_tự(giá) {
+  nếu (giá[j] <= 2) { in_ra(kho[hạng[j]],giá[j]) }
+}
+%% 049
+từ là ["học","họp","đọc"]
+lượt là [3,2,1]
+dòng là []
+mỗi i trong khoảng(1, đếm(từ)) {
+  cặp là nhóm_tiếng(tách(từ[i],""), 2)
+  dòng là dãy(dòng, lặp_lại(cặp,lượt[i]))
+}
+bảng là tần_số(dòng)
+chọn_cặp là tên(bảng)[1]
+in_ra(bảng)
+mảnh là thay(chọn_cặp," ","")
+in_ra(thay(từ,mảnh,ghép(["[",mảnh,"]"],"")))
+%% 050
+g là ["học_sinh đọc","Bến_Tre đẹp","thành_phố mới"]
+a là ["học sinh đọc","Bến_Tre đẹp","thành phố mới"]
+b là ["học_sinh đọc","Bến_Tre đẹp","thành phố mới"]
+kiểm_tra(tất_cả(thay(g,"_"," ") == thay(a,"_"," ")))
+kiểm_tra(tất_cả(thay(g,"_"," ") == thay(b,"_"," ")))
+in_ra(làm_tròn([trung_bình(a==g),trung_bình(b==g)],4))
+in_ra(vị_trí(a!=g và b!=g))
+%% 051
+x là tách(dữ_liệu("Lan đọc sách mới"), " ")
+từ là ["Lan","đọc","sách"]
+nhãn là ["PROPN","VERB","NOUN"]
+a là nhãn[tìm_vị_trí(x,từ)]
+duyệt là vị_trí(bị_thiếu(a))
+a[duyệt] là "X"
+in_ra(x,a,duyệt)
+%% 052
+hàm gán(câu) {
+  x là tách_tiếng(câu)
+  i là tìm_vị_trí("bàn", x)
+  nếu (bị_thiếu(i)) { trả_về "X" }
+  nếu (i == 1) { trả_về "X" }
+  nếu (x[i-1] == "cái") { trả_về "NOUN" }
+  nếu (x[i-1] == "đang") { trả_về "VERB" }
+  trả_về "X"
+}
+mỗi câu trong ["cái bàn gỗ","đang bàn việc","họ bàn kế hoạch"] {
+  in_ra(gán(câu))
+}
+%% 053
+nhãn là ["N","V"]
+a là ma_trận([0.2,0.8,0.6,0.4],2,2)
+b là ma_trận([0.7,0.3,0.1,0.9],2,2)
+p là [0.8,0.2]
+điểm là tích_ngoài(p*lấy_cột(b,1),lấy_cột(b,2))*a
+vị là cực_đại(điểm) - 1
+in_ra(nhãn[vị%2 + 1], nhãn[phần_nguyên(vị/2)+1])
+in_ra(lớn_nhất(điểm))
+%% 054
+nhãn là ["NOUN","VERB","ADJ"]
+g là [1,1,1,2,2,3,3]
+p là [1,2,1,1,2,3,3]
+m là ma_trận(lặp_lại(0,9),3,3)
+mỗi i trong khoảng(1,đếm(g)) {
+  m[g[i],p[i]] là m[g[i],p[i]]+1
+}
+r là đường_chéo(m) / tổng_hàng(m)
+in_ra(m,làm_tròn(r,4),nhãn[cực_đại(-r)])
+in_ra(làm_tròn(tổng(đường_chéo(m))/tổng(m),4))
+%% 055
+văn là dữ_liệu("1\tLan\t_\tPROPN\t_\t_\t2\tnsubj\t_\t_\n2\tđọc\t_\tVERB\t_\t_\t0\troot\t_\t_\n3\tsách\t_\tNOUN\t_\t_\t2\tobj\t_\t_")
+từ là []
+cha là []
+loại là []
+mỗi dòng trong tách(văn,"\n") {
+  x là tách(dòng,"\t")
+  kiểm_tra(đếm(x) == 10)
+  kiểm_tra(sang_số(x[1]) == đếm(từ)+1)
+  từ là dãy(từ,x[2])
+  cha là dãy(cha,sang_số(x[7]))
+  loại là dãy(loại,x[8])
+}
+gốc là vị_trí(cha==0)
+kiểm_tra(đếm(gốc)==1)
+kiểm_tra(tất_cả(thuộc(cha,khoảng(0,đếm(từ)))))
+in_ra(từ[gốc])
+mỗi i trong vị_trí(cha==gốc) {
+  in_ra(ghép([từ[i],loại[i]]," · "))
+}
+%% 056
+x là tách(dữ_liệu("Mai đến Bến Tre"), " ")
+kho là ["Mai","Bến","Bến Tre"]
+nhãn là ["PER","LOC","LOC"]
+in_ra(x, gắn_thực_thể(x,kho,nhãn))
+%% 057
+x là ["I-PER","O","I-LOC","B-ORG","I-LOC","I-LOC"]
+i là lỗi_nhãn(x)
+in_ra(i)
+x[i] là thay(x[i],"I-","B-")
+in_ra(x, đếm(lỗi_nhãn(x)))
+%% 058
+g là ["1-1-PER","3-4-LOC"]
+p là ["1-1-PER","3-3-LOC"]
+các_mục là riêng(dãy(g,p))
+khớp là tổng(thuộc(p,g))
+in_ra(khớp, p[không thuộc(p,g)], g[không thuộc(g,p)])
+in_ra(điểm_hài_hòa(thuộc(các_mục,g),thuộc(các_mục,p)))
+%% 059
+hàm trích(câu) {
+  x là tách(câu, " ")
+  nếu (đếm(x) < 5) { trả_về rỗng }
+  nếu (ghép(x[khoảng(2,4)]) != "làm việc tại") {
+    trả_về rỗng
+  }
+  nơi là ghép(cuối(x,-4))
+  trả_về ghép([x[1],"làm việc tại",nơi], " | ")
+}
+in_ra(trích(dữ_liệu("Lan làm việc tại Đại học A")))
+in_ra(trích("Lan không làm việc tại Đại học A"))
+%% 060
+a là ["PER","PER","O","O","PER","O","O","PER"]
+b là ["PER","O","O","O","PER","PER","O","PER"]
+p là trung_bình(a == b)
+e là 0
+mỗi loại trong riêng(dãy(a,b)) {
+  e là e + trung_bình(a==loại)*trung_bình(b==loại)
+}
+in_ra(p, e)
+nếu (e < 1) { in_ra((p-e)/(1-e)) }
+%% 061
+các_câu là ["học máy", "học sâu", "học máy nhanh"]
+m là đếm_theo_câu(các_câu)
+số_câu là tổng_cột(m > 0)
+trọng_số là lô_ga(số_hàng(m)/số_câu)
+điểm là lấy_hàng(m,1) * trọng_số
+in_ra(làm_tròn(điểm, 5))
+%% 062
+câu là ["tôi học máy","em học máy"]
+m là đồng_hiện(câu,1)
+in_ra(lấy_hàng(m,"học"))
+in_ra(m["máy","em"])
+kiểm_tra(tất_cả(m == chuyển_vị(m)))
+%% 063
+m là ma_trận([4,1,1,4],2,2)
+p là m / tổng(m)
+e là tích_ngoài(tổng_hàng(p),tổng_cột(p))
+r là ma_trận([0,0,0,0],2,2)
+có là p > 0 và e > 0
+r[có] là lô_ga(p[có]/e[có], 2)
+r[r < 0] là 0
+in_ra(làm_tròn(r,4))
+%% 064
+m là ma_trận([5,4,0, 4,5,0,
+  0,0,6, 0,0,4],4,3)
+kết_quả là phân_rã(m,2)
+bảng là lấy(kết_quả,1)
+dựng là lấy(kết_quả,2)
+a là lấy_hàng(bảng,1)
+b là lấy_hàng(bảng,2)
+gần là tổng(a*b)/căn(tổng(a^2)*tổng(b^2))
+in_ra(làm_tròn(gần,5), làm_tròn(tổng((m-dựng)^2),5))
+%% 065
+từ là tách(dữ_liệu("sinh_viên học tiếng_Việt"), " ")
+chỉ_số là khoảng(1,đếm(từ))
+bán_kính là 1
+n là 0
+mỗi i trong chỉ_số {
+  xa là trị_tuyệt_đối(chỉ_số-i)
+  mỗi j trong chỉ_số[xa > 0 và xa <= bán_kính] {
+    in_ra(ghép([từ[i],từ[j]], " | "))
+    n là n+1
+  }
+}
+in_ra(n)
+%% 066
+v là ma_trận([0.2,-0.1],2,1)
+u là ma_trận([0.4,0.3,-0.3,0.2],2,2)
+nhãn là ma_trận([1,0],2,1)
+hàm mất(p) {
+  trả_về -tổng(nhãn*lô_ga(p) + (1-nhãn)*lô_ga(1-p))
+}
+p là hàm_cong(nhân_ma_trận(u,v))
+đổi là nhân_ma_trận(chuyển_vị(u),p-nhãn)
+mới là v - 0.2*đổi
+q là hàm_cong(nhân_ma_trận(u,mới))
+in_ra(làm_tròn([mất(p),mất(q)],5), mất(q) < mất(p))
+%% 067
+cảnh là ma_trận([0.8,0.2,0.6,0.4],2,2)
+u là ma_trận([2,1,-1,2,0,-1],3,2)
+từ là ["đọc","ăn","ngủ"]
+h là tổng_cột(cảnh)/số_hàng(cảnh)
+điểm là nhân_ma_trận(u, ma_trận(h,2,1))
+p là xác_suất(sang_số(điểm))
+in_ra(từ[cực_đại(p)],làm_tròn(p,4))
+%% 068
+v là ma_trận([0.1,0.2,-0.2,0.1],2,2)
+u là ma_trận([0.2,0.1,0.1,0.2,
+  -0.1,0.1,-0.2,0.2],4,2)
+g là ma_trận([1,1,0,0,0,0,1,1],2,4)
+hàm đo(a,b) {
+  trả_về hàm_cong(nhân_ma_trận(a,chuyển_vị(b)))
+}
+hàm mất(p) {
+  trả_về -tổng(g*lô_ga(p)+(1-g)*lô_ga(1-p))
+}
+trước là mất(đo(v,u))
+mỗi i trong khoảng(1,60) {
+  e là đo(v,u) - g
+  x là nhân_ma_trận(e,u)
+  h là nhân_ma_trận(chuyển_vị(e),v)
+  v là v - 0.1*x
+  u là u - 0.1*h
+}
+p là đo(v,u)
+in_ra(làm_tròn([trước, mất(p)],5))
+in_ra(làm_tròn(p,3))
+in_ra(tất_cả((p > 0.5) == g))
+%% 069
+từ là ["sông","kênh","biển","núi","lạ"]
+m là ma_trận([1,0.1, 0.9,0.2, 0.7,0.6,
+  0.1,1, 0,0],5,2)
+n là căn(tổng_hàng(m*m))
+điểm là lặp_lại(-2,đếm(từ))
+mỗi i trong vị_trí(n > 0 và từ != "sông") {
+  a là lấy_hàng(m,i) * lấy_hàng(m,1)
+  điểm[i] là tổng(a) / (n[i]*n[1])
+}
+vị là đầu(thứ_tự(điểm,đúng),2)
+in_ra(gắn_tên(làm_tròn(điểm[vị],5),từ[vị]))
+%% 070
+a là tách_tiếng("rất tốt học dễ")
+b là tách_tiếng("rất khó học chậm")
+kho là riêng(dãy(a,b))
+hỏi là tách_tiếng(dữ_liệu("rất tốt"))
+hàm tính(x) {
+  điểm là lô_ga(0.5)
+  mẫu là đếm(x) + đếm(kho)
+  mỗi từ trong hỏi[thuộc(hỏi,kho)] {
+    điểm là điểm + lô_ga((tổng(x==từ)+1)/mẫu)
+  }
+  trả_về điểm
+}
+p là xác_suất([tính(a),tính(b)])
+in_ra(gắn_tên(làm_tròn(p,4),["tích cực","tiêu cực"]))
+%% 071
+f là 16000
+t là khoảng(0,f-1) / f
+sóng là 0.3*hàm_sin(2*hằng_số_tròn()*220*t)
+dài là làm_tròn(0.025*f)
+bước là làm_tròn(0.01*f)
+vị là khoảng(1, đếm(sóng)-dài+1, bước)
+dư là đếm(sóng) - cuối(vị,1) - dài + 1
+in_ra(dài, đếm(vị), dư, bước-dư)
+nghe_thử(sóng, f)
+%% 072
+f là 8000
+a là [0,0.2,0.4,0.2,0]
+t là khoảng(0,799) / f
+mẫu là hàm_sin(2*hằng_số_tròn()*200*t)
+sóng là []
+r là []
+mỗi mức trong a {
+  x là mức*mẫu
+  sóng là dãy(sóng,x)
+  r là dãy(r,căn(trung_bình(x^2)))
+}
+in_ra(làm_tròn(r,4), vị_trí(r > 0.05))
+nghe_thử(sóng, f)
+%% 073
+f là 8000
+t là (khoảng(0,1999)+0.5)/f
+pha là 2*hằng_số_tròn()*t
+x là 0.2*hàm_sin(200*pha)
+y là 0.2*hàm_sin(1000*pha)
+hàm tốc_độ(a) {
+  trả_về trung_bình(chênh_lệch(sang_số(a>=0)) != 0)
+}
+in_ra(làm_tròn([tốc_độ(x),tốc_độ(y)],5))
+nghe_thử(dãy(x,y), f)
+%% 074
+f là 8000
+n là 4000
+t là khoảng(0,n-1)/f
+pha là 2*hằng_số_tròn()*t
+x là 0.4*hàm_sin(250*pha) + 0.15*hàm_sin(500*pha)
+m là phổ_biên_độ(x)
+i là đầu(thứ_tự(m, đúng),2)
+in_ra((i-1)*f/n, làm_tròn(2*m[i]/n,4))
+nghe_thử(x, f)
+%% 075
+f là 8000
+t là khoảng(0,3199)/f
+pha là 2*hằng_số_tròn()*t
+x là 0.3*hàm_sin(200*pha) + 0.1*hàm_sin(400*pha)
+trễ là khoảng(20,80)
+r là []
+mỗi k trong trễ {
+  điểm là tổng(đầu(x,-k)*cuối(x,-k)) / tổng(x^2)
+  r là dãy(r, điểm)
+}
+vị là trễ[cực_đại(r)]
+in_ra(vị,f/vị,làm_tròn(lớn_nhất(r),5))
+nghe_thử(x,f)
+%% 076
+f là 8000
+t là khoảng(0,3999)/f
+pha là 2*hằng_số_tròn()*t
+x là (0.3+0.1*hàm_sin(4*pha))*hàm_sin(180*pha)
+q là lượng_tử(x,0.12)
+s là trung_bình(trị_tuyệt_đối(x[q != 0]))
+y là s*q
+r là tổng(x^2)/tổng((x-y)^2)
+in_ra(tần_số(q),làm_tròn(10*lô_ga(r,10),3))
+nghe_thử(dãy(x,lặp_lại(0,800),y),f)
+%% 077
+hàm so(x,b) {
+  n là đếm(x)+1
+  m là đếm(b)+1
+  giá là ma_trận(lặp_lại(1e9,n*m),n,m)
+  giá[1,1] là 0
+  mỗi i trong khoảng(2,n) {
+    mỗi j trong khoảng(2,m) {
+      cũ là nhỏ_nhất([giá[i-1,j-1],giá[i-1,j],giá[i,j-1]])
+      giá[i,j] là cũ + trị_tuyệt_đối(x[i-1]-b[j-1])
+    }
+  }
+  trả_về giá[n,m]
+}
+a là [1,2.9,3,2]
+điểm là [so(a,[1,3,2]),so(a,[3,1,2])]
+nhãn là ["bật","tắt"]
+in_ra(làm_tròn(điểm,3),nhãn[cực_đại(-điểm)])
+%% 078
+x là ["∅","ba","ba","∅","ba","ba","∅"]
+gộp là gộp_liền(x)
+a là gộp[gộp != "∅"]
+b là gộp_liền(x[x != "∅"])
+in_ra(ghép(a), ghép(b))
+%% 079
+a là "sinh viên học ở Bến Tre"
+b là dữ_liệu("sinh viên học tại Bến Tre")
+kho là ["sinh viên","Bến Tre"]
+từ là tỉ_lệ_lỗi(tách_từ(a,kho),tách_từ(b,kho))
+tiếng là tỉ_lệ_lỗi(tách_tiếng(a),tách_tiếng(b))
+in_ra(làm_tròn([từ,tiếng],4))
+%% 080
+âm là [1,4,5]
+xử_lý là [1200,1800,2000] / 1000
+tỉ_số là xử_lý / âm
+in_ra(tỉ_số, tổng(xử_lý)/tổng(âm))
+in_ra(vị_trí(tỉ_số > 1))
+%% 081
+câu là dữ_liệu("Phòng 205, mã 05")
+in_ra(câu)
+in_ra(đọc_chữ_số(câu))
+%% 082
+mã là ["toiy","iwy","tizb","vidf"]
+âm là ["t̪ˈoj","ˈiɛw","t̪ˈiɛɜŋ","vˈiɛ6t̪"]
+x là tách(dữ_liệu("Toiy iwy tizb Vidf"), " ")
+i là tìm_vị_trí(chữ_thường(x), mã)
+in_ra(chọn(bị_thiếu(i), "?", âm[i]))
+%% 083
+kho là ["hocr","mayj"]
+âm là ["hˈɔ6k","mˈaɜj"]
+x là tách(dữ_liệu("hocr mayj hocr benb")," ")
+a là âm[tìm_vị_trí(x,kho)]
+lạ là bị_thiếu(a)
+in_ra(trung_bình(không lạ))
+in_ra(làm_tròn(trung_bình(thuộc(riêng(x),kho)),4))
+in_ra(vị_trí(lạ),riêng(x[lạ]))
+%% 084
+mục là ["Xin","chào",",","Việt","Nam","."]
+dài là [200,250,150,240,260,300]
+kết là tổng_dồn(dài)
+bắt là kết - dài
+mỗi i trong khoảng(1,đếm(mục)) {
+  in_ra(ghép([mục[i],bắt[i],kết[i]], " | "))
+}
+in_ra(tổng(dài[thuộc(mục,[",","."])]))
+%% 085
+f là 8000
+n là 3200
+cao là chia_đều(160,240,n)
+hàm tạo(x) {
+  pha là 2*hằng_số_tròn()*tổng_dồn(x)/f
+  biên là hàm_sin(chia_đều(0,hằng_số_tròn(),n))^2
+  trả_về 0.35*hàm_sin(pha)*biên
+}
+sóng là dãy(tạo(cao),lặp_lại(0,800),tạo(đảo(cao)))
+in_ra(cao[1],cao[n],đếm(sóng)/f)
+in_ra(trung_bình(cao),trung_bình(đảo(cao)))
+nghe_thử(sóng,f)
+%% 086
+f là 8000
+t là khoảng(0,3999)/f
+gốc là 180
+bậc là khoảng(1,5)
+x là 0
+mỗi i trong bậc {
+  x là x + hàm_sin(2*hằng_số_tròn()*gốc*i*t)/i
+}
+sóng là 0.6*x/lớn_nhất(trị_tuyệt_đối(x))
+in_ra(gốc*bậc,lớn_nhất(trị_tuyệt_đối(sóng)))
+in_ra(làm_tròn(căn(trung_bình(sóng^2)),4))
+nghe_thử(sóng,f)
+%% 087
+f là 8000
+pha là 2*hằng_số_tròn()*khoảng(0,2399)/f
+a là 0.4*hàm_cô_sin(200*pha)
+b là -0.4*hàm_cô_sin(300*pha)
+k là làm_tròn(0.02*f)
+w là chia_đều(0,1,k)
+nối là (1-w)*cuối(a,k) + w*đầu(b,k)
+sóng là dãy(đầu(a,-k),nối,cuối(b,-k))
+in_ra(làm_tròn(trị_tuyệt_đối(cuối(a,1)-b[1]),4))
+in_ra(làm_tròn(lớn_nhất(trị_tuyệt_đối(chênh_lệch(nối))),4))
+nghe_thử(sóng,f)
+%% 088
+f là 8000
+x là 1.4*hàm_sin(2*hằng_số_tròn()*220*khoảng(0,3199)/f)
+y là chọn(trị_tuyệt_đối(x)>1,dấu(x),x)
+a là 0.9*x/lớn_nhất(trị_tuyệt_đối(x))
+in_ra(tổng(y!=x),trung_bình(y!=x),lớn_nhất(trị_tuyệt_đối(a)))
+nghe_thử(dãy(y,lặp_lại(0,800),a),f)
+%% 089
+g là [180,200,0,220,190]
+p là [180,210,160,0,195]
+có là g>0 và p>0
+e là 1200*lô_ga(p[có]/g[có],2)
+in_ra(tổng(có),trung_bình((g>0)!=(p>0)))
+in_ra(làm_tròn(căn(trung_bình(e^2)),3))
+%% 090
+a là [3,4,3,4,4]
+b là [4,4,4,4,4]
+h là b-a
+in_ra(trung_bình(a), trung_bình(b), trung_bình(h))
+in_ra(tổng(h>0),tổng(h==0),tổng(h<0))
+%% 091
+x là dữ_liệu("Gửi bài tới lop@example.org hoặc gọi 0000000000.")
+in_ra(che_liên_hệ(x))
+%% 092
+hàm ghi(gói) {
+  mã là lấy(gói,1)
+  giờ là lấy(gói,2)
+  kiểm_tra(thuộc(mã,["ok","error"]) và giờ>=0)
+  trả_về danh_sách(mã,làm_tròn(giờ,-1))
+}
+sự_kiện là danh_sách("ok",127,"Câu minh họa","mau.wav")
+kết_quả là ghi(sự_kiện)
+in_ra(lấy(kết_quả,1),lấy(kết_quả,2))
+%% 093
+x là ["tôi yêu tiếng việt","tôi yêu tiếng Việt"]
+mốc là "5916b61ea775598c75f6a9e92c544a9830c08e0a74e37fd6f923e9ac911c8abd"
+mã là băm(x)
+in_ra(cắt(mã,1,12),mã==mốc)
+%% 094
+x là ["toiy iwy tizb vidf","Toiy iwy tizb vidf"]
+mốc là "c070858339ebc1a73d8dc5a613a7e893336f4ffdcf0254330fa51b42bef5c6be"
+thẻ là băm_có_khóa(x,"demo-lop-hoc")
+in_ra(thẻ==mốc)
+%% 095
+hàm đếm_nhóm(lớp,tuổi) {
+  n là []
+  mỗi i trong khoảng(1,đếm(lớp)) {
+    n là dãy(n,tổng(lớp==lớp[i] và tuổi==tuổi[i]))
+  }
+  trả_về n
+}
+a là ["A","A","A","B","B","B"]
+b là [19,19,18,21,23,23]
+trước là đếm_nhóm(a,b)
+sau là đếm_nhóm(a,phần_nguyên(b/10))
+in_ra(tổng(trước<2),tổng(sau<2),nhỏ_nhất(sau))
+%% 096
+hàm khóa(x) {
+  trả_về chữ_thường(gọn_trắng(x))
+}
+mốc là ["d1","d2"]
+học là ["Tôi học","Đọc sách"]
+nguồn là ["d1","d3","d4"]
+thi là ["Câu khác"," đọc  SÁCH ","Em đi"]
+a là thuộc(nguồn,mốc)
+b là thuộc(khóa(thi),khóa(học))
+in_ra(a,b,nguồn[không (a hoặc b)])
+%% 097
+n là [5,10,8,6,11]
+a là [2,1,2,1,2]
+b là [1,2,1,1,1]
+mẫu là lấy_mẫu_cặp(n,a,b,1000,27)
+in_ra(tổng(b-a)/tổng(n))
+in_ra(làm_tròn(phân_vị(mẫu,[0.025,0.975]),5))
+%% 098
+x là "tôi yêu tiếng Việt"
+y là mã_hóa(x)
+gói là 65
+đầu_gói là 41
+in_ra(dung_lượng(x),dung_lượng(y))
+in_ra(gói-đầu_gói,gói,làm_tròn(gói/dung_lượng(x),4))
+%% 099
+a là ma_trận(["viên","tôi","học","việt","tôi","học","tiếng","kỹ","tiếp","tre","tôi","học"],4,3)
+g là ["viên","việt","kỹ","tre"]
+điểm là []
+mỗi i trong khoảng(1,đếm(g)) {
+  h là tìm_vị_trí(g[i],lấy_hàng(a,i))
+  điểm là dãy(điểm,chọn(bị_thiếu(h),0,1/h))
+}
+in_ra(trung_bình(điểm==1),trung_bình(điểm>0),trung_bình(điểm))
+%% 100
+bảng là tách("abcdefghijklmnopqrstuvwxyz ","")
+mỗi câu trong ["tôi sẽ học","tôi soec học"] {
+  x là tách_tiếng(câu)
+  mã là mã_hóa(câu)
+  số là tìm_vị_trí(tách(mã,""),bảng)-1
+  kiểm_tra(không bất_kỳ(bị_thiếu(số)))
+  sóng là sang_số(chuyển_vị(tam_phân(số)))
+  vị là từ_tam_phân(ma_trận(sóng,đếm(số),3))
+  về là ghép(bảng[vị+1],"")
+  kiểm_tra(về==mã)
+  đọc là tách_tiếng(giải_mã(về))
+  phụ là vị_trí(x!=đọc)
+  in_ra(câu,mã,đếm(sóng),ghép(đọc)==câu,đếm(phụ))
+  nếu (đếm(phụ)>0) { in_ra(phụ,x[phụ]) }
+  đọc[phụ] là x[phụ]
+  kiểm_tra(ghép(đọc)==câu)
+  in_ra(ghép(đọc))
+}

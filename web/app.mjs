@@ -2,17 +2,36 @@ import { version, keywords, functions, encode, signature } from '../src/catalog.
 import { fromCqn, tokenize, VError } from '../src/parser.mjs';
 import { compile, evaluate } from '../src/compiler.mjs';
 import { samples } from './samples.mjs';
+import { course,route } from './course.mjs';
 import { runtime,runR,stopR } from './engine.mjs';
 import { $,art,icon,readable,download } from './ui.mjs';
 
 art();
 $('version').textContent=version;
-const code=$('code'), data=$('data'), select=$('sample');
+const code=$('code'), data=$('data');
 let cqn=false, busy=false, ticket=0, current=0, fileName='', output='', state='idle', detail='', chartMode=true, elapsed=0;
 const ui=s=>cqn?s:encode(s);
 const set=(el,text)=>el.textContent=text;
 const lang=(el,prop,text)=>el.setAttribute(prop,ui(text));
 const drafts=new Map();
+const lessons=course(ui,selectSample);
+let wavUrl;
+function sound(blob=null){
+  const audio=$('audio');
+  if(wavUrl){
+    audio.pause();audio.removeAttribute('src');audio.load();
+    $('saveWave').removeAttribute('href');
+    URL.revokeObjectURL(wavUrl);wavUrl=null;
+  }
+  if(blob){
+    wavUrl=URL.createObjectURL(blob);
+    audio.src=$('saveWave').href=wavUrl;
+    $('saveWave').download=fileName.replace(/\.v$/,'.wav');
+  }
+  $('listen').hidden=!blob && !samples[current].sound;
+  audio.hidden=$('saveWave').hidden=!blob;
+  $('audioHint').hidden=!!blob;
+}
 let toastTimer, resolvedR;
 function toast(msg){
   clearTimeout(toastTimer);
@@ -24,23 +43,18 @@ function labels(){
   document.title=ui('Ngôn ngữ V')+' · CVNSS4.0';
   document.querySelectorAll('[data-t]').forEach(x=>set(x,ui(x.dataset.t)));
   document.querySelectorAll('[data-tip]').forEach(x=>{lang(x,'title',x.dataset.tip);lang(x,'aria-label',x.dataset.tip)});
-  for(const [el,text] of [['dictionary','Từ điển'],['help','Hướng dẫn'],['sample','Chọn ví dụ'],['data','Văn bản đầu vào'],['code','Mã V']]) lang($(el),'aria-label',text);
+  for(const [el,text] of [['dictionary','Từ điển'],['help','Hướng dẫn'],['sample','Chọn bài toán'],['data','Văn bản đầu vào'],['code','Mã V']]) lang($(el),'aria-label',text);
   $('vMode').setAttribute('aria-pressed',String(!cqn));
   $('qMode').setAttribute('aria-pressed',String(cqn));
   $('search').placeholder=ui('Tìm tên hoặc công dụng')+' · CQN / CVNSS4.0';
-  data.placeholder=ui('Văn bản cho hàm')+' zuw_liwf()';
-  select.replaceChildren(...samples.map((s,i)=>new Option(s.file.slice(0,2)+'   '+ui(s.title),i)));
-  select.value=current;
+  lessons.labels();
   fileLabels(); highlight(); display(); runButton();
 }
 function fileLabels(){
   const s=samples[current];
-  set($('sampleName'),s.file.slice(0,2)+'  ·  '+ui(s.title));
   set($('filename'),fileName);
-  const num=String(s.lesson).padStart(3,'0');
-  $('related').href='https://xulytiengviet.github.io/R-Trit/#bai-'+num;
-  $('related').replaceChildren('R-Trit  /  '+num);
-  $('lesson').hidden=fileName!==s.file;
+  lessons.show(s);
+  $('lesson').hidden=$('question').hidden=fileName!==s.file;
 }
 function selectSample(i,reset=false) {
   if(busy) cancel();
@@ -85,7 +99,13 @@ function highlight(){
   }
 }
 function changed(){
-  resolvedR=null; highlight();
+  resolvedR=null; sound();highlight();
+  const input=code.value.match(/\bzuw_liwf\s*\(\s*("(?:[^"\\]|\\.)*")?/);
+  let example='';
+  if(input?.[1]) try {example=JSON.parse(input[1])}catch{}
+  data.placeholder=example||ui('Văn bản cho hàm')+' zuw_liwf()';
+  $('inputBox').hidden=!input && !data.value;
+  $('saveData').disabled=!data.value && !example;
   const s=samples[current];
   const same=fileName===s.file && code.value===s.code && data.value===s.data;
   state=same?'sample':'idle'; output=same?s.out.trimEnd():'';
@@ -145,7 +165,7 @@ async function build(){
 async function run(){
   if(busy) return cancel();
   const n=++ticket;
-  busy=true; state='busy'; detail='init'; output=''; runButton(); display();
+  sound();busy=true; state='busy'; detail='init'; output=''; runButton(); display();
   let start=performance.now();
   const limit=setTimeout(()=>{
     if(n!==ticket) return;
@@ -164,7 +184,7 @@ async function run(){
     if(ticket!==n)return;
     resolvedR=r;
     elapsed=Math.round(performance.now()-start);
-    state='done'; output=result;
+    state='done'; output=result.text;sound(result.wav);
   } catch (e) {
     if(ticket!==n)return;
     state='error'; output=errorText(e);
@@ -218,7 +238,9 @@ function guide(){
   const guide=$('guide');
   guide.replaceChildren();
   const p=s=>{const x=document.createElement('p'); set(x,s); guide.append(x)};
-  p(ui('Chọn ví dụ, sửa văn bản đầu vào rồi chạy mã. Biểu đồ ban đầu dùng kết quả mẫu đã chạy trên')+' R 4.5. '+ui('Cần mạng để tải')+' WebR 0.6.0. '+ui('Mã và dữ liệu được xử lý trong trình duyệt.'));
+  p(ui('Mở mục 100 bài toán để tìm theo chương, số bài hoặc độ khó. Lời giải có các bước tính, kết quả mẫu và câu hỏi mở rộng. Tiến độ do bạn đánh dấu được lưu trong trình duyệt này.'));
+  p(ui('Nếu có ô dữ liệu, để trống để dùng mẫu trong mã hoặc nhập văn bản mới. Với các bài còn lại, sửa trực tiếp các giá trị trong mã. Kết quả mẫu được tạo trên')+' R 4.5. '+ui('Cần mạng để tải')+' WebR 0.6.0. '+ui('Mã và dữ liệu được xử lý trong trình duyệt.'));
+  p(ui('Những bài có tín hiệu âm thanh cho phép nghe và tải tệp sau khi chạy. Sóng tổng hợp dùng để thực hành xử lý tín hiệu.'));
   p(ui('Nút')+' CQN / V '+ui('đổi tên trong chương trình viết bằng Quốc ngữ. Dùng gạch dưới giữa các tiếng của một tên. Chuỗi trong dấu nháy kép và lời chú thích được giữ nguyên.'));
   const pre=document.createElement('pre');
   set(pre,'câu là "Tôi yêu tiếng Việt"\nin_ra(tách_tiếng(câu))\n\n↓ CVNSS4.0\n\n'+fromCqn('câu là "Tôi yêu tiếng Việt"\nin_ra(tách_tiếng(câu))'));
@@ -234,7 +256,7 @@ function modal(lookup){
   $('modal').showModal();
   if(lookup)$('search').focus();
 }
-select.onchange=()=>selectSample(Number(select.value));
+
 $('reset').onclick=()=>selectSample(current,true);
 $('qMode').onclick=()=>{cqn=true;labels()};
 $('vMode').onclick=()=>{cqn=false;labels()};
@@ -248,7 +270,7 @@ $('lines').onclick=()=>{chartMode=false;display()};
 $('open').onclick=()=>openFile($('file'),code,131072);
 $('openData').onclick=()=>openFile($('dataFile'),data,524288);
 $('save').onclick=()=>download(fileName,code.value);
-$('saveData').onclick=()=>download(fileName.replace(/\.v$/,'.txt'),data.value);
+$('saveData').onclick=()=>download(fileName.replace(/\.v$/,'.txt'),data.value||data.placeholder);
 $('saveOutput').onclick=()=>download('cetb_qaz.txt',output);
 $('export').onclick=async()=>{
   try { download(fileName.replace(/\.v$/,'.R'),await build()); }
@@ -272,6 +294,6 @@ code.onkeydown=e=>{
   if(e.key==='Tab'&&!e.shiftKey&&!busy){e.preventDefault();insert('  ')}
 };
 document.addEventListener('keydown',e=>{
-  if(!$('modal').open&&(e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run()}
+  if(!document.querySelector('dialog[open]')&&(e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run()}
 });
-selectSample(0); labels();
+selectSample(route());labels();

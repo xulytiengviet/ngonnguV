@@ -1,4 +1,4 @@
-# Quy cách ngôn ngữ V 0.1.0
+# Quy cách ngôn ngữ V 0.2.0
 
 [Trang đầu](../README.md) · [Từ điển](TU-DIEN.md) · [Mã ví dụ](../examples/)
 
@@ -92,6 +92,13 @@ Viết bản nháp theo ngữ pháp V, ví dụ `hàm thống_kê(câu, cỡ: 2)
 2. Chỉ khi dùng chuyển mã, trình dịch lập bảng từ vựng cho chuỗi trong chương trình và đầu vào được đọc. Cột nguyên văn, NFC, dạng bỏ dấu, mã, cách đọc mặc định và danh sách ứng viên được giữ riêng. Dữ liệu đưa vào bản dịch có thể đọc lại. Cần kiểm tra trước khi chia sẻ tệp `.R`.
 3. `chayr` và WebR có thể dịch lại khi thao tác cắt hoặc ghép tạo tiếng mới ngoài bảng. Mỗi lần bổ sung tối đa 64 dạng, tối đa 7 lần bổ sung. Các lần thử dùng môi trường riêng và chỉ trả kết quả cuối cùng. Nếu vẫn thiếu, chia nhỏ đầu vào. Để xuất cả bảng đã bổ sung, chạy trước khi tải `.R` hoặc dùng `zikr --chayr`. Tùy chọn này thực thi chương trình.
 4. Trên máy, Node gọi `Rscript --vanilla`. Trên trình duyệt, WebR chạy trong worker. Mỗi lần chạy tách riêng biến V. Biểu đồ áp dụng cho kết quả dạng tên và số không âm phân cách bằng tab, tối đa 500 hàng.
+
+## Dữ liệu và âm thanh trong giáo trình
+
+- `zuw_liwf()` trả chuỗi đầu vào hoặc chuỗi rỗng. `zuw_liwf("Bến Tre")` lấy “Bến Tre” nếu đầu vào rỗng. Dấu cách và xuống dòng trong dữ liệu được giữ nguyên. Để thay đổi ngữ liệu mẫu, sửa chuỗi trong chương trình hoặc nhập dữ liệu riêng.
+- `we_thuv(sogj, tand_sob)` nhận dãy số hữu hạn có từ 1 đến 48.000 mẫu và tần số lấy mẫu nguyên từ 8.000 đến 48.000 Hz. Bộ phát giới hạn biên độ trong khoảng từ −1 đến 1 trước khi chuyển sang PCM 16 bit đơn kênh. Trên web, lần gọi cuối của chương trình thành công cung cấp bản nghe và tệp WAV. Trên dòng lệnh, các phép tính vẫn chạy và không tự phát âm.
+- Các bài dùng SHA-256 cần R từ 4.5. Bài 094 dùng khóa công khai trong bài mẫu. Tránh đưa khóa riêng vào chương trình chia sẻ.
+- Xem [100 bài thực hành](100-BAI.md) và [từ điển hàm](TU-DIEN.md).
 
 ## Giới hạn thực hành
 
