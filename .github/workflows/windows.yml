@@ -1,0 +1,135 @@
+name: Windows · V
+on:
+  push:
+    branches: [main, windows/v0.4.1]
+    paths: ['windows/**', '.github/workflows/windows.yml', 'release/manifest.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: windows-2025
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check WebView2 on the Windows runner
+        shell: pwsh
+        run: |
+          $existing = Get-ChildItem "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application\*\msedgewebview2.exe" -ErrorAction SilentlyContinue
+          if (!$existing) {
+            $bootstrap = "$env:RUNNER_TEMP\MicrosoftEdgeWebview2Setup.exe"
+            Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile $bootstrap
+            $s = Get-AuthenticodeSignature $bootstrap
+            if ($s.Status -ne 'Valid' -or $s.SignerCertificate.Subject -notmatch 'Microsoft Corporation') {throw 'Bootstrapper signature'}
+            $p = Start-Process $bootstrap -ArgumentList '/silent /install' -Wait -PassThru
+            if ($p.ExitCode -ne 0) {throw "WebView2 setup $($p.ExitCode)"}
+          } else { $existing | Select-Object FullName }
+      - name: Compile both PE architectures, package WebR and create installers
+        shell: pwsh
+        run: ./windows/build.ps1 -Work "$env:RUNNER_TEMP\NgonNguV"
+      - name: Install and execute 100 programs on each architecture and each portable copy
+        shell: pwsh
+        run: ./windows/test.ps1 -Work "$env:RUNNER_TEMP\NgonNguV"
+      - name: Report Microsoft Defender availability and scan when enabled
+        shell: pwsh
+        run: |
+          $log="${env:RUNNER_TEMP}\NgonNguV\out\Defender.txt"
+          $mp=if (Get-Command Get-MpComputerStatus -ErrorAction SilentlyContinue) {Get-MpComputerStatus -ErrorAction SilentlyContinue}
+          if ($mp.AntivirusEnabled -and $mp.AMServiceEnabled) {
+            if ($mp.AntivirusSignatureAge -gt 1) {
+              Update-MpSignature -ErrorAction Continue
+              $mp=Get-MpComputerStatus -ErrorAction Stop
+            }
+            $begin=Get-Date
+            Start-MpScan -ScanType CustomScan -ScanPath "${env:RUNNER_TEMP}\NgonNguV\out" -ErrorAction Stop
+            Start-MpScan -ScanType CustomScan -ScanPath "${env:RUNNER_TEMP}\NgonNguV\stage" -ErrorAction Stop
+            $hits=Get-MpThreatDetection -ErrorAction Stop | Where-Object {$_.InitialDetectionTime -ge $begin}
+            if ($hits) {throw 'Defender detection'}
+            "Microsoft Defender $($mp.AntivirusSignatureVersion) · age $($mp.AntivirusSignatureAge) day(s) · custom scan completed · no new detections" | Tee-Object -FilePath $log
+          } else {
+            'Microsoft Defender not available on this runner. No Defender result.' | Tee-Object -FilePath $log
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tested-windows
+          path: ${{ runner.temp }}\NgonNguV\out\*
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+  scan:
+    needs: install
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: tested-windows
+          path: dist
+      - name: Scan installers and extracted payloads with ClamAV
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p scan/x86 scan/x64
+          cp dist/*.exe dist/*.zip scan/
+          for arch in x86 x64; do unzip -q dist/*-$arch-Portable.zip -d scan/$arch; done
+          docker pull clamav/clamav:stable
+          docker image inspect clamav/clamav:stable --format '{{index .RepoDigests 0}}' > dist/ClamAV.txt
+          db="v-definitions-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          docker volume create "$db"
+          trap 'docker volume rm "$db" || true' EXIT
+          if timeout 150 docker run --rm -v "$db:/var/lib/clamav" --entrypoint freshclam clamav/clamav:stable --stdout; then
+            echo 'FreshClam update completed' | tee -a dist/ClamAV.txt
+          else
+            echo 'FreshClam update unavailable. Using the available database shown below.' | tee -a dist/ClamAV.txt
+          fi
+          docker run --rm --network none -v "$db:/var/lib/clamav:ro" --entrypoint clamscan clamav/clamav:stable --version | tee -a dist/ClamAV.txt
+          docker run --rm --network none -v "$db:/var/lib/clamav:ro" -v "$PWD/scan:/scan:ro" --entrypoint clamscan clamav/clamav:stable \
+            --recursive --infected --max-filesize=150M --max-scansize=500M /scan 2>&1 | tee -a dist/ClamAV.txt
+          grep -Eq 'Scanned files: [1-9][0-9]{2,}' dist/ClamAV.txt
+          grep -q 'Infected files: 0' dist/ClamAV.txt
+      - name: Sign SHA256SUMS for the scanned files
+        run: |
+          node windows/sign.mjs dist
+          cd dist
+          sha256sum -c SHA256SUMS
+          openssl dgst -sha256 -verify windows-public.pem -signature SHA256SUMS.sig -sigopt rsa_padding_mode:pss -sigopt rsa_pss_saltlen:32 SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-audited
+          path: dist/*
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && contains(github.event.head_commit.message, '[release-windows-0.4.1]')
+    needs: scan
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-audited
+          path: dist
+      - name: Publish the audited files once for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          sha256sum -c SHA256SUMS
+          openssl dgst -sha256 -verify windows-public.pem -signature SHA256SUMS.sig -sigopt rsa_padding_mode:pss -sigopt rsa_pss_saltlen:32 SHA256SUMS
+          gh release create v0.4.1-windows --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title 'Ngôn ngữ V 0.4.1 · Windows x64 và x86' \
+            --notes 'Chọn Setup.exe để cài hoặc giải nén cả bản Portable.zip. Cần .NET Framework 4.8 và WebView2 Runtime. Đã thử hai kiến trúc trên Windows x64, kể cả x86 qua WOW64. Mỗi bản chạy 100 bài và kiểm tra 10 tệp WAV. Xem audit-x86.json, audit-x64.json, ClamAV.txt và Defender.txt. Chữ ký RSA-PSS của SHA256SUMS dùng khóa riêng cho bản phát hành. Bộ cài chưa ký Authenticode. [Hướng dẫn và kiểm tra](https://xulytiengviet.github.io/ngonnguV/windows.html).' ./*

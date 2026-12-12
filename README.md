@@ -1,11 +1,19 @@
 # Wony wuw V · Ngôn ngữ V
 
-**V 0.4.0** là ngôn ngữ lập trình chuyên cho tính toán, xử lý và phân tích tiếng Việt. Viết tệp `.v` bằng CVNSS4.0, chạy trên R hoặc WebR. Nhãn giao diện mặc định, từ khóa, tên hàm, tham số và ví dụ dùng cùng một bộ mã. Văn bản trong chuỗi và dữ liệu đầu vào giữ nguyên chính tả của người viết.
+**V 0.4.1** là ngôn ngữ lập trình chuyên cho tính toán, xử lý và phân tích tiếng Việt. Viết tệp `.v` bằng CVNSS4.0, chạy trên R hoặc WebR. Nhãn giao diện mặc định, từ khóa, tên hàm, tham số và ví dụ dùng cùng một bộ mã. Văn bản trong chuỗi và dữ liệu đầu vào giữ nguyên chính tả của người viết.
 
 [![Kiểm thử](https://github.com/xulytiengviet/ngonnguV/actions/workflows/verify.yml/badge.svg)](https://github.com/xulytiengviet/ngonnguV/actions/workflows/verify.yml)
 **[Mở trình soạn thảo V](https://xulytiengviet.github.io/ngonnguV/)** · [Tải mã nguồn](https://github.com/xulytiengviet/ngonnguV/archive/refs/heads/main.zip) · [Từ điển 137 hàm](docs/TU-DIEN.md) · [Cú pháp](docs/CU-PHAP.md) · [100 bài thực hành](docs/100-BAI.md) · [Kiểm chứng chữ ký SHA-256](https://xulytiengviet.github.io/ngonnguV/kiem-chung.html?vi)
 
-## V 0.4.0 trên trình duyệt
+## V 0.4.1 cho Windows
+
+**[Tải Windows x64 và x86](https://xulytiengviet.github.io/ngonnguV/windows.html)** · [Bộ cài và bản di động](https://github.com/xulytiengviet/ngonnguV/releases/tag/v0.4.1-windows) · [Dựng và kiểm tra](docs/WINDOWS.md)
+
+Mở **V.exe** để chọn bài hoặc nạp tệp `.v`. Chọn **Quốc ngữ** để đọc hướng dẫn có dấu. Nhấn **Ctrl + Enter** để chạy. V dùng cùng trình dịch, lõi Wasm và bộ 100 bài với trang web. WebR 0.6.0 có trong bộ cài. Máy cần Windows 10/11, .NET Framework 4.8 và WebView2 Runtime. Tệp cài chưa ký Authenticode.
+
+Chọn **Kiểm tra 100 bài** để tự đối chiếu và lưu báo cáo JSON. Trong PowerShell, dùng `Start-Process .\V.exe -Wait -PassThru -ArgumentList '--audit bao-cao.json'` ở thư mục có quyền ghi và chọn tên báo cáo mới.
+
+## V 0.4.1 trên trình duyệt
 
 Mở [bài 001](https://xulytiengviet.github.io/ngonnguV/#bai-001) và chọn **Quốc ngữ** nếu muốn đọc đề bằng chữ có dấu. Nhấn **Chạy mã** để thực thi ngay trên máy đang mở trang. Nhấn **Chạy lô** để xử lý từng dòng văn bản. Lần sử dụng đầu tiên cần mạng để tải WebR. Trình duyệt thực hiện phân tích cú pháp, tạo mã cho bộ chạy và xử lý dữ liệu.
 

@@ -1,3 +1,4 @@
+export const desktop=globalThis.location?.hostname==="ngonnguv.example";
 // Only load WebR after a run request. Closing the worker cancels that session.
 let generation=0,cache;
 const workers=new Map();
@@ -22,7 +23,7 @@ export async function runR(r,ready,slot=0) {
   const ticket=generation;
   let worker=workers.get(slot);
   if(!worker) {
-    const baseUrl=new URLSearchParams(location.search).has('local')?
+    const baseUrl=desktop||new URLSearchParams(location.search).has('local')?
       new URL('../runtime/',import.meta.url).href:'https://webr.r-wasm.org/v0.6.0/';
     const {WebR,ChannelType}=await import(baseUrl+'webr.mjs');
     if(generation!==ticket) return;

@@ -4,7 +4,7 @@ export const cv = converter.default || globalThis.CVNSSConverter;
 if (!cv || !cv.selfTest().ok) throw new Error('CVNSS4.0');
 export const encode = s => cv.fromCqn(s).cvss;
 export const id = phrase => encode(phrase.trim().toLowerCase().replaceAll(' ', '_'));
-export const version = '0.4.0';
+export const version = '0.4.1';
 
 const words = {
   'hằng': 'Khai báo tên chỉ gán một lần', 'khối': 'Nhóm các hàm trong không gian tên',

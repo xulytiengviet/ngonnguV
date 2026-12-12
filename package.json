@@ -1,6 +1,6 @@
 {
   "name": "ngonnguv",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "description": "Ngôn ngữ V · R + Vlang + CVNSS4.0 + Base27",
   "license": "GPL-3.0-or-later",

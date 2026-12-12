@@ -1,8 +1,12 @@
-# Ngôn ngữ V 0.4.0 · Báo cáo tự kiểm toán kỹ thuật
+# Ngôn ngữ V 0.4.1 · Báo cáo tự kiểm toán kỹ thuật
 
 [Kiểm chứng trực tiếp](https://xulytiengviet.github.io/ngonnguV/kiem-chung.html?vi) · [Trình soạn thảo](https://xulytiengviet.github.io/ngonnguV/) · [Đặc tả](CU-PHAP.md) · [Mã thử](../test/spec.test.mjs)
 
 Ngày đánh giá 12/12/2026. Mốc đối chiếu là [0.3.0](https://github.com/xulytiengviet/ngonnguV/commit/414baf001083caad8ecbdc144bd88d1f046e21f5). Phạm vi gồm trình dịch, cách thực thi trên R và WebR, lõi Vlang, 100 bài toán, ví dụ tương thích và cơ chế công bố. Đây là tự kiểm toán bằng đọc mã và chạy thử. Chưa có chứng nhận độc lập, chuẩn ISO hay xác nhận thứ hạng.
+
+## Phạm vi Windows
+
+V 0.4.1 giữ nguyên bộ 100 chương trình và đặc tính ngôn ngữ của [0.4.0](https://github.com/xulytiengviet/ngonnguV/commit/6bec039f523185a3ad61fccbe9faa444f344e9a9). Bản này bổ sung bộ cài x86 và x64, WebR cục bộ, kiểm tra toàn vẹn và [quy trình thử sau khi cài](WINDOWS.md). Báo cáo của từng kiến trúc và kết quả quét nằm cùng [bộ cài](https://github.com/xulytiengviet/ngonnguV/releases/tag/v0.4.1-windows).
 
 ## 1. Kết quả theo bảy nhóm
 
