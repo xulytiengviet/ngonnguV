@@ -1,0 +1,277 @@
+import { version, keywords, functions, encode, signature } from '../src/catalog.mjs';
+import { fromCqn, tokenize, VError } from '../src/parser.mjs';
+import { compile, evaluate } from '../src/compiler.mjs';
+import { samples } from './samples.mjs';
+import { runtime,runR,stopR } from './engine.mjs';
+import { $,art,icon,readable,download } from './ui.mjs';
+
+art();
+$('version').textContent=version;
+const code=$('code'), data=$('data'), select=$('sample');
+let cqn=false, busy=false, ticket=0, current=0, fileName='', output='', state='idle', detail='', chartMode=true, elapsed=0;
+const ui=s=>cqn?s:encode(s);
+const set=(el,text)=>el.textContent=text;
+const lang=(el,prop,text)=>el.setAttribute(prop,ui(text));
+const drafts=new Map();
+let toastTimer, resolvedR;
+function toast(msg){
+  clearTimeout(toastTimer);
+  set($('toast'),ui(msg)); $('toast').hidden=false;
+  toastTimer=setTimeout(()=>$('toast').hidden=true,2600);
+}
+function labels(){
+  document.documentElement.lang=cqn?'vi':'vi-Latn';
+  document.title=ui('Ngôn ngữ V')+' · CVNSS4.0';
+  document.querySelectorAll('[data-t]').forEach(x=>set(x,ui(x.dataset.t)));
+  document.querySelectorAll('[data-tip]').forEach(x=>{lang(x,'title',x.dataset.tip);lang(x,'aria-label',x.dataset.tip)});
+  for(const [el,text] of [['dictionary','Từ điển'],['help','Hướng dẫn'],['sample','Chọn ví dụ'],['data','Văn bản đầu vào'],['code','Mã V']]) lang($(el),'aria-label',text);
+  $('vMode').setAttribute('aria-pressed',String(!cqn));
+  $('qMode').setAttribute('aria-pressed',String(cqn));
+  $('search').placeholder=ui('Tìm tên hoặc công dụng')+' · CQN / CVNSS4.0';
+  data.placeholder=ui('Văn bản cho hàm')+' zuw_liwf()';
+  select.replaceChildren(...samples.map((s,i)=>new Option(s.file.slice(0,2)+'   '+ui(s.title),i)));
+  select.value=current;
+  fileLabels(); highlight(); display(); runButton();
+}
+function fileLabels(){
+  const s=samples[current];
+  set($('sampleName'),s.file.slice(0,2)+'  ·  '+ui(s.title));
+  set($('filename'),fileName);
+  const num=String(s.lesson).padStart(3,'0');
+  $('related').href='https://xulytiengviet.github.io/R-Trit/#bai-'+num;
+  $('related').replaceChildren('R-Trit  /  '+num);
+  $('lesson').hidden=fileName!==s.file;
+}
+function selectSample(i,reset=false) {
+  if(busy) cancel();
+  if(fileName && !reset) drafts.set(current,[fileName,code.value,data.value]);
+  if(reset) drafts.delete(i);
+  current=i;
+  const s=samples[i];
+  [fileName,code.value,data.value]=drafts.get(i)||[s.file,s.code,s.data];
+  fileLabels(); code.setSelectionRange(0,0); code.scrollTop=code.scrollLeft=0; data.scrollTop=0;
+  chartMode=true; changed();
+}
+function position() {
+  const head=code.value.slice(0,code.selectionStart).split('\n');
+  set($('location'),ui('Dòng')+' '+head.length+' · '+ui('Cột')+' '+([...head.at(-1)].length+1));
+}
+function scroll() {
+  $('colors').scrollTop=code.scrollTop; $('numbers').scrollTop=code.scrollTop;
+  $('colors').scrollLeft=code.scrollLeft;
+}
+function highlight(){
+  const marked=document.createDocumentFragment(), src=code.value;
+  try {
+    const tokens=tokenize(src,true);
+    for(const [i,t] of tokens.entries()) {
+      let type=t.type;
+      if(type==='word') type=keywords.has(t.text)?'keyword':functions.has(t.text)?'builtin':tokens[i+1]?.text==='('?'call':'word';
+      if(['line','space','word'].includes(type)) marked.append(t.text);
+      else { const span=document.createElement('span'); span.className=type; set(span,t.text); marked.append(span); }
+    }
+    marked.append('\n');
+  } catch { marked.replaceChildren(src); }
+  $('colors').replaceChildren(marked);
+  set($('numbers'),src.split('\n').map((_,i)=>i+1).join('\n')+'\n');
+  scroll(); position();
+  try {
+    compile(src);
+    $('check').className='';
+    $('check').replaceChildren(icon('ok'),ui('Cú pháp hợp lệ'));
+  } catch(e) {
+    $('check').className='bad';
+    $('check').replaceChildren(icon('x'),errorText(e));
+  }
+}
+function changed(){
+  resolvedR=null; highlight();
+  const s=samples[current];
+  const same=fileName===s.file && code.value===s.code && data.value===s.data;
+  state=same?'sample':'idle'; output=same?s.out.trimEnd():'';
+  detail=''; display();
+}
+function errorText(e){
+  if(e instanceof VError) return e.show(cqn);
+  const text=e.message||String(e);
+  if(!cqn && /V\[\d+\]/.test(text)) return text.replace(/.*?(V\[\d+\]) (.*)/,(_,k,m)=>k+' '+ui(m));
+  return text;
+}
+function display(){
+  const descriptions={
+    sample:ui('Kết quả mẫu')+' · R 4.5',
+    idle:ui('Sẵn sàng chạy'), busy:detail==='init'?ui('Đang mở')+' WebR…':ui('Đang chạy')+'…',
+    done:ui('Đã chạy')+' · WebR · '+elapsed+' ms',error:ui('Có lỗi'),stop:ui('Đã dừng')
+  };
+  $('resultState').parentNode.dataset.state=state;
+  set($('resultState'),descriptions[state]);
+  const values=output.trimEnd().split('\n').map(s=>s.match(/^([^\t]+)\t(\d+(?:\.\d+)?)$/));
+  const chart=values.length>0 && values.length<=500 && values.every(Boolean);
+  $('views').hidden=!chart;
+  const bars=chart && chartMode;
+  $('bars').setAttribute('aria-pressed',String(bars));
+  $('lines').setAttribute('aria-pressed',String(!bars));
+  $('chart').hidden=!bars; $('out').hidden=bars;
+  $('out').className=state==='error'?'error':'';
+  $('copy').disabled=$('saveOutput').disabled=!output;
+  const fallback=state==='done'?ui('Chương trình không in kết quả'):state==='idle'?ui('Chạy mã để xem kết quả mới'):'';
+  set($('out'),output||fallback);
+  $('chart').replaceChildren();
+  if(bars) {
+    const max=Math.max(...values.map(v=>Number(v[2])))||1;
+    for(const [,name,value] of values){
+      const item=document.createElement('div'), label=document.createElement('span'), track=document.createElement('div');
+      const bar=document.createElement('em'), val=document.createElement('strong');
+      item.className='item'; label.title=name; set(label,name); set(val,value);
+      bar.style.width=Number(value)/max*100+'%'; track.append(bar); item.append(label,track,val); $('chart').append(item);
+    }
+  }
+}
+function runButton(){
+  set($('runText'),ui(busy?'Dừng':'Chạy mã'));
+  $('run').classList.toggle('running',busy);
+  $('run').querySelector('i').replaceWith(icon(busy?'stop':'play'));
+  for(const key of ['open','openData','convert','sample','reset','dictionary','export']) $(key).disabled=busy;
+  code.readOnly=data.readOnly=busy;
+}
+function cancel(){
+  ticket++; stopR(); busy=false; state='stop'; output=''; runButton();display();
+}
+async function build(){
+  if(resolvedR) return resolvedR;
+  const src=code.value, input=data.value;
+  return compile(src,{runtime:await runtime(),data:input}).r;
+}
+async function run(){
+  if(busy) return cancel();
+  const n=++ticket;
+  busy=true; state='busy'; detail='init'; output=''; runButton(); display();
+  let start=performance.now();
+  const limit=setTimeout(()=>{
+    if(n!==ticket) return;
+    cancel(); state='error'; output=ui('Quá thời gian. Kiểm tra mạng và vòng lặp.'); display();
+  },60000);
+  try {
+    const opts={data:data.value,runtime:await runtime()};
+    if(ticket!==n)return;
+    const {result,r}=await evaluate(code.value,opts,program=>{
+      if(ticket!==n) throw Error();
+      return runR(program,()=>{
+        if(detail!=='run') start=performance.now();
+        detail='run'; display();
+      });
+    });
+    if(ticket!==n)return;
+    resolvedR=r;
+    elapsed=Math.round(performance.now()-start);
+    state='done'; output=result;
+  } catch (e) {
+    if(ticket!==n)return;
+    state='error'; output=errorText(e);
+    if(detail==='init' && !(e instanceof VError)) output=ui('Không mở được')+' WebR. '+ui('Kiểm tra kết nối hoặc tải tệp')+' .R\n'+output;
+  } finally {
+    clearTimeout(limit);
+    if(ticket===n){busy=false;runButton();display()}
+  }
+}
+function insert(text){
+  code.setRangeText(text,code.selectionStart,code.selectionEnd,'end');
+  changed(); code.focus();
+}
+function openFile(picker,target,limit) {
+  picker.onchange=async()=>{
+    const file=picker.files[0]; if(!file||busy)return;
+    picker.value='';
+    try {
+      if(file.size>limit*4) throw Error();
+      const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+      if(text.length>limit || text.includes('\0') || busy) throw Error();
+      target.value=text;
+      if(target===code) {fileName=file.name.replace(/\.[^.]*$/,'')+'.v';fileLabels();}
+      changed();
+    } catch { toast('Kiểm tra dung lượng và bảng mã UTF-8'); }
+  };
+  picker.click();
+}
+function dictionary(){
+  const q=readable($('search').value);
+  const list=$('dictionaryBody'); list.replaceChildren();
+  let group;
+  for(const [name,f] of [...keywords,...functions]){
+    const text=f.target?signature(f):name, g=f.group||'Từ khóa';
+    if(!readable([text,f.name,g,f.help,encode(f.help)].join(' ')).includes(q))continue;
+    if(group!==g){group=g; const title=document.createElement('h3');set(title,ui(g));list.append(title)}
+    const btn=document.createElement('button'), row=document.createElement('span'), sign=document.createElement('code'), desc=document.createElement('small');
+    set(sign,text);set(desc,(cqn?f.name+' · ':'')+ui(f.help));
+    row.append(sign,desc); btn.append(row,icon('plus'));
+    btn.onclick=()=>{
+      $('modal').close();
+      insert(name+(f.target?'()':' '));
+      if(f.target){code.selectionStart=code.selectionEnd=code.selectionEnd-1;position()}
+    };
+    list.append(btn);
+  }
+  if(!list.children.length) set(list,ui('Không tìm thấy'));
+  list.scrollTop=0;
+}
+function guide(){
+  const guide=$('guide');
+  guide.replaceChildren();
+  const p=s=>{const x=document.createElement('p'); set(x,s); guide.append(x)};
+  p(ui('Chọn ví dụ, sửa văn bản đầu vào rồi chạy mã. Biểu đồ ban đầu dùng kết quả mẫu đã chạy trên')+' R 4.5. '+ui('Cần mạng để tải')+' WebR 0.6.0. '+ui('Mã và dữ liệu được xử lý trong trình duyệt.'));
+  p(ui('Nút')+' CQN / V '+ui('đổi tên trong chương trình viết bằng Quốc ngữ. Dùng gạch dưới giữa các tiếng của một tên. Chuỗi trong dấu nháy kép và lời chú thích được giữ nguyên.'));
+  const pre=document.createElement('pre');
+  set(pre,'câu là "Tôi yêu tiếng Việt"\nin_ra(tách_tiếng(câu))\n\n↓ CVNSS4.0\n\n'+fromCqn('câu là "Tôi yêu tiếng Việt"\nin_ra(tách_tiếng(câu))'));
+  guide.append(pre);
+  p(ui('Chọn một mục trong từ điển để chèn vào vị trí con trỏ. Dấu hỏi trong chữ ký chỉ đối số có thể bỏ qua.'));
+  p(ui('Một mã có thể có nhiều cách đọc. Dùng')+' ugx_vily("ses") '+ui('để xem ứng viên. Dùng')+' juw_gocb '+ui('khi cần giữ nguyên văn.'));
+  p(ui('Phím tắt')+' Ctrl + Enter · '+ui('chạy hoặc dừng. Tải tệp trước khi đóng trang.'));
+}
+function modal(lookup){
+  $('lookup').hidden=!lookup;$('guide').hidden=lookup;
+  set($('modalTitle'),ui(lookup?'Từ điển':'Hướng dẫn'));
+  if(lookup){$('search').value='';dictionary()} else guide();
+  $('modal').showModal();
+  if(lookup)$('search').focus();
+}
+select.onchange=()=>selectSample(Number(select.value));
+$('reset').onclick=()=>selectSample(current,true);
+$('qMode').onclick=()=>{cqn=true;labels()};
+$('vMode').onclick=()=>{cqn=false;labels()};
+$('run').onclick=run;
+$('dictionary').onclick=()=>modal(true);
+$('help').onclick=()=>modal(false);
+$('close').onclick=()=>$('modal').close();
+$('search').oninput=dictionary;
+$('bars').onclick=()=>{chartMode=true;display()};
+$('lines').onclick=()=>{chartMode=false;display()};
+$('open').onclick=()=>openFile($('file'),code,131072);
+$('openData').onclick=()=>openFile($('dataFile'),data,524288);
+$('save').onclick=()=>download(fileName,code.value);
+$('saveData').onclick=()=>download(fileName.replace(/\.v$/,'.txt'),data.value);
+$('saveOutput').onclick=()=>download('cetb_qaz.txt',output);
+$('export').onclick=async()=>{
+  try { download(fileName.replace(/\.v$/,'.R'),await build()); }
+  catch(e){output=errorText(e);state='error';display()}
+};
+$('convert').onclick=()=>{
+  try {
+    try { compile(code.value); toast('Mã V đã hợp lệ'); return; } catch {}
+    const v=fromCqn(code.value); compile(v);
+    code.value=v;changed();toast('Đã chuyển sang mã V');
+  } catch(e){state='error';output=errorText(e);display()}
+};
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(output);toast('Đã sao chép')}
+  catch {chartMode=false;display(); const r=document.createRange();r.selectNodeContents($('out'));getSelection().removeAllRanges();getSelection().addRange(r); toast('Dùng phím sao chép')}
+};
+code.oninput=data.oninput=changed;
+code.onscroll=scroll;
+code.onkeyup=code.onclick=code.onselect=position;
+code.onkeydown=e=>{
+  if(e.key==='Tab'&&!e.shiftKey&&!busy){e.preventDefault();insert('  ')}
+};
+document.addEventListener('keydown',e=>{
+  if(!$('modal').open&&(e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run()}
+});
+selectSample(0); labels();

@@ -1,0 +1,6 @@
+gocb lal zuw_liwf()
+mas lal mas_hoaj(gocb)
+in_ra(gocb)
+in_ra(mas)
+in_ra(jaiz_mas(mas))
+in_ra(kopx_gocb(gocb))

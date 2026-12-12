@@ -1,0 +1,5 @@
+zail lal zuw_liwf() |> takj_tizb() |> dof_zail()
+in_ra(zail)
+in_ra(togq(zail), trugp_bihl(zail))
+in_ra(trugp_vir(zail), dof_lekf_chalq(zail))
+in_ra(fany_vir(zail, [0.25, 0.5, 0.75]))

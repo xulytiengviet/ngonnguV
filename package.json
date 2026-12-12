@@ -1,0 +1,14 @@
+{
+  "name": "ngonnguv",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ngôn ngữ V · CVNSS4.0 → R",
+  "license": "GPL-3.0-or-later",
+  "engines": { "node": ">=20" },
+  "bin": { "ngonnguv": "bin/v.mjs" },
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test test/language.test.mjs",
+    "build": "node tools/build.mjs"
+  }
+}

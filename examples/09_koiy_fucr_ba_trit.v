@@ -1,0 +1,6 @@
+sob lal kozz(0, 26)
+bof lal tam_fany(sob)
+in_ra(daud(bof, 5))
+docr_lair lal tuk_tam_fany(bof)
+civq_tra(tatb_caz(docr_lair == sob))
+in_ra(demb(docr_lair))

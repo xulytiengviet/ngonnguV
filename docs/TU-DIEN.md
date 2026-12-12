@@ -1,0 +1,161 @@
+# Từ điển V · CVNSS4.0
+
+Bảng này được sinh từ danh mục thực thi bằng bộ chuyển mã 5.0.0-audit-safe. Dấu `?` chỉ đối số có thể bỏ qua. Dấu `…` cho phép nhiều đối số theo vị trí. Hai ký hiệu này chỉ dùng trong tài liệu.
+
+## 17 từ khóa
+
+| V | Quốc ngữ | Cách dùng |
+|---|---|---|
+| `haml` | hàm | Khai báo hàm |
+| `traz_ved` | trả về | Trả kết quả của hàm |
+| `lal` | là | Gán giá trị |
+| `neub` | nếu | Rẽ nhánh theo điều kiện |
+| `kac` | khác | Nhánh thay thế |
+| `ki` | khi | Lặp khi còn đúng |
+| `moig` | mỗi | Duyệt từng phần tử |
+| `trogp` | trong | Dãy được duyệt |
+| `zugk` | dừng | Ra khỏi vòng lặp |
+| `tifb` | tiếp | Chuyển đến lượt sau |
+| `dugj` | đúng | Giá trị đúng |
+| `sai` | sai | Giá trị sai |
+| `rogg` | rỗng | Đối tượng rỗng |
+| `thiwb` | thiếu | Giá trị bị thiếu |
+| `val` | và | Hội theo phần tử |
+| `hash` | hoặc | Tuyển theo phần tử |
+| `kogy` | không | Phủ định |
+
+## 86 hàm
+
+### Dữ liệu
+
+| Chữ ký V | Tên Quốc ngữ | Công dụng |
+|---|---|---|
+| `in_ra(…)` | in ra | In lần lượt các kết quả |
+| `zuw_liwf()` | dữ liệu | Đọc nguyên văn đầu vào |
+| `zays(…)` | dãy | Ghép các phần tử thành một dãy |
+| `zahp_sakj(…)` | danh sách | Giữ các đối tượng khác kiểu trong một danh sách |
+| `layb(zays, vir_trij)` | lấy | Lấy một phần tử theo tên hoặc vị trí |
+| `kozz(daud, cujb, busx?)` | khoảng | Tạo dãy số, mặc định tự chọn chiều |
+| `laph_lair(zays, land)` | lặp lại | Lặp lại cả dãy |
+| `demb(zays)` | đếm | Số phần tử |
+| `rizy(zays)` | riêng | Loại các phần tử trùng |
+| `teny(zays)` | tên | Tên các phần tử |
+| `daoz(zays)` | đảo | Đảo thứ tự |
+| `sapx_xepb(zays, jamz?)` | sắp xếp | Sắp theo thứ tự tăng hoặc giảm |
+| `daud(zays, sob?)` | đầu | Lấy các phần tử đầu |
+| `cujb(zays, sob?)` | cuối | Lấy các phần tử cuối |
+| `vir_trij(diwd_cilf)` | vị trí | Chỉ số có điều kiện đúng |
+| `thusf(zays, tapf)` | thuộc | Kiểm tra từng phần tử thuộc tập |
+| `chonr(diwd_cilf, coj, kac)` | chọn | Chọn theo từng điều kiện |
+| `tatb_caz(zays)` | tất cả | Mọi phần tử đều đúng |
+| `batb_cil(zays)` | bất kỳ | Ít nhất một phần tử đúng |
+| `bir_thiwb(zays)` | bị thiếu | Đánh dấu phần tử thiếu |
+| `sagp_sob(zays)` | sang số | Chuyển sang số thực |
+| `sagp_chuw(zays)` | sang chữ | Chuyển sang văn bản |
+| `civq_tra(diwd_cilf)` | kiểm tra | Báo lỗi khi điều kiện không đúng |
+
+### Tính toán
+
+| Chữ ký V | Tên Quốc ngữ | Công dụng |
+|---|---|---|
+| `togq(zays)` | tổng | Cộng các phần tử |
+| `tikj(zays)` | tích | Nhân các phần tử |
+| `trugp_bihl(zays)` | trung bình | Trung bình cộng |
+| `trugp_vir(zays)` | trung vị | Trung vị của dãy |
+| `fuzo_sai(zays)` | phương sai | Phương sai mẫu |
+| `dof_lekf_chalq(zays)` | độ lệch chuẩn | Độ lệch chuẩn mẫu |
+| `fany_vir(zays, xac_sadb)` | phân vị | Phân vị mẫu |
+| `tuzo_qan(traij, faiz)` | tương quan | Hệ số tương quan Pearson |
+| `nhoz_nhatb(zays)` | nhỏ nhất | Giá trị nhỏ nhất |
+| `lonx_nhatb(zays)` | lớn nhất | Giá trị lớn nhất |
+| `cuch_dair(zays)` | cực đại | Vị trí cực đại đầu tiên |
+| `togq_zond(zays)` | tổng dồn | Tổng tích lũy |
+| `laml_tronl(sob, chuw_sob?)` | làm tròn | Làm tròn theo số chữ số thập phân |
+| `trir_tydf_doib(zays)` | trị tuyệt đối | Giá trị tuyệt đối |
+| `cano(zays)` | căn | Căn bậc hai |
+| `mus(zays)` | mũ | Hàm mũ tự nhiên |
+| `loy_ga(zays, coo_sob?)` | lô ga | Lôgarit, mặc định cơ số tự nhiên |
+| `zaub(zays)` | dấu | Dấu của các số |
+| `ma_tranf(zays, hagl, cotf)` | ma trận | Điền ma trận theo hàng |
+| `chylq_vir(bagz)` | chuyển vị | Chuyển vị ma trận |
+| `nhany_ma_tranf(traij, faiz)` | nhân ma trận | Tích ma trận |
+| `togq_hagl(bagz)` | tổng hàng | Tổng từng hàng |
+| `togq_cotf(bagz)` | tổng cột | Tổng từng cột |
+| `sob_hagl(bagz)` | số hàng | Số hàng |
+| `sob_cotf(bagz)` | số cột | Số cột |
+
+### Tiếng Việt
+
+| Chữ ký V | Tên Quốc ngữ | Công dụng |
+|---|---|---|
+| `takj_tizb(vano_banz)` | tách tiếng | Tách dãy chữ và dấu tổ hợp, hạ chữ hoa |
+| `demb_tizb(vano_banz)` | đếm tiếng | Đếm số tiếng theo quy tắc tách |
+| `takj_tuk(vano_banz, tuk_dilq)` | tách từ | Ghép dài nhất từ trái qua phải theo từ điển |
+| `nhomj_tizb(zays, cow?)` | nhóm tiếng | Các cụm liên tiếp, mặc định hai tiếng |
+| `tand_sob(zays)` | tần số | Bảng đếm giảm dần, đồng hạng giữ thứ tự gặp |
+| `tand_sadb(zays)` | tần suất | Tỉ lệ xuất hiện |
+| `da_zagr(zays)` | đa dạng | Số loại chia số lượt |
+| `luzh_tin(zays)` | lượng tin | Entropy Shannon theo bit |
+| `tuzo_dogd(traij, faiz)` | tương đồng | Cosin giữa hai vectơ tần số |
+| `tiz_lef_loig(gocb, dolj)` | tỉ lệ lỗi | Khoảng cách sửa trên dãy chia độ dài gốc |
+| `kozz_cakj_chuw(gocb, dolj)` | khoảng cách chữ | Khoảng cách sửa theo ký tự |
+| `chalq_hoaj(vano_banz)` | chuẩn hóa | Chuẩn Unicode NFC, giữ nguyên chữ hoa |
+| `boz_zaub(vano_banz)` | bỏ dấu | Bỏ dấu tiếng Việt, đổi đ thành d |
+| `chuw_thuzk(vano_banz)` | chữ thường | Chuyển về chữ thường |
+| `chuw_hoa(vano_banz)` | chữ hoa | Chuyển về chữ hoa |
+| `dof_zail(vano_banz)` | độ dài | Số ký tự theo điểm mã |
+| `zugp_luzh(vano_banz)` | dung lượng | Số byte khi lưu bằng UTF-8 |
+| `catx(vano_banz, daud, cujb)` | cắt | Cắt chuỗi, lấy cả hai đầu |
+| `takj(vano_banz, wano)` | tách | Tách theo chuỗi cố định |
+| `gep(zays, wano?)` | ghép | Ghép dãy bằng dấu cách hoặc chuỗi đã chọn |
+| `chuax(vano_banz, maug)` | chứa | Tìm mẫu cố định |
+| `thay(vano_banz, cus, moix)` | thay | Thay mọi chuỗi khớp phần cũ |
+
+### CVNSS4.0
+
+| Chữ ký V | Tên Quốc ngữ | Công dụng |
+|---|---|---|
+| `mas_hoaj(vano_banz)` | mã hóa | Từ Quốc ngữ sang CVNSS4.0 |
+| `jaiz_mas(mas)` | giải mã | Đọc theo phương án mặc định |
+| `ugx_vily(mas)` | ứng viên | Liệt kê các cách đọc của một mã tiếng |
+| `va_chamr(mas)` | va chạm | Đánh dấu mã tiếng có nhiều cách đọc |
+| `kopx_gocb(vano_banz)` | khớp gốc | So sánh nguyên văn sau hai chiều chuyển mã |
+| `juw_gocb(vano_banz)` | giữ gốc | Lưu bản gốc và mã để phục hồi |
+| `fucr_hoid(goij)` | phục hồi | Lấy nguyên văn đã giữ, có đối chiếu mã |
+
+### R-Trit
+
+| Chữ ký V | Tên Quốc ngữ | Công dụng |
+|---|---|---|
+| `tam_fany(zays)` | tam phân | Từ 0 đến 26 sang ba trit cân bằng |
+| `tuk_tam_fany(bagz)` | từ tam phân | Từ mỗi bộ ba trit về số |
+| `caph_zuo(zays)` | cặp dư | Phần dư theo 4 và 27 trên miền 0 đến 107 |
+| `tuk_caph_zuo(bagz)` | từ cặp dư | Khôi phục số từ cặp phần dư |
+| `luzh_tuv(zays, wuzw)` | lượng tử | Lượng tử hóa thành âm một, không và một |
+| `xac_sadb(zays)` | xác suất | Chuẩn hóa bằng hàm mũ ổn định |
+| `chylq_tifb(vano_banz, hef_sob?)` | chuyển tiếp | Ma trận Markov có làm trơn |
+| `duzk_totb_nhatb(qan_sat, chylq, fat, daud)` | đường tốt nhất | Giải mã Viterbi với ba trạng thái |
+| `divq_hail_hoal(gocb, dolj)` | điểm hài hòa | Điểm F1 cho hai dãy đúng sai |
+
+## Ví dụ đối chiếu với R-Trit
+
+Trong thư mục gốc, chạy từng dòng bằng Node.js và Rscript. Có thể sửa tệp văn bản UTF-8 hoặc dùng tệp riêng.
+
+| Ví dụ | Lệnh | Bài liên quan |
+|---|---|---|
+| [Tần số tiếng](../examples/01_tand_sob_tizb.v) | `node bin/v.mjs chayr examples/01_tand_sob_tizb.v examples/01_tand_sob_tizb.txt` | [2](https://xulytiengviet.github.io/R-Trit/#bai-002) |
+| [Từ Quốc ngữ sang mã](../examples/02_tuk_qocb_wuw_sagp_mas.v) | `node bin/v.mjs chayr examples/02_tuk_qocb_wuw_sagp_mas.v examples/02_tuk_qocb_wuw_sagp_mas.txt` | [6](https://xulytiengviet.github.io/R-Trit/#bai-006) |
+| [Mã nhiều cách đọc](../examples/03_mas_nhiwd_cakj_docr.v) | `node bin/v.mjs chayr examples/03_mas_nhiwd_cakj_docr.v examples/03_mas_nhiwd_cakj_docr.txt` | [8](https://xulytiengviet.github.io/R-Trit/#bai-008) |
+| [Cụm tiếng liên tiếp](../examples/04_cumr_tizb_lily_tifb.v) | `node bin/v.mjs chayr examples/04_cumr_tizb_lily_tifb.v examples/04_cumr_tizb_lily_tifb.txt` | [4](https://xulytiengviet.github.io/R-Trit/#bai-004) |
+| [Tách từ theo từ điển](../examples/05_takj_tuk_theo_tuk_dilq.v) | `node bin/v.mjs chayr examples/05_takj_tuk_theo_tuk_dilq.v examples/05_takj_tuk_theo_tuk_dilq.txt` | [42](https://xulytiengviet.github.io/R-Trit/#bai-042) |
+| [Đa dạng và lượng tin](../examples/06_da_zagr_val_luzh_tin.v) | `node bin/v.mjs chayr examples/06_da_zagr_val_luzh_tin.v examples/06_da_zagr_val_luzh_tin.txt` | [11](https://xulytiengviet.github.io/R-Trit/#bai-011) |
+| [Thống kê độ dài](../examples/07_thogb_cey_dof_zail.v) | `node bin/v.mjs chayr examples/07_thogb_cey_dof_zail.v examples/07_thogb_cey_dof_zail.txt` | [1](https://xulytiengviet.github.io/R-Trit/#bai-001) |
+| [Sai số nhận dạng tiếng](../examples/08_sai_sob_nhanf_zagr_tizb.v) | `node bin/v.mjs chayr examples/08_sai_sob_nhanf_zagr_tizb.v examples/08_sai_sob_nhanf_zagr_tizb.txt` | [79](https://xulytiengviet.github.io/R-Trit/#bai-079) |
+| [Khôi phục ba trit](../examples/09_koiy_fucr_ba_trit.v) | `node bin/v.mjs chayr examples/09_koiy_fucr_ba_trit.v` | [9](https://xulytiengviet.github.io/R-Trit/#bai-009) |
+| [Hai phần dư](../examples/10_hai_fand_zuo.v) | `node bin/v.mjs chayr examples/10_hai_fand_zuo.v` | [10](https://xulytiengviet.github.io/R-Trit/#bai-010) |
+| [Ma trận và lượng tử hóa](../examples/11_ma_tranf_val_luzh_tuv_hoaj.v) | `node bin/v.mjs chayr examples/11_ma_tranf_val_luzh_tuv_hoaj.v` | [14](https://xulytiengviet.github.io/R-Trit/#bai-014) |
+| [Dự đoán tiếng kế tiếp](../examples/12_zuh_dolj_tizb_ceb_tifb.v) | `node bin/v.mjs chayr examples/12_zuh_dolj_tizb_ceb_tifb.v examples/12_zuh_dolj_tizb_ceb_tifb.txt` | [15](https://xulytiengviet.github.io/R-Trit/#bai-015) |
+| [Giải mã chuỗi trạng thái](../examples/13_jaiz_mas_chujg_tragr_thaij.v) | `node bin/v.mjs chayr examples/13_jaiz_mas_chujg_tragr_thaij.v` | [17](https://xulytiengviet.github.io/R-Trit/#bai-017) |
+| [Bỏ dấu và đếm dung lượng](../examples/14_boz_zaub_val_demb_zugp_luzh.v) | `node bin/v.mjs chayr examples/14_boz_zaub_val_demb_zugp_luzh.v examples/14_boz_zaub_val_demb_zugp_luzh.txt` | [31](https://xulytiengviet.github.io/R-Trit/#bai-031) |
+| [Vòng lặp và điều kiện](../examples/15_vogl_laph_val_diwd_cilf.v) | `node bin/v.mjs chayr examples/15_vogl_laph_val_diwd_cilf.v examples/15_vogl_laph_val_diwd_cilf.txt` | [3](https://xulytiengviet.github.io/R-Trit/#bai-003) |
+| [Đánh giá nhãn](../examples/16_dahj_jaj_nhans.v) | `node bin/v.mjs chayr examples/16_dahj_jaj_nhans.v` | [23](https://xulytiengviet.github.io/R-Trit/#bai-023) |

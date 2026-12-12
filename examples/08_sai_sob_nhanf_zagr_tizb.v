@@ -1,0 +1,5 @@
+gocb lal takj_tizb(zuw_liwf())
+dolj lal takj_tizb("tôi yêu Việt")
+in_ra(tiz_lef_loig(gocb, dolj))
+in_ra(tuzo_dogd(gocb, dolj))
+in_ra(kozz_cakj_chuw("tiếng", "tiêng"))

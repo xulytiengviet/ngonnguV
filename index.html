@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f8f4">
+<meta name="description" content="Ngôn ngữ V. Viết chương trình bằng CVNSS4.0, biên dịch sang R và phân tích tiếng Việt ngay trên trình duyệt.">
+<title>Wony wuw V · CVNSS4.0</title>
+<link rel="icon" href="web/v.svg">
+<link rel="stylesheet" href="web/style.css">
+</head>
+<body>
+<header><div class="wrap header">
+  <a class="brand" href="./"><img src="web/v.svg" width="37" height="37" alt=""><span data-t="Ngôn ngữ V">Wony wuw V</span></a>
+  <nav>
+    <button id="dictionary"><i data-i="book"></i><span data-t="Từ điển">Tuk dilq</span></button>
+    <button id="help"><i data-i="help"></i><span data-t="Hướng dẫn">Huzx zang</span></button>
+    <a id="git" href="https://github.com/xulytiengviet/ngonnguV" target="_blank" rel="noopener"><i data-i="git"></i><span>GitHub</span></a>
+  </nav>
+  <div class="lang"><button id="vMode" aria-pressed="true">CVNSS4.0</button><button id="qMode" aria-pressed="false">Quốc ngữ</button></div>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <div class="kicker"><span class="bar"></span>V <span id="version"></span> <b>·</b> R-TRIT</div>
+      <h1><span data-t="Xử lý tiếng Việt">Xuv lij tizb Vidf</span><span class="dot">.</span></h1>
+    </div>
+    <svg id="signal" aria-hidden="true" viewBox="0 0 490 106" preserveAspectRatio="xMidYMid meet"></svg>
+  </section>
+  <section class="bench">
+    <div class="toolbar">
+      <label class="picker">
+        <i data-i="layers"></i><span id="sampleName"></span><i data-i="chevron"></i>
+        <select id="sample" aria-label="Chọn ví dụ"></select>
+      </label>
+      <button class="icon reset" id="reset" data-tip="Đặt lại ví dụ"><i data-i="undo"></i></button>
+      <div class="spacer"></div>
+      <button class="export" id="export"><i data-i="download"></i><span data-t="Tải">Taiz</span> .R</button>
+      <button id="run"><i data-i="play"></i><span id="runText" data-t="Chạy mã">Chayr mas</span><kbd>Ctrl ↵</kbd></button>
+    </div>
+    <div class="workspace">
+      <div class="left">
+        <div class="section-head">
+          <div class="section-label"><i data-i="code"></i><span id="filename"></span></div>
+          <div class="spacer"></div>
+          <button class="convert" id="convert" data-tip="Đổi tên Quốc ngữ sang mã V">CQN / V</button>
+          <button class="icon" id="open" data-tip="Mở tệp mã"><i data-i="folder"></i></button>
+          <button class="icon" id="save" data-tip="Tải mã V"><i data-i="download"></i></button>
+          <input id="file" type="file" accept=".v,.txt,.vss" hidden>
+        </div>
+        <div class="editor">
+          <pre id="numbers" aria-hidden="true"></pre>
+          <div class="source">
+            <pre id="colors" aria-hidden="true"></pre>
+            <textarea id="code" aria-label="Mã V" autocomplete="off" autocapitalize="off" spellcheck="false" wrap="off"></textarea>
+          </div>
+        </div>
+        <div id="inputBox">
+          <div class="input-head">
+            <div class="section-label"><i data-i="input"></i><span data-t="Dữ liệu vào">Zuw liwf vaol</span></div>
+            <div class="spacer"></div>
+            <button id="openData"><i data-i="upload"></i><span data-t="Mở">Mov</span> .txt</button>
+            <button class="icon" id="saveData" data-tip="Tải dữ liệu"><i data-i="download"></i></button>
+            <input id="dataFile" type="file" accept=".txt,.csv,.tsv" hidden>
+          </div>
+          <textarea id="data" spellcheck="false" aria-label="Văn bản đầu vào"></textarea>
+        </div>
+      </div>
+      <div class="right">
+        <div class="section-head">
+          <div class="section-label"><i data-i="terminal"></i><span data-t="Kết quả">Cetb qaz</span></div>
+          <div class="spacer"></div>
+          <div class="views" id="views">
+            <button class="icon" id="bars" data-tip="Biểu đồ"><i data-i="chart"></i></button>
+            <button class="icon" id="lines" data-tip="Văn bản"><i data-i="list"></i></button>
+          </div>
+          <button class="icon" id="copy" data-tip="Sao chép kết quả"><i data-i="copy"></i></button>
+          <button class="icon" id="saveOutput" data-tip="Tải kết quả"><i data-i="download"></i></button>
+        </div>
+        <div class="results">
+          <div class="status"><span class="lamp"></span><span id="resultState" role="status"></span></div>
+          <div id="chart"></div>
+          <pre id="out" tabindex="0"></pre>
+        </div>
+        <div class="lesson" id="lesson">
+          <span><i data-i="arrow"></i><span data-t="Bài liên quan">Bail lily qan</span></span>
+          <a id="related" target="_blank" rel="noopener">R-Trit</a>
+        </div>
+      </div>
+    </div>
+    <div class="bottom">
+      <span id="check" role="status"></span>
+      <div class="spacer"></div>
+      <span id="location"></span><span class="divide">UTF-8</span><span class="divide">WebR 0.6.0</span>
+    </div>
+  </section>
+  <footer><span>Long Ngo <b>·</b> <a href="https://xulytiengviet.github.io/CVNSS4.0/" target="_blank" rel="noopener">CVNSS4.0</a></span><a href="https://xulytiengviet.github.io/R-Trit/" target="_blank" rel="noopener"><span data-t="Giáo trình">Jaoj trihl</span> R-Trit</a></footer>
+</main>
+<dialog id="modal">
+  <div class="modal-head"><h2 id="modalTitle"></h2><button class="icon" id="close" data-tip="Đóng"><i data-i="x"></i></button></div>
+  <div id="lookup">
+    <div class="search"><i data-i="search"></i><input id="search" type="search" autocomplete="off"></div>
+    <div id="dictionaryBody"></div>
+  </div>
+  <div id="guide"></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<noscript>Trang cần JavaScript. Có thể chạy các ví dụ bằng Node.js và Rscript.</noscript>
+<script type="module" src="web/app.mjs"></script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+import { parse, fail, K } from './parser.mjs';
+import { cv, functions, version } from './catalog.mjs';
+
+export function quote(s) {
+  if (/[\u0000\uD800-\uDFFF]/u.test(s)) fail(null,'Dữ liệu có mã Unicode không hợp lệ');
+  return JSON.stringify(s).replace(/[\u0085\u2028\u2029]/g, c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+}
+function vector(items) {
+  return items.length ? 'c('+items.map(quote).join(',')+')' : 'character()';
+}
+
+// Make portable R files without evaluating JavaScript from R. Limit this table
+// to the input vocabulary, including common changes of case and opposite forms.
+function dictionary(strings, used) {
+  const convert=['v_encode','v_decode','v_candidates','v_ambiguous','v_exact','v_keep','v_restore'].some(s=>used.has(s));
+  const norm=convert || used.has('v_nfc') || used.has('v_plain');
+  const columns=[[],[],[],[],[],[]];
+  const seen=new Set(), forms=new Set();
+  function add(word) {
+    if (seen.has(word)) return;
+    seen.add(word);
+    if(seen.size>80000) fail(null,'Quá nhiều dạng tiếng. Hãy chia nhỏ đầu vào');
+    const nfc=word.normalize('NFC');
+    const plain=nfc.normalize('NFD').replace(/\p{M}/gu,'').replaceAll('đ','d').replaceAll('Đ','D');
+    const info=convert?cv.inspectWord(nfc):null;
+    [word,nfc,plain,convert?cv.fromCqn(nfc).cvss:'',info?.selected||'',info?.candidates.join('|')||'']
+      .forEach((v,i)=>columns[i].push(v));
+  }
+  if (norm) {
+    for(const s of strings) for(const [word] of s.matchAll(/[\p{L}\p{M}]+/gu)) {
+      if (forms.has(word)) continue;
+      forms.add(word);
+      const lower=word.toLowerCase(), first=String.fromCodePoint(lower.codePointAt(0));
+      for (const w of new Set([word,lower,word.toUpperCase(),first.toUpperCase()+lower.slice(first.length)])) {
+        add(w); add(w.normalize('NFC'));
+        if(convert) {
+          add(cv.fromCqn(w).cvss);
+          for(const c of cv.candidatesForWord(w)) add(c);
+        }
+      }
+    }
+  }
+  return 'v_dict <- list('+columns.map(vector).join(',\n')+')';
+}
+
+const vname=t=>'V_'+t.text;
+const ops=new Map([[K.và,'&'],[K.hoặc,'|'],[K.không,'!'],['%','%%']]);
+function generate(body) {
+  const defs=new Map(), used=new Set();
+  for (const x of body) if (x.kind==='fn') {
+    const {label,params}=x;
+    if (defs.has(label.text)) fail(label,'Trùng tên hàm `'+label.text+'`');
+    const args=[];
+    for(const p of params) {
+      if(args.some(a=>a.code===p.at.text)) fail(p.at,'Trùng tham số `'+p.at.text+'`');
+      if(!p.value && args.some(a=>a.optional)) fail(p.at,'Tham số có mặc định phải đứng cuối');
+      args.push({code:p.at.text,optional:!!p.value});
+    }
+    defs.set(label.text,{code:label.text,target:vname(label),args,min:args.filter(a=>!a.optional).length,max:args.length});
+  }
+  const checkName=t=>{ if(defs.has(t.text)) fail(t,'Tên trùng với hàm `'+t.text+'`'); };
+  function call(node,scope) {
+    const {at,args}=node, f=functions.get(at.text)||defs.get(at.text);
+    if (!f) fail(at,'Chưa định nghĩa hàm `'+at.text+'`');
+    used.add(f.target);
+    const ordered=[];
+    let named=false;
+    for (const [i,arg] of args.entries()) {
+      if (named && !arg.key) fail(arg.at,'Đối số có tên phải đứng sau đối số theo vị trí');
+      if (arg.key) named=true;
+      const pos=arg.key?f.args.findIndex(a=>a.code===arg.key):i;
+      if (pos<0) fail(arg.at,'Không có tham số `'+arg.key+'` trong `'+f.code+'`');
+      if(pos>=f.max) fail(arg.at,'Thừa đối số của `'+f.code+'`');
+      if(ordered[pos]!==undefined) fail(arg.at,'Lặp đối số `'+arg.key+'`');
+      ordered[pos]=emit(arg.value,scope);
+    }
+    for (let i=0;i<f.min;i++) if(ordered[i]===undefined) fail(at,'Thiếu đối số `'+f.args[i].code+'` của `'+f.code+'`');
+    return f.target+'('+ordered.join(', ')+')';
+  }
+  function emit(x,scope) {
+    const sub=y=>emit(y,scope);
+    switch(x.kind) {
+      case 'number': return String(Number(x.at.text));
+      case 'constant': return x.code;
+      case 'string': return quote(x.at.value);
+      case 'vector': return 'c('+x.items.map(sub).join(', ')+')';
+      case 'ref':
+        if (!scope.has(x.at.text)) fail(x.at,'Biến chưa được gán `'+x.at.text+'`');
+        return vname(x.at);
+      case 'call': return call(x,scope);
+      case 'index': return sub(x.base)+'['+x.items.map(sub).join(', ')+']';
+      case 'unary': return '('+(ops.get(x.op)||x.op)+'('+sub(x.value)+'))';
+      case 'binary': return '('+sub(x.a)+' '+(ops.get(x.op)||x.op)+' '+sub(x.b)+')';
+      default: throw Error('AST');
+    }
+  }
+  function block(nodes,scope,ctx) {
+    const lines=[];
+    const sub=x=>emit(x,scope);
+    const nested=(xs,names,loop=false)=>'{\n'+block(xs,names,{...ctx,top:false,loop:ctx.loop||loop})
+      .split('\n').map(s=>'  '+s).join('\n')+'\n}';
+    for(const x of nodes) {
+      const t=x.at;
+      if (x.kind!=='fn') lines.push('v_loc$line <- '+t.line+'L');
+      switch(x.kind) {
+        case 'fn': {
+          if(!ctx.top) fail(t,'Khai báo hàm ở cấp ngoài cùng');
+          const local=new Set(scope);
+          const params=x.params.map(p=>{
+            checkName(p.at);
+            const value=p.value?' = '+emit(p.value,local):'';
+            local.add(p.at.text);
+            return vname(p.at)+value;
+          });
+          const inner=block(x.body,local,{fn:true,loop:false,top:false});
+          lines.push(vname(x.label)+' <- function('+params.join(', ')+') {\n'+inner.split('\n').map(s=>'  '+s).join('\n')+'\n  invisible(NULL)\n}');
+          break;
+        }
+        case 'assign': {
+          const val=sub(x.value);
+          if (x.x.kind==='ref') {
+            checkName(x.x.at); scope.add(x.x.at.text);
+          }
+          lines.push(sub(x.x)+' <- '+val);
+          break;
+        }
+        case 'expr': lines.push(sub(x.x)); break;
+        case 'return':
+          if(!ctx.fn) fail(t,'Chỉ được trả về trong hàm');
+          lines.push('return('+sub(x.value)+')'); break;
+        case 'jump':
+          if(!ctx.loop) fail(t,'Lệnh cần đặt trong vòng lặp');
+          lines.push(t.text===K.dừng?'break':'next'); break;
+        case 'if': {
+          const yes=new Set(scope), no=new Set(scope);
+          lines.push('if (v_test('+sub(x.test)+')) '+nested(x.yes,yes)+(x.no?' else '+nested(x.no,no):''));
+          for(const name of yes) if(no.has(name)) scope.add(name);
+          break;
+        }
+        case 'while': lines.push('while (v_test('+sub(x.test)+')) '+nested(x.body,new Set(scope),true)); break;
+        case 'for': {
+          checkName(x.label);
+          const it=new Set(scope); it.add(x.label.text);
+          lines.push('for ('+vname(x.label)+' in '+sub(x.items)+') '+nested(x.body,it,true)); break;
+        }
+      }
+    }
+    return lines.join('\n');
+  }
+  // Function declarations are hoisted. Their bodies close over the enclosing R environment.
+  const globals=new Set(), declared=new Set(body.filter(x=>x.kind==='assign'&&x.x.kind==='ref').map(x=>x.x.at.text));
+  const declarations=block(body.filter(x=>x.kind==='fn'),declared,{top:true});
+  const main=block(body.filter(x=>x.kind!=='fn'),globals,{top:true});
+  return {program:declarations+'\n'+main,used};
+}
+
+export function compile(source,{runtime='',data='',extra=[]}={}) {
+  const ast=parse(source);
+  const {program,used}=generate(ast.body);
+  if (data.length>524288) fail(null,'Dữ liệu vượt giới hạn 524288 ký tự');
+  if (!runtime) return {ast,program,used};
+  const input=used.has('v_input')?data:'';
+  const table=dictionary([...ast.strings,input,...extra],used);
+  const r=[
+    '# V '+version+' · CVNSS4.0 · UTF-8 · GPL-3.0-or-later',
+    'local({','v_loc <- new.env(parent = emptyenv())','v_loc$line <- 1L',
+    'v_data <- '+quote(input), table, runtime, 'tryCatch({',program,'invisible(NULL)',
+    '}, error=function(e) {',
+    '  stop(paste0("V[", v_loc$line, "] ", conditionMessage(e)), call.=FALSE)',
+    '})','})',''
+  ].join('\n');
+  return {ast,program,r,used};
+}
+
+// The R backend is deterministic, with buffered output and no user-accessible I/O.
+// A computed spelling (e.g. a slice of a string) can require new dictionary rows.
+// Restart with those rows, exposing only the final result and complete R source.
+export async function evaluate(source,options,run) {
+  const extra=new Set();
+  for(let attempt=0; ;attempt++) {
+    const {r}=compile(source,{...options,extra});
+    if(!r) throw Error('R');
+    try { return {r,result:await run(r)}; }
+    catch(e) {
+      const add=e.message?.match(/V_DICT\[([\p{L}\p{M} ]+)\]/u);
+      if (!add || attempt>=7) throw e;
+      const before=extra.size;
+      for(const s of add[1].split(' ')) extra.add(s);
+      if(extra.size===before) throw e;
+    }
+  }
+}

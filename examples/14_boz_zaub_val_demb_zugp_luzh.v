@@ -1,0 +1,5 @@
+gocb lal chalq_hoaj(zuw_liwf())
+in_ra(gocb)
+in_ra(boz_zaub(gocb))
+in_ra(mas_hoaj(gocb))
+in_ra(zugp_luzh(gocb), zugp_luzh(mas_hoaj(gocb)))

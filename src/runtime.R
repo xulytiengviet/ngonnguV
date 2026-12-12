@@ -1,0 +1,174 @@
+# V · runtime on base R. This file and trit.R are included by the compiler.
+v_bad <- function() stop("Giá trị không hợp lệ", call.=FALSE)
+v_require <- function(x) { if (!isTRUE(x)) v_bad() }
+v_nat <- function(n, zero=FALSE) {
+  v_require(is.numeric(n) && length(n)==1L && is.finite(n) &&
+              n==trunc(n) && n>=as.integer(!zero) && n<=1e6)
+  n
+}
+v_test <- function(x) {
+  if (!is.logical(x) || length(x)!=1L || is.na(x))
+    stop("Điều kiện cần một giá trị đúng hoặc sai",call.=FALSE)
+  x
+}
+v_assert <- function(x) {
+  if (!v_test(x)) stop("Kiểm tra thất bại",call.=FALSE)
+  invisible(TRUE)
+}
+v_out <- function(...) {
+  for (x in list(...)) {
+    if (is.null(x)) { cat("rogg\n"); next }
+    if (is.logical(x)) {
+      z <- x
+      z[] <- ifelse(is.na(x),"thiwb",ifelse(x,"dugj","sai"))
+      x <- z
+    }
+    if (is.list(x) || is.matrix(x)) print(x,quote=FALSE)
+    else if (!is.null(names(x)) && length(x)) {
+      cat(paste(names(x),format(unname(x),trim=TRUE),sep="\t"),sep="\n")
+    } else cat(paste(x,collapse=" "), "\n", sep="")
+  }
+  invisible(NULL)
+}
+v_input <- function() v_data
+v_get <- function(x,i) x[[i]]
+v_in <- function(x,s) x %in% s
+v_seq <- function(a,b,d=if(a<=b) 1 else -1) {
+  v_require(is.numeric(c(a,b,d)) && length(c(a,b,d))==3L &&
+            all(is.finite(c(a,b,d))) && d!=0 && (b-a)/d>=0 && (b-a)/d<1e6)
+  seq(a,b,by=d)
+}
+v_rep <- function(x,n) {
+  v_require(length(x)*v_nat(n,TRUE)<=1e6)
+  rep(x,n)
+}
+v_matrix <- function(x,n,m) {
+  v_require(v_nat(n)*v_nat(m)==length(x))
+  matrix(x,n,m,byrow=TRUE)
+}
+v_matmul <- function(x,y) {
+  v_require(is.matrix(x) && is.matrix(y) && ncol(x)==nrow(y) && nrow(x)*ncol(y)<=1e6)
+  x %*% y
+}
+v_tokens <- function(x) {
+  v_require(is.character(x) && !anyNA(x))
+  as.character(unlist(lapply(x,tokens),use.names=FALSE))
+}
+v_count <- function(x) length(v_tokens(x))
+v_ngram <- function(x,k=2L) {
+  v_nat(k)
+  if (k<=length(x)) v_require(k*(length(x)-k+1)<=5e6)
+  ngrams(x,k)
+}
+v_freq <- function(x) {
+  keys <- unique(x)
+  counts <- tabulate(match(x,keys),nbins=length(keys))
+  sort(stats::setNames(counts,keys),decreasing=TRUE,method="radix")
+}
+v_relative <- function(x) v_freq(x)/length(x)
+v_ttr <- function(x) if(length(x)) length(unique(x))/length(x) else NA_real_
+v_rate <- function(x,y) {
+  v_require(as.double(length(x))*length(y)<=4e6)
+  edit_rate(x,y)
+}
+v_distance <- function(x,y) {
+  v_require(is.character(x) && is.character(y) && length(x)==1L && length(y)==1L &&
+            as.double(nchar(x))*nchar(y)<=4e6)
+  as.numeric(utils::adist(x,y))
+}
+v_words <- function(x,lex) {
+  v_require(is.character(lex) && is.character(x) && length(x)==1L)
+  lex <- unique(trimws(tolower(lex)))
+  sizes <- sort(unique(c(1L,lengths(strsplit(lex," ",fixed=TRUE)))),decreasing=TRUE)
+  v_require(max(sizes)<=100)
+  # A punctuation boundary must not silently join two multi-syllable words.
+  parts <- strsplit(x,"[^\\p{L}\\p{M}\\h]+",perl=TRUE)[[1L]]
+  one <- function(part) {
+    w <- tokens(part)
+    i <- 1L
+    ans <- character(length(w))
+    while(i<=length(w)) {
+      for(n in sizes) {
+        if(i+n-1L>length(w)) next
+        s <- paste(w[i:(i+n-1L)],collapse=" ")
+        if(n==1L || s %in% lex) break
+      }
+      ans[i] <- gsub(" ","_",s,fixed=TRUE)
+      i <- i+n
+    }
+    ans[nzchar(ans)]
+  }
+  as.character(unlist(lapply(parts,one),use.names=FALSE))
+}
+v_split <- function(x,sep) {
+  v_require(is.character(x) && length(x)==1L && is.character(sep) && length(sep)==1L)
+  strsplit(x,sep,fixed=TRUE)[[1L]]
+}
+v_join <- function(x,sep=" ") paste(x,collapse=sep)
+v_contains <- function(x,s) grepl(s,x,fixed=TRUE)
+v_replace <- function(x,s,r) gsub(s,r,x,fixed=TRUE)
+v_bytes <- function(x) nchar(enc2utf8(x),type="bytes")
+
+# Conversion dictionary generated from the public CVNSS4.0 API, never from a
+# one-to-one inversion. Original spellings and canonical readings stay separate.
+v_lookup <- function(words,col) {
+  i <- match(words,v_dict[[1L]])
+  if(anyNA(i)) {
+    missing <- utils::head(unique(words[is.na(i)]),64L)
+    stop(paste0("Ngoài từ điển của chương trình · V_DICT[",paste(missing,collapse=" "),"]"),call.=FALSE)
+  }
+  v_dict[[col]][i]
+}
+v_map <- function(x,col) {
+  v_require(is.character(x) && !anyNA(x))
+  m <- gregexpr("[\\p{L}\\p{M}]+",x,perl=TRUE)
+  parts <- regmatches(x,m)
+  if (sum(lengths(parts))) {
+    mapped <- v_lookup(unlist(parts,use.names=FALSE),col)
+    regmatches(x,m) <- split(mapped,factor(rep(seq_along(parts),lengths(parts)),levels=seq_along(parts)))
+  }
+  x
+}
+v_nfc <- function(x) v_map(x,2L)
+v_plain <- function(x) v_map(x,3L)
+v_encode <- function(x) v_map(x,4L)
+v_decode <- function(x) v_map(x,5L)
+v_candidates <- function(x) {
+  v_require(is.character(x) && length(x)==1L && grepl("^[A-Za-z]+$",x))
+  strsplit(v_lookup(x,6L),"|",fixed=TRUE)[[1L]]
+}
+v_ambiguous <- function(x) vapply(x,function(w) length(v_candidates(w))>1L,logical(1),USE.NAMES=FALSE)
+v_exact <- function(x) v_decode(v_encode(x))==x
+v_keep <- function(x) list(gocb=x,mas=v_encode(x))
+v_restore <- function(p) {
+  v_require(is.list(p) && identical(names(p),c("gocb","mas")) && identical(v_encode(p[[1]]),p[[2]]))
+  p[[1]]
+}
+v_crt <- function(x) {
+  v_require(is.numeric(x) && all(is.finite(x)) && all(x==trunc(x) & x>=0 & x<108))
+  crt(x)
+}
+v_crt_back <- function(m) {
+  v_require(is.matrix(m) && ncol(m)==2L && all(m[,1] %in% 0:3) && all(m[,2] %in% 0:26))
+  crt_back(m)
+}
+v_quant <- function(x,threshold) {
+  v_require(length(threshold)==1L && is.finite(threshold) && threshold>=0)
+  ifelse(abs(x)>=threshold,sign(x),0)
+}
+v_markov <- function(x,a=1) {
+  v_require(length(unique(v_tokens(x)))<=1000L && length(a)==1L && is.finite(a) && a>0)
+  markov(x,a)
+}
+v_path <- function(obs,A,B,p) {
+  v_require(identical(dim(A),c(3L,3L)) && is.matrix(B) && nrow(B)==3L && length(p)==3L &&
+              all(is.finite(c(A,B,p))) && all(c(A,B,p)>=0) && abs(sum(p)-1)<1e-7 &&
+              all(abs(rowSums(A)-1)<1e-7) && all(abs(rowSums(B)-1)<1e-7))
+  res <- viterbi(obs,A,B,p)
+  v_require(is.finite(res$log_score))
+  res$path
+}
+v_f1 <- function(x,y) {
+  v_require(is.logical(x) && is.logical(y) && length(x)==length(y) && !anyNA(c(x,y)))
+  f1(x,y)
+}
