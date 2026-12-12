@@ -1,6 +1,6 @@
-# Quy cách ngôn ngữ V 0.2.0
+# Quy cách ngôn ngữ V 0.3.0
 
-[Trang đầu](../README.md) · [Từ điển](TU-DIEN.md) · [Mã ví dụ](../examples/)
+[Trang đầu](../README.md) · [Hai góc nhìn](NGON-NGU.md) · [Từ điển](TU-DIEN.md) · [Mã ví dụ](../examples/)
 
 ## Đọc chương trình V
 
@@ -55,30 +55,79 @@ in_ra(s, jai_thuak(5))
 
 Lệnh `moig` duyệt dãy, bỏ qua 2 và dừng trước 5. Biến `s` có giá trị 8 sau vòng thứ nhất, sau đó `ki` nâng lên 10. Hàm đệ quy tính giai thừa của 5 bằng 120.
 
-- Khai báo `haml` ở cấp ngoài cùng. Phải dùng `traz_ved` để trả một giá trị cụ thể. Đi hết thân hàm trả `rogg`. Đặt tham số có mặc định sau tham số bắt buộc. Biểu thức mặc định có thể dùng tham số đứng trước.
+- Khai báo hàm có tên ở cấp ngoài cùng hoặc trong `koib`. Dùng `haml(x) { … }` trong biểu thức để tạo hàm ẩn danh. Phải dùng `traz_ved` để trả một giá trị cụ thể. Đi hết thân hàm trả `rogg`. Đặt tham số có mặc định sau tham số bắt buộc. Biểu thức mặc định có thể dùng tham số đứng trước.
 - Các hàm có thể gọi nhau hoặc tự gọi. Biến được gán trong hàm thuộc phạm vi của hàm. Hàm đọc được biến toàn cục đã được gán trước lúc gọi. R đánh giá đối số khi cần.
 - `neub (p) {…} kac {…}` và `ki (p) {…}` yêu cầu một giá trị logic xác định. Dùng `tatb_caz` hoặc `batb_cil` để thu gọn dãy điều kiện. `chonr` chọn theo từng phần tử.
 - Trình dịch chỉ công nhận biến mới sau một nhánh nếu biến đó được gán ở cả hai phía. Hãy khởi tạo biến tích lũy trước vòng lặp. `tifb` và `zugk` chỉ dùng bên trong vòng lặp.
 
-## Văn phạm rút gọn
+## Hằng, khối và hàm giữ phạm vi
 
-```ebnf
-program   = { statement, separator } ;
-statement = function | branch | loop | jump | assignment | expression ;
-function  = "haml", name, "(", [ params ], ")", block ;
-params    = param, { ",", param } ;
-param     = name, [ ":", expression ] ;
-branch    = "neub", "(", expression, ")", block, [ "kac", (branch | block) ] ;
-loop      = "ki", "(", expression, ")", block | "moig", name, "trogp", expression, block ;
-jump      = "traz_ved", expression | "zugk" | "tifb" ;
-assignment = name, [ index ], "lal", expression ;
-block     = "{", { statement, separator }, "}" ;
-index     = "[", expression, [ ",", expression ], "]" ;
-argument  = [ name, ":" ], expression ;
-call      = name, "(", [ argument, { ",", argument } ], ")" ;
-```
+~~~text
+koib a {
+  haml do(x) { traz_ved togq(x) }
+}
+hagk n lal [2,4,6]
+haml taor(c) { traz_ved haml(x) { traz_ved x + c } }
+f lal taor(3)
+in_ra(a.do(n), f(1))
+~~~
 
-`expression` bao gồm hằng, tên, lời gọi, dãy, chỉ số và toán tử theo bảng. Có thể bỏ dấu phân cách cuối khối hoặc cuối tệp. [Bộ phân tích](../src/parser.mjs) là quy tắc thực thi khi cần kiểm tra chi tiết.
+Kết quả lần lượt là 12 và 4. Tên khối chỉ định một không gian tên trong cùng tệp. Tất cả hàm trong khối dùng tên đầy đủ khi được gọi. Không có phép truy cập thuộc tính tùy ý. Trình dịch từ chối tên khối trùng, hàm trùng trong cùng khối và lệnh ngoài khai báo hàm trong khối.
+
+Hằng khai báo ở cấp chương trình hoặc trực tiếp trong thân hàm. Không thể đổi giá trị hằng qua phép gán, chỉ số hoặc biến vòng lặp. Tham số của hàm tạo một tên cục bộ, có thể che tên ngoài. Biến thường dùng phạm vi từ vựng, nhánh và vòng lặp không tạo môi trường R mới. Hàm ẩn danh giữ môi trường khai báo và đọc giá trị của liên kết khi được tính. Hàm do người dùng khai báo có thể truyền vào hàm khác. Lời gọi qua biến dùng đối số theo vị trí và kiểm tra khả năng gọi lúc chạy.
+
+## Văn phạm EBNF
+
+Ở đây `sep` gồm một hoặc nhiều ký tự xuống dòng hoặc dấu chấm phẩy. Có thể bỏ dấu phân cách trước dấu đóng khối và cuối tệp. Bộ phân tích cho phép xuống dòng trong danh sách tham số, sau toán tử và trước khối.
+
+~~~ebnf
+program    = [sep], [item, {sep, item}], [sep] ;
+item       = module | function | statement ;
+module     = "koib", name, "{", [sep], [function, {sep, function}], [sep], "}" ;
+function   = "haml", name, parameters, block ;
+lambda     = "haml", parameters, block ;
+parameters = "(", [param, {",", param}], ")" ;
+param      = name, [":", expression] ;
+statement  = const | branch | loop | jump | assignment | expression ;
+const      = "hagk", name, "lal", expression ;
+branch     = "neub", "(", expression, ")", block, ["kac", (branch | block)] ;
+loop       = "ki", "(", expression, ")", block | "moig", name, "trogp", expression, block ;
+jump       = "traz_ved", expression | "zugk" | "tifb" ;
+assignment = name, [index], "lal", expression ;
+block      = "{", [sep], [statement, {sep, statement}], [sep], "}" ;
+index      = "[", expression, [",", expression], "]" ;
+argument   = [word, ":"], expression ;
+qualified  = name, [".", name] ;
+call       = (qualified | builtin), "(", [argument, {",", argument}], ")" ;
+expression = orExpr, {"|>", call} ;
+orExpr     = andExpr, {"hash", andExpr} ;
+andExpr    = compare, {"val", compare} ;
+compare    = sum, {("==" | "!=" | "<" | ">" | "<=" | ">="), sum} ;
+sum        = product, {("+" | "-"), product} ;
+product    = unary, {("*" | "/" | "%"), unary} ;
+unary      = ("+" | "-" | "kogy"), unary | power ;
+power      = primary, {index}, ["^", unary] ;
+primary    = number | string | literal | qualified | call | lambda | vector | "(", expression, ")" ;
+vector     = "[", [expression, {",", expression}], "]" ;
+literal    = "dugj" | "sai" | "rogg" | "thiwb" ;
+sep        = (";" | newline), {";" | newline} ;
+~~~
+
+`word` là đơn vị tên phù hợp với quy tắc từ vựng ở trên, `name` loại trừ từ khóa và tên thư viện. `builtin` lấy từ [từ điển](TU-DIEN.md). Số có thể dùng phần mũ thập phân. Từ khóa `haml` có tên là khai báo và theo ngay bởi ngoặc là biểu thức. Điều kiện phạm vi, vị trí hằng, số lượng đối số và ngữ cảnh điều khiển được [trình dịch](../src/compiler.mjs) kiểm tra sau [bộ phân tích](../src/parser.mjs). Toán hạng bên phải đường ống phải cho một nút gọi hàm.
+
+## Kiểu động và lỗi
+
+| Kết quả của `ciwq_cuaz` | Nghĩa | Ví dụ |
+|---|---|---|
+| `sob` | Số nguyên hoặc số thực, đơn hoặc dãy | `[1,2]` |
+| `chuw` | Văn bản UTF-8 | `"Việt"` |
+| `lalf_lij` | Logic | `dugj`, `thiwb` |
+| `ma_tranf` | Ma trận | `tam_fany([1])` |
+| `zahp_sakj` | Danh sách | `zahp_sakj(3, "a")` |
+| `haml` | Hàm tự định nghĩa | `haml(x) { traz_ved x }` |
+| `rogg` | Giá trị NULL | `rogg`, `[]` |
+
+`civq_ciwq(x, 0)` trả x khi nhãn kiểu bằng nhãn của số 0. Dùng riêng `demb`, `sob_hagl` và kiểm tra miền nếu cần giới hạn chiều hay giá trị. `thuv(x, y)` chỉ tính y khi x phát sinh lỗi đánh giá. Ví dụ `thuv(mas_sob("Việt!"), -1)` cho −1. Lỗi cú pháp hoặc tên lạ vẫn chặn biên dịch. Cảnh báo như ép chữ sai thành giá trị thiếu cần kiểm tra bằng `bir_thiwb`. Không ghi bí mật trong tệp nguồn hoặc dữ liệu xuất.
 
 ## Quốc ngữ và CVNSS4.0
 
@@ -104,4 +153,4 @@ Viết bản nháp theo ngữ pháp V, ví dụ `hàm thống_kê(câu, cỡ: 2)
 
 Tệp mã tối đa 131.072 và dữ liệu tối đa 524.288 đơn vị UTF-16. Bảng chuyển mã có tối đa 80.000 dạng. Giới hạn chờ chạy R trên máy là 20 giây với bộ đệm 4 MiB. Trình duyệt dừng sau 60 giây kể cả tải WebR. Ma trận chuyển Markov giới hạn 1.000 tiếng riêng biệt. Khoảng cách sửa giới hạn tích hai độ dài ở 4 triệu. Các giới hạn này dành cho bài thực hành. Chỉ thực thi chương trình đã đọc và tin cậy.
 
-Ba trit dùng miền 0 đến 26. Mỗi hàng mã hóa một số `d = 9(t₀+1) + 3(t₁+1) + (t₂+1)`. Với `a = x mod 4` và `b = x mod 27`, phép ghép `x = (81a + 28b) mod 108` có miền từ 0 đến 107. Phép tính không gán sẵn chữ cái cho các số. Viterbi dùng ba trạng thái −1, 0, 1, chỉ số quan sát bắt đầu từ 1 và mỗi hàng ma trận xác suất có tổng 1.
+Ba trit dùng miền 0 đến 26. Mỗi hàng mã hóa một số `d = 9(t₀+1) + 3(t₁+1) + (t₂+1)`. Với `a = x mod 4` và `b = x mod 27`, phép ghép `x = (81a + 28b) mod 108` có miền từ 0 đến 107. Riêng cặp `mas_sob` và `cij_hiwf` áp dụng bảng chữ a…z và dấu cách của bài 040. Viterbi dùng ba trạng thái −1, 0, 1, chỉ số quan sát bắt đầu từ 1 và mỗi hàng ma trận xác suất có tổng 1.

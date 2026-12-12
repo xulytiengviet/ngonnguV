@@ -67,7 +67,7 @@ v_ngram <- function(x,k=2L) {
 }
 v_freq <- function(x) {
   keys <- unique(x)
-  counts <- tabulate(match(x,keys),nbins=length(keys))
+  counts <- rt_counts(match(x,keys),length(keys))
   sort(stats::setNames(counts,keys),decreasing=TRUE,method="radix")
 }
 v_relative <- function(x) v_freq(x)/length(x)
@@ -196,4 +196,39 @@ v_path <- function(obs,A,B,p) {
 v_f1 <- function(x,y) {
   v_require(is.logical(x) && is.logical(y) && length(x)==length(y) && !anyNA(c(x,y)))
   f1(x,y)
+}
+
+# Runtime type tags use the same spelling as the catalog. Numeric integers and
+# doubles are one public type. Missingness is a property of the value.
+v_type <- function(x) {
+  if (is.null(x)) return("rogg")
+  if (is.function(x)) return("haml")
+  if (is.matrix(x)) return("ma_tranf")
+  if (is.list(x)) return("zahp_sakj")
+  if (is.logical(x)) return("lalf_lij")
+  if (is.numeric(x)) return("sob")
+  if (is.character(x)) return("chuw")
+  v_bad()
+}
+v_expect <- function(x,template) {
+  if(v_type(x)!=v_type(template))
+    stop(paste("Cần kiểu",v_type(template),"nhưng nhận",v_type(x)),call.=FALSE)
+  x
+}
+v_callable <- function(f) {
+  if(!is.function(f)) stop("Cần một hàm",call.=FALSE)
+  f
+}
+v_each <- function(xs,f) {
+  v_require(!is.function(xs) && length(xs)<=1e6)
+  lapply(xs,v_callable(f))
+}
+v_try <- function(value,fallback) {
+  line <- v_loc$line
+  tryCatch(value,error=function(e) {
+    # Recompilation is an internal signal and must reach the compiler.
+    if(grepl("V_DICT[",conditionMessage(e),fixed=TRUE)) stop(e)
+    v_loc$line <- line
+    fallback
+  })
 }

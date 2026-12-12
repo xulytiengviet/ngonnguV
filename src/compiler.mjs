@@ -61,22 +61,50 @@ function dictionary(strings, used) {
 const vname=t=>'V_'+t.text;
 const ops=new Map([[K.và,'&'],[K.hoặc,'|'],[K.không,'!'],['%','%%']]);
 function generate(body) {
-  const defs=new Map(), used=new Set();
-  for (const x of body) if (x.kind==='fn') {
-    const {label,params}=x;
-    if (defs.has(label.text)) fail(label,'Trùng tên hàm `'+label.text+'`');
+  const defs=new Map(), modules=new Set(), used=new Set(), declarations=[], statements=[];
+  function signature(params) {
     const args=[];
     for(const p of params) {
       if(args.some(a=>a.code===p.at.text)) fail(p.at,'Trùng tham số `'+p.at.text+'`');
       if(!p.value && args.some(a=>a.optional)) fail(p.at,'Tham số có mặc định phải đứng cuối');
       args.push({code:p.at.text,optional:!!p.value});
     }
-    defs.set(label.text,{code:label.text,target:vname(label),args,min:args.filter(a=>!a.optional).length,max:args.length});
+    return args;
   }
-  const checkName=t=>{ if(defs.has(t.text)) fail(t,'Tên trùng với hàm `'+t.text+'`'); };
+  function register(fn,mod=''){
+    const label=mod?{...fn.label,text:mod+'.'+fn.label.text}:fn.label;
+    if(defs.has(label.text)||modules.has(label.text)) fail(label,'Trùng tên hàm `'+label.text+'`');
+    const args=signature(fn.params);
+    defs.set(label.text,{code:label.text,target:vname(label),args,min:args.filter(a=>!a.optional).length,max:args.length});
+    declarations.push({...fn,label});
+  }
+  // Modules are compile-time namespaces. Every exported name is qualified.
+  for(const x of body) {
+    if(x.kind==='fn') register(x);
+    else if(x.kind==='module') {
+      const name=x.label.text;
+      if(modules.has(name)||defs.has(name)) fail(x.label,'Trùng tên khối `'+name+'`');
+      modules.add(name);
+      for(const fn of x.body) {
+        if(fn.kind!=='fn') fail(fn.at,'Khối chỉ chứa khai báo hàm');
+        register(fn,name);
+      }
+    } else statements.push(x);
+  }
+  function checkName(t) {
+    if(defs.has(t.text)||modules.has(t.text)) fail(t,'Trùng tên hàm hoặc khối `'+t.text+'`');
+  }
+  function writable(t,scope) {
+    checkName(t);
+    if(scope.get(t.text)==='const') fail(t,'Không thể gán lại hằng `'+t.text+'`');
+  }
   function call(node,scope) {
     const {at,args}=node, f=functions.get(at.text)||defs.get(at.text);
-    if (!f) fail(at,'Chưa định nghĩa hàm `'+at.text+'`');
+    if (!f) {
+      if(!scope.has(at.text)) fail(at,'Chưa định nghĩa hàm `'+at.text+'`');
+      if(args.some(a=>a.key)) fail(at,'Gọi qua biến chỉ nhận đối số theo vị trí');
+      return 'v_callable('+vname(at)+')('+args.map(a=>emit(a.value,scope)).join(', ')+')';
+    }
     used.add(f.target);
     const ordered=[];
     let named=false;
@@ -99,8 +127,11 @@ function generate(body) {
       case 'constant': return x.code;
       case 'string': return quote(x.at.value);
       case 'vector': return 'c('+x.items.map(sub).join(', ')+')';
+      case 'lambda':
+        signature(x.params);
+        return '('+closure(x,scope)+')';
       case 'ref':
-        if (!scope.has(x.at.text)) fail(x.at,'Biến chưa được gán `'+x.at.text+'`');
+        if (!scope.has(x.at.text) && !defs.has(x.at.text)) fail(x.at,'Biến chưa được gán `'+x.at.text+'`');
         return vname(x.at);
       case 'call': return call(x,scope);
       case 'index': return sub(x.base)+'['+x.items.map(sub).join(', ')+']';
@@ -109,33 +140,40 @@ function generate(body) {
       default: throw Error('AST');
     }
   }
+  function closure(x,scope) {
+    const local=new Map(scope);
+    const params=x.params.map(p=>{
+      checkName(p.at);
+      const value=p.value?' = '+emit(p.value,local):'';
+      local.set(p.at.text,'var');
+      return vname(p.at)+value;
+    });
+    const inner=block(x.body,local,{fn:true,loop:false,direct:true});
+    return 'function('+params.join(', ')+') {\n'+inner.split('\n').map(s=>'  '+s).join('\n')+'\n  invisible(NULL)\n}';
+  }
   function block(nodes,scope,ctx) {
     const lines=[];
     const sub=x=>emit(x,scope);
-    const nested=(xs,names,loop=false)=>'{\n'+block(xs,names,{...ctx,top:false,loop:ctx.loop||loop})
+    const nested=(xs,names,loop=false)=>'{\n'+block(xs,names,{...ctx,direct:false,loop:ctx.loop||loop})
       .split('\n').map(s=>'  '+s).join('\n')+'\n}';
     for(const x of nodes) {
       const t=x.at;
-      if (x.kind!=='fn') lines.push('v_loc$line <- '+t.line+'L');
+      lines.push('v_loc$line <- '+t.line+'L');
       switch(x.kind) {
-        case 'fn': {
-          if(!ctx.top) fail(t,'Khai báo hàm ở cấp ngoài cùng');
-          const local=new Set(scope);
-          const params=x.params.map(p=>{
-            checkName(p.at);
-            const value=p.value?' = '+emit(p.value,local):'';
-            local.add(p.at.text);
-            return vname(p.at)+value;
-          });
-          const inner=block(x.body,local,{fn:true,loop:false,top:false});
-          lines.push(vname(x.label)+' <- function('+params.join(', ')+') {\n'+inner.split('\n').map(s=>'  '+s).join('\n')+'\n  invisible(NULL)\n}');
+        case 'fn': case 'module': fail(t,'Khai báo hàm hoặc khối ở cấp ngoài cùng'); break;
+        case 'const': {
+          if(!ctx.direct) fail(t,'Khai báo hằng ở đầu cấp chương trình hoặc trực tiếp trong hàm');
+          checkName(x.label);
+          if(scope.has(x.label.text)) fail(x.label,'Tên đã được gán `'+x.label.text+'`');
+          lines.push(vname(x.label)+' <- '+sub(x.value));
+          scope.set(x.label.text,'const');
           break;
         }
         case 'assign': {
           const val=sub(x.value);
-          if (x.x.kind==='ref') {
-            checkName(x.x.at); scope.add(x.x.at.text);
-          }
+          const name=x.x.kind==='ref'?x.x.at:x.x.base.at;
+          writable(name,scope);
+          if (x.x.kind==='ref') scope.set(name.text,'var');
           lines.push(sub(x.x)+' <- '+val);
           break;
         }
@@ -147,26 +185,30 @@ function generate(body) {
           if(!ctx.loop) fail(t,'Lệnh cần đặt trong vòng lặp');
           lines.push(t.text===K.dừng?'break':'next'); break;
         case 'if': {
-          const yes=new Set(scope), no=new Set(scope);
+          const yes=new Map(scope), no=new Map(scope);
           lines.push('if (v_test('+sub(x.test)+')) '+nested(x.yes,yes)+(x.no?' else '+nested(x.no,no):''));
-          for(const name of yes) if(no.has(name)) scope.add(name);
+          for(const [name,kind] of yes) if(no.has(name)) scope.set(name,kind);
           break;
         }
-        case 'while': lines.push('while (v_test('+sub(x.test)+')) '+nested(x.body,new Set(scope),true)); break;
+        case 'while': lines.push('while (v_test('+sub(x.test)+')) '+nested(x.body,new Map(scope),true)); break;
         case 'for': {
-          checkName(x.label);
-          const it=new Set(scope); it.add(x.label.text);
+          writable(x.label,scope);
+          const it=new Map(scope); it.set(x.label.text,'var');
           lines.push('for ('+vname(x.label)+' in '+sub(x.items)+') '+nested(x.body,it,true)); break;
         }
+        default: throw Error('AST');
       }
     }
     return lines.join('\n');
   }
-  // Function declarations are hoisted. Their bodies close over the enclosing R environment.
-  const globals=new Set(), declared=new Set(body.filter(x=>x.kind==='assign'&&x.x.kind==='ref').map(x=>x.x.at.text));
-  const declarations=block(body.filter(x=>x.kind==='fn'),declared,{top:true});
-  const main=block(body.filter(x=>x.kind!=='fn'),globals,{top:true});
-  return {program:declarations+'\n'+main,used};
+  const declared=new Map();
+  for(const x of statements) {
+    if(x.kind==='assign'&&x.x.kind==='ref') declared.set(x.x.at.text,'var');
+    if(x.kind==='const') declared.set(x.label.text,'const');
+  }
+  const head=declarations.map(x=>vname(x.label)+' <- '+closure(x,declared));
+  const main=block(statements,new Map(),{direct:true});
+  return {program:head.join('\n')+'\n'+main,used};
 }
 
 export function compile(source,{runtime='',data='',extra=[]}={}) {

@@ -4,3 +4,6 @@ runtime/
 .RData
 .DS_Store
 *.Rout
+
+vlang/*.so
+vlang/*.o

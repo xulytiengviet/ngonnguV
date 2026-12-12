@@ -1,4 +1,8 @@
 import test from 'node:test';
+import {labs} from '../web/labs.mjs';
+import {indent,tree} from '../src/inspect.mjs';
+import {spawnSync} from 'node:child_process';
+import {parse} from '../src/parser.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -15,11 +19,11 @@ test('Bản MIT công khai, bộ tự kiểm tra và bảng R-Trit',()=>{
   assert.deepEqual(cv.selfTest(),{ok:true,tests:23,failures:[]});
   assert.equal(cv.audit().ambiguityGroups,56);
   assert.equal(cv.audit().criticalCollisionGroups,5);
-  assert.equal(hash(readFileSync(join(root,'src/trit.R'))),'17e177c3106b31cf2d5b3bab7665a9f432aebcd40c6d92f857fc2f23ccd6613f');
+  assert.equal(hash(readFileSync(join(root,'src/trit.R'))),JSON.parse(readFileSync(join(root,'vlang/lock.json'))).files['src/trit.R']);
 });
 test('Mọi từ khóa, tên hàm và tham số đều sinh từ bản chuẩn',()=>{
-  assert.equal(keywords.size,17);
-  assert.equal(functions.size,122);
+  assert.equal(keywords.size,19);
+  assert.equal(functions.size,132);
   for(const [name,f] of [...keywords,...functions]) {
     assert.equal(name,id(f.name));
     assert.match(name,/^[a-z]+(_[a-z]+)*$/);
@@ -140,7 +144,7 @@ in_ra(nhỏ_nhất(a),lớn_nhất(a),cực_đại(a),tổng_dồn(a),trị_tuy�
 in_ra(mũ(0),lô_ga(8,2),dấu(-3),tổng_cột(c),số_hàng(c),số_cột(c))
 in_ra(tần_suất(a),chữ_thường("TÔI"),chữ_hoa("việt"),cắt("abc",2,3))
 in_ra(chứa("abc","b"),thay("abc","b","x"),ghép(a,"-"),xác_suất(a))`);
-  const calls=new Set([extra,...course.map(x=>x.code),...samples.map(x=>x.code)].flatMap(s=>[...compile(s).used]));
+  const calls=new Set([extra,...labs.map(x=>x.code),...course.map(x=>x.code),...samples.map(x=>x.code)].flatMap(s=>[...compile(s).used]));
   assert.deepEqual([...functions.values()].filter(f=>!calls.has(f.target)).map(f=>f.name),[]);
   const result=execute(build(extra).r);
   assert.match(result.out,/axc/);
@@ -246,4 +250,59 @@ test('WAV trên trình duyệt chứa đúng tần số, độ dài và mẫu PC
   assert.equal(b.readUInt32LE(24),16000);
   assert.equal(b.readUInt32LE(40),6);
   assert.deepEqual([44,46,48].map(pos=>b.readInt16LE(pos)),[-32767,0,32767]);
+});
+
+for(const lab of labs) test('Đặc tả · '+lab.title,()=>{
+  assert.equal(go(lab.cqn),lab.expected);
+  assert.equal(readFileSync(join(root,'examples/language',lab.id+'.v'),'utf8').trimEnd(),lab.code);
+  assert.equal(JSON.parse(tree(parse(lab.code))).length,parse(lab.code).body.length);
+  assert.equal(indent(indent(lab.code)),indent(lab.code));
+});
+test('Hằng, không gian tên và tham số hàm',()=>{
+  for(const s of [
+    'hằng a là 1\na là 2','hằng a là [1]\na[1] là 7',
+    'hằng a là 1\nmỗi a trong [1] {}','hằng a là 1\nnếu (đúng) {a là 2}',
+    'hằng a là 1\nhàm f() {a là 2}','hằng a là 1\nhằng a là 1',
+    'hằng a là 1\nhàm f() {a[1] là 2}', 'khi (đúng) { hằng a là 1 }',
+    'khối a {x là 2}', 'khối a {}\nkhối a {}','khối a { hàm f() {} }\nf()',
+    'khối a { hàm f(x) {} }\na.f()', 'a.b là 1', 'a.b.c()', 'khối a {}\na là 1',
+    'f là hàm(x,x) {}', 'f là hàm(x) {dừng}', 'x là hàm() {trả_về z}',
+    'f là hàm(x) {}\nf(x:1)', 'hàm f(x) {trả_về x}\nf là 3',
+    'a là 1\na.b()', 'a là 1\na.đếm()', 'hàm f() { khối a {} }'
+  ])assert.throws(()=>compile(fromCqn(s)),VError,s);
+  assert.equal(go('hàm f(x) { trả_về x+1 }\nhàm g(h,x) {trả_về h(x)}\nin_ra(g(f,2))'),'3');
+  assert.equal(go('khối a { hàm f(x:1) {trả_về x} }\nin_ra(a.f(), a.f(x:9))'),'1\n9');
+  assert.equal(go('hàm f(a) { hằng n là 2\n trả_về hàm(x:1){trả_về n*x+a} }\ng là f(3)\nin_ra(g())'),'5');
+  assert.equal(go('hằng x là 3\nhàm f(x) {x là x+1\ntrả_về x}\nin_ra(f(2),x)'),'3\n3');
+  assert.throws(()=>go('a là 3\na(1)'),/V\[2\]/);
+});
+test('Lỗi có dự phòng, từ vựng phát sinh và kiểu động',async()=>{
+  assert.equal(go('in_ra(thử(1,kiểm_tra(sai)), thử(kiểm_tra(sai), 7))'),'1\n7');
+  assert.throws(()=>go('thử(kiểm_tra(sai),kiểm_tra(sai))'),/V\[1\]/);
+  assert.equal(go('in_ra(kiểu_của([1,"a"]),kiểu_của(thiếu),kiểu_của(rỗng),kiểu_của(ma_trận([1],1,1)),kiểu_của(danh_sách(1)))'),'chuw\nlalf_lij\nrogg\nma_tranf\nzahp_sakj');
+  const code=fromCqn('in_ra(thử(mã_hóa(ghép(["ti","ếng"],"")), "sai"))');
+  assert.equal((await evaluate(code,{runtime},execute)).result.out,'tizb\n');
+  assert.equal(indent('haml f() {\n in_ra("}") # {\n  }'),'haml f() {\n  in_ra("}") # {\n}');
+});
+test('CLI · cây, định dạng và chạy nhiều tệp theo thứ tự',()=>{
+  const cli=(...args)=>spawnSync(process.execPath,['bin/v.mjs','--cqn',...args],{cwd:root,encoding:'utf8'});
+  const file='examples/language/khoi.v';
+  assert.equal(JSON.parse(cli('cayy',file).stdout)[0].kind,'module');
+  assert.equal(cli('cano_led',file).stdout.trimEnd(),labs[1].code);
+  const b=cli('loy','2',file,'examples/language/nhanh.v');
+  assert.equal(b.status,0,b.stderr);
+  assert.equal(b.stdout.replaceAll('\r\n','\n'),'12\n4\n9\n');
+  assert.notEqual(cli('loy','5',file).status,0);
+  assert.notEqual(cli('--vlang','zikr',file).status,0);
+});
+test('Đặc tả gồm 4 mục hình thức, 11 thành phần và các liên kết thực hành hợp lệ',async()=>{
+  const {paths}=await import('../web/spec.mjs');
+  assert.deepEqual(paths.map(path=>path.rows.length),[4,11]);
+  const rows=paths.flatMap(path=>path.rows);
+  assert.equal(new Set(rows.map(([slug])=>slug)).size,15);
+  for(const [slug,,lab] of rows) assert.ok(labs.some(x=>x.id===lab),slug);
+  const doc=readFileSync(join(root,'docs/CU-PHAP.md'),'utf8');
+  const code=doc.match(/~~~text\r?\n([\s\S]*?)~~~/)[1];
+  assert.equal(execute(build(code).r).out,'12\n4\n');
+  for(const lab of labs)assert.equal(execute(build(indent(lab.code)).r).out.trimEnd(),lab.expected);
 });

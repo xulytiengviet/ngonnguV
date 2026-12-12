@@ -1,10 +1,10 @@
-import { readFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
-import { compile } from './compiler.mjs';
+import { compile, quote } from './compiler.mjs';
 
 export const root=dirname(dirname(fileURLToPath(import.meta.url)));
 export function read(path) {
@@ -31,4 +31,15 @@ export function execute(r,{timeout=20000}={}) {
     if(res.status!==0) throw Error((res.stderr||res.stdout||String(res.signal)).trim());
     return {out:res.stdout.replaceAll('\r\n','\n'),warn:res.stderr};
   } finally { rmSync(dir,{recursive:true,force:true}); }
+}
+
+// Only the CLI run command opts in. Exported R and WebR stay portable.
+export function runtimeFor(vlang=false) {
+  if(!vlang) return runtime;
+  if(process.platform!=='linux' || process.arch!=='x64')
+    throw Error('Vlang · Cần Linux x86-64. Hãy chạy lại bằng R');
+  const dir=resolve(root,'vlang');
+  if(!['rtrit.so','libtritv.so'].every(f=>existsSync(resolve(dir,f))))
+    throw Error('Vlang · Cần chạy `bash vlang/build.sh`');
+  return runtime+'\nrt_use_vlang('+quote(resolve(dir,'rtrit.so'))+')\n';
 }

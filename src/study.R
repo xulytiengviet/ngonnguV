@@ -99,7 +99,7 @@ v_counts <- function(docs) {
   xs <- lapply(docs,v_tokens); vocab <- unique(unlist(xs,use.names=FALSE))
   n <- length(vocab)
   v_require(n>0 && length(xs)*as.double(n)<=1e6)
-  m <- do.call(rbind,lapply(xs,function(x) tabulate(match(x,vocab),nbins=n)))
+  m <- do.call(rbind,lapply(xs,function(x) rt_counts(match(x,vocab),n)))
   colnames(m) <- vocab
   m
 }

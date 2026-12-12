@@ -1,0 +1,7 @@
+a lal ma_tranf([1,3,2,4], 2, 2)
+b lal ma_tranf([1,3,7,4], 2, 2)
+x lal ma_tranf([3,0,4,0], 2, 2)
+in_ra(demb_mas([1,3,3], 3))
+in_ra(tiz_lef_loy(a,b))
+in_ra(laml_tronl(mucx_kugp(x), 4))
+in_ra(bof_tihj())

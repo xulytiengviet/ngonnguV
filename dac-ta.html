@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#172f29">
+  <meta name="description" content="Đọc đặc tả ngôn ngữ V qua 4 khái niệm hình thức và 11 thành phần thực tế. Thử CVNSS4.0, Base27, phân tích từ vựng, cây cú pháp và chạy R.">
+  <title>Ngôn ngữ V · Đặc tả và thực hành</title>
+  <link rel="icon" href="web/v.svg">
+  <link rel="stylesheet" href="web/spec.css">
+</head>
+<body>
+<header>
+  <nav class="wrap" aria-label="Điều hướng">
+    <a class="brand" href="./"><img alt="" src="web/v.svg" width="34" height="34">Ngôn ngữ V</a>
+    <a href="#dac-ta">Đặc tả</a>
+    <a class="rt" href="https://xulytiengviet.github.io/R-Trit/">R-Trit ↗</a>
+    <a class="rt" href="https://github.com/xulytiengviet/ngonnguV">GitHub ↗</a>
+    <a class="action" href="./">100 bài toán <span>→</span></a>
+  </nav>
+</header>
+<main class="wrap">
+  <section class="intro">
+    <div>
+      <div class="cap"><i></i> V <span id="release"></span> <b> / </b> R-TRIT</div>
+      <h1>Ngôn ngữ V<span>.</span></h1>
+      <p>Viết mã bằng CVNSS4.0, chạy trên R, biểu diễn ký hiệu bằng Base27. Bốn phép tính theo lô có thể dùng Vlang trên Linux.</p>
+    </div>
+    <figure aria-label="Mỗi hàng trong ma trận trit tương ứng với một ký hiệu trong tizb">
+      <figcaption>“tiếng” <span>→</span> tizb</figcaption>
+      <table id="symbol"><tbody></tbody></table>
+    </figure>
+  </section>
+  <section id="lab" aria-label="Thử trình dịch V">
+    <div class="bar">
+      <select id="lab-list" aria-label="Chọn ví dụ"></select>
+      <button id="reset">Đặt lại</button>
+      <button id="save">Tải .v ↓</button>
+      <button class="action" id="run">▶ Chạy mã</button>
+    </div>
+    <div class="split">
+      <section class="input">
+        <div class="row" role="group" aria-label="Dạng mã nhập">
+          <button id="cvss" aria-pressed="true">CVNSS4.0</button>
+          <button id="cqn" aria-pressed="false">Quốc ngữ</button>
+          <button class="plain" id="format">Căn lề</button>
+        </div>
+        <textarea id="source" aria-label="Mã chương trình" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+      </section>
+      <section class="output">
+        <div class="row" id="views" role="group" aria-label="Phân tích">
+          <button data-view="tokens" aria-pressed="true">Từ vựng</button>
+          <button data-view="tree" aria-pressed="false">Cây cú pháp</button>
+          <button data-view="r" aria-pressed="false">Mã R</button>
+          <button data-view="out" aria-pressed="false">Kết quả</button>
+        </div>
+        <div id="pane" tabindex="0"><pre id="display"></pre></div>
+      </section>
+    </div>
+    <div class="status"><span id="state" role="status"></span><span>WebR 0.6.0</span></div>
+  </section>
+  <p id="note"></p>
+  <section id="dac-ta">
+    <div class="cap"><i></i> TÀI LIỆU TRA CỨU</div>
+    <h2>Hai góc nhìn về V</h2>
+    <p id="facts"></p>
+    <div id="manual"></div>
+  </section>
+  <aside id="native">
+    <div><h2>Chạy trên máy</h2>
+      <p>Mặc định dùng R. Trên Linux x86-64, cài V 0.5.3, GCC và R từ 4.5 kèm tệp tiêu đề để chọn Vlang. Chạy lệnh từ thư mục ngonnguV.</p>
+      <a href="https://github.com/xulytiengviet/R-Trit/tree/main/r-trit/vlang">Cách kiểm tra lõi R-Trit ↗</a></div>
+    <pre>bash vlang/build.sh
+node bin/v.mjs --vlang chayr examples/language/lo.v
+npm run test:native</pre>
+  </aside>
+  <noscript>Để chạy ví dụ, hãy bật JavaScript. <a href="https://github.com/xulytiengviet/ngonnguV/blob/main/docs/NGON-NGU.md">Đọc bản đặc tả trên GitHub</a>.</noscript>
+</main>
+<footer class="wrap">
+  <span>Long Ngo · R + Vlang + CVNSS4.0 + Base27</span>
+  <a href="https://github.com/xulytiengviet/ngonnguV/blob/main/docs/CU-PHAP.md">Văn phạm EBNF ↗</a>
+  <a href="https://github.com/xulytiengviet/ngonnguV/blob/main/docs/TU-DIEN.md">Từ điển ↗</a>
+  <a href="https://github.com/xulytiengviet/ngonnguV/archive/refs/heads/main.zip">Tải mã nguồn ↓</a>
+</footer>
+<script type="module" src="web/spec-page.mjs"></script>
+</body>
+</html>

@@ -6,6 +6,9 @@ import { functions, keywords, id, signature, cv } from '../src/catalog.mjs';
 import { fromCqn } from '../src/parser.mjs';
 import { course } from './course/build.mjs';
 import { samples } from './examples.mjs';
+import { labs } from '../web/labs.mjs';
+import { reference } from "./reference.mjs";
+import './sync-trit.mjs';
 
 const check=process.argv.includes('--check');
 function save(file,text) {
@@ -15,6 +18,12 @@ function save(file,text) {
   } else writeFileSync(path,text);
 }
 mkdirSync(join(root,'examples'),{recursive:true});
+mkdirSync(join(root,'examples','language'),{recursive:true});
+for(const lab of labs) {
+  const {out,warn}=execute(build(lab.code).r);
+  if(warn || out.trimEnd()!==lab.expected) throw Error(lab.id);
+  save('examples/language/'+lab.id+'.v',lab.code+'\n');
+}
 const items=samples.map(([title,lesson,data,program],i)=>{
   const file=String(i+1).padStart(2,'0')+'_'+id(title)+'.v';
   const code=fromCqn(program)+'\n';
@@ -47,4 +56,5 @@ for(const s of items) lines.push('| ['+s.title+'](../examples/'+s.file+') | `nod
   (s.input?' examples/'+s.input:'')+'` | ['+s.lesson+']('+link(s.lesson)+') |');
 save('docs/TU-DIEN.md',lines.join('\n')+'\n');
 console.log(items.length+' ví dụ · '+functions.size+' hàm · '+keywords.size+' từ khóa');
+reference(save);
 course(save);

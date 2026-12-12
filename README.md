@@ -1,9 +1,20 @@
 # Wony wuw V · Ngôn ngữ V
 
-**V 0.2.0** là ngôn ngữ lập trình chuyên cho tính toán, xử lý và phân tích tiếng Việt. Viết tệp `.v` bằng CVNSS4.0, chạy trên R hoặc WebR. Nhãn giao diện mặc định, từ khóa, tên hàm, tham số và ví dụ dùng cùng một bộ mã. Văn bản trong chuỗi và dữ liệu đầu vào giữ nguyên chính tả của người viết.
+**V 0.3.0** là ngôn ngữ lập trình chuyên cho tính toán, xử lý và phân tích tiếng Việt. Viết tệp `.v` bằng CVNSS4.0, chạy trên R hoặc WebR. Nhãn giao diện mặc định, từ khóa, tên hàm, tham số và ví dụ dùng cùng một bộ mã. Văn bản trong chuỗi và dữ liệu đầu vào giữ nguyên chính tả của người viết.
 
 [![Kiểm thử](https://github.com/xulytiengviet/ngonnguV/actions/workflows/verify.yml/badge.svg)](https://github.com/xulytiengviet/ngonnguV/actions/workflows/verify.yml)
-**[Mở trình soạn thảo V](https://xulytiengviet.github.io/ngonnguV/)** · [Tải mã nguồn](https://github.com/xulytiengviet/ngonnguV/archive/refs/heads/main.zip) · [Từ điển 122 hàm](docs/TU-DIEN.md) · [Cú pháp](docs/CU-PHAP.md) · [100 bài thực hành](docs/100-BAI.md) · [Giáo trình R-Trit](https://xulytiengviet.github.io/R-Trit/)
+**[Đặc tả và 7 ví dụ chạy trực tiếp](https://xulytiengviet.github.io/ngonnguV/dac-ta.html)** · **[Mở trình soạn thảo V](https://xulytiengviet.github.io/ngonnguV/)** · [Tải mã nguồn](https://github.com/xulytiengviet/ngonnguV/archive/refs/heads/main.zip) · [Từ điển 132 hàm](docs/TU-DIEN.md) · [Cú pháp](docs/CU-PHAP.md) · [100 bài thực hành](docs/100-BAI.md) · [Giáo trình R-Trit](https://xulytiengviet.github.io/R-Trit/)
+
+## Ngôn ngữ V trên R-Trit
+
+**R + Vlang + CVNSS4.0 + Base27** là kiến trúc chung của hai kho. V dùng từ vựng và quy tắc đặt tên CVNSS4.0. Trình dịch tạo cây cú pháp, kiểm tra tên cùng phạm vi rồi sinh R. Base27 biểu diễn ký hiệu bằng trit. R xử lý dữ liệu, thống kê, quản lý bộ nhớ và có thể gọi thư viện Vlang qua lớp C.
+
+| Góc nhìn | Đọc và thực hành |
+|---|---|
+| [Cấu trúc hình thức](docs/NGON-NGU.md) | Từ vựng, cú pháp, ngữ nghĩa, ngữ dụng. Đổi một câu trong [phòng thực hành](https://xulytiengviet.github.io/ngonnguV/dac-ta.html#vd-base27), xem từ vựng, cây cú pháp, mã R và kết quả. |
+| [Thành phần thực tế](https://xulytiengviet.github.io/ngonnguV/dac-ta.html#dac-ta) | Kiểu động, toán tử, rẽ nhánh, phạm vi, closure, không gian tên, lỗi, đồng thời, runtime, thư viện và công cụ. Mỗi mục có ví dụ để sửa và chạy. |
+
+Phiên bản 0.3.0 bổ sung hai từ khóa `hagk` (hằng) và `koib` (khối). Nếu tệp cũ đã dùng đúng hai tên này làm biến, hãy đổi tên biến. Có thể truyền hàm tự định nghĩa, trả về hàm ẩn danh, duyệt bằng `ap_zugr`, kiểm tra kiểu bằng `civq_ciwq` và đặt giá trị dự phòng bằng `thuv`. Xem [ví dụ khối](examples/language/khoi.v), [hàm giữ phạm vi](examples/language/ham.v) và [xử lý lỗi](examples/language/kieu.v).
 
 ## 100 bài toán theo R-Trit
 
@@ -81,12 +92,40 @@ node bin/v.mjs --cqn tra "tách tiếng"
 
 Ký hiệu `-` có thể thay đường dẫn để đọc từ đầu vào chuẩn. Phép chuyển hướng `>` trong các ví dụ dùng shell ghi UTF-8, chẳng hạn Bash, cmd.exe hoặc PowerShell 7.4 trở lên. Với Windows PowerShell cũ, hãy tải `.R` từ trình soạn thảo hoặc dùng cmd.exe. Chạy tệp đã dịch bằng `Rscript --vanilla bai.R`.
 
+### Công cụ mới
+
+| Lệnh trong thư mục gốc | Công dụng |
+|---|---|
+| `node bin/v.mjs cayy examples/language/ham.v` | Hiện AST dạng JSON có vị trí dòng và cột |
+| `node bin/v.mjs cano_led examples/language/khoi.v` | Căn lề theo khối và in ra đầu ra chuẩn |
+| `node bin/v.mjs loy 2 examples/100/040.v examples/100/072.v` | Chạy tối đa hai tệp đồng thời trong hai môi trường riêng, xuất kết quả theo thứ tự |
+
+### Lõi Vlang tùy chọn trên Linux x86-64
+
+Cả chương trình V tiếng Việt và mã nguồn Vlang dùng đuôi `.v`. Gọi `node bin/v.mjs` cho các bài tập. Chỉ dùng trình biên dịch [Vlang 0.5.3](https://github.com/vlang/v/releases/tag/0.5.3) cho [kernels.v](vlang/kernels.v). Cần GCC, tệp tiêu đề R và lệnh `v` trong PATH. Biên dịch trong thư mục gốc.
+
+~~~sh
+npm run build:native
+node bin/v.mjs --cqn chayr examples/language/lo.v
+node bin/v.mjs --cqn --vlang chayr examples/language/lo.v
+npm run test:native
+~~~
+
+Hai lần chạy [ví dụ theo lô](examples/language/lo.v) trả cùng ba dãy số. Dòng cuối cho biết chế độ R hoặc R+Vlang. Thiếu thư viện khi chọn `--vlang` sẽ báo lỗi. WebR, tệp .R tải về và lệnh chạy mặc định luôn dùng R. Không tải tệp nhị phân Linux lên trình duyệt. Cách đo hiệu năng và giới hạn bộ đệm có trong [hướng dẫn R-Trit](https://github.com/xulytiengviet/R-Trit/tree/main/r-trit/vlang).
+
+| Tác vụ | Tên hàm V | Đối chiếu |
+|---|---|---|
+| Chuyển 0…26 thành ba trit | `tam_fany` | [040](examples/100/040.v) |
+| Đếm ID theo lô | `demb_mas`, dùng cả trong `tand_sob` | [002](examples/100/002.v) |
+| RMS từng cột | `mucx_kugp` | [072](examples/100/072.v) |
+| Khoảng cách sửa chia độ dài gốc | `tiz_lef_loy`, đường xử lý văn bản của `tiz_lef_loig` | [021](examples/100/021.v) |
+
 ## Phạm vi phiên bản
 
-- **17 từ khóa và 122 hàm.** Hỗ trợ hàm tự định nghĩa, đệ quy, tham số mặc định, đối số có tên, điều kiện, vòng lặp, dãy, danh sách, ma trận, chỉ số và đường ống `|>`.
+- **19 từ khóa và 132 hàm.** Hỗ trợ hàm tự định nghĩa, đệ quy, tham số mặc định, đối số có tên, điều kiện, vòng lặp, dãy, danh sách, ma trận, chỉ số và đường ống `|>`.
 - **Phân tích tiếng Việt.** Có tách tiếng, ghép từ theo từ điển, n-gram, tần suất, đa dạng từ vựng, entropy, độ tương đồng, tỉ lệ lỗi và khoảng cách sửa.
 - **Biểu diễn và mô hình.** Có chuyển mã hai chiều, kiểm tra va chạm, tam phân cân bằng, CRT108, lượng tử hóa, Markov, Viterbi và F1.
-- **Giới hạn.** V dùng tập hàm đã đăng ký. Việc gọi trực tiếp mã R tùy ý và các gói CRAN chưa được hỗ trợ. Đây là dự án Ngôn ngữ V tiếng Việt, độc lập với Vlang.
+- **Giới hạn.** V dùng tập hàm đã đăng ký. Việc gọi trực tiếp mã R tùy ý và các gói CRAN chưa được hỗ trợ. Vlang đảm nhiệm một số phép tính qua R-Trit. Cú pháp tệp V tiếng Việt do trình dịch trong kho này xử lý.
 
 ### Chuyển mã có kiểm soát
 
@@ -112,6 +151,8 @@ Hai cách viết có thể cùng mã. `jaiz_mas` trả cách đọc mặc địn
 npm test
 node tools/build.mjs --check
 ```
+
+Mỗi lần chạy kiểm tra lại [danh sách mã băm](vlang/lock.json). Khi nâng cấp, trong thư mục ngonnguV chạy `node tools/sync-trit.mjs ../R-Trit` để lấy mã từ HEAD của bản sao R-Trit kế bên. Lệnh này thay các tệp dùng chung bằng phiên bản đã commit. Xem lại phần thay đổi, biên dịch lại Vlang và chạy cả hai bộ thử. [Quy tắc đồng bộ](docs/NGUON.md) ghi rõ gốc của từng thành phần.
 
 Bộ thử bao gồm toàn bộ đích hàm đã đăng ký, từng ví dụ, xử lý Unicode, khôi phục nguyên văn, lỗi cú pháp, đủ 27 trạng thái ba trit và 108 cặp dư. Sửa bản Quốc ngữ trong [programs.vqn](tools/course/programs.vqn), nội dung giảng dạy trong [notes.json](tools/course/notes.json) rồi chạy `node tools/build.mjs` để sinh lại mã V, dữ liệu trang, từ điển và 10 chương lời giải từ kết quả R. Cờ `--check` đối chiếu các tệp đã sinh. Xem [quy cách ngôn ngữ](docs/CU-PHAP.md) và [nguồn gốc mã](docs/NGUON.md).
 

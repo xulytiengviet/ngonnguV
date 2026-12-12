@@ -2,10 +2,12 @@
 
 Bảng này được sinh từ danh mục thực thi bằng bộ chuyển mã 5.0.0-audit-safe. Dấu `?` chỉ đối số có thể bỏ qua. Dấu `…` cho phép nhiều đối số theo vị trí. Hai ký hiệu này chỉ dùng trong tài liệu.
 
-## 17 từ khóa
+## 19 từ khóa
 
 | V | Quốc ngữ | Cách dùng |
 |---|---|---|
+| `hagk` | hằng | Khai báo tên chỉ gán một lần |
+| `koib` | khối | Nhóm các hàm trong không gian tên |
 | `haml` | hàm | Khai báo hàm |
 | `traz_ved` | trả về | Trả kết quả của hàm |
 | `lal` | là | Gán giá trị |
@@ -24,7 +26,7 @@ Bảng này được sinh từ danh mục thực thi bằng bộ chuyển mã 5.
 | `hash` | hoặc | Tuyển theo phần tử |
 | `kogy` | không | Phủ định |
 
-## 122 hàm
+## 132 hàm
 
 ### Dữ liệu
 
@@ -197,6 +199,26 @@ Bảng này được sinh từ danh mục thực thi bằng bộ chuyển mã 5.
 |---|---|---|
 | `bamo(chuw)` | băm | Băm chuỗi UTF-8 bằng SHA-256 |
 | `bamo_coj_koaj(chuw, koaj)` | băm có khóa | HMAC-SHA-256 với khóa minh họa |
+
+### Ngôn ngữ V
+
+| Chữ ký V | Tên Quốc ngữ | Công dụng |
+|---|---|---|
+| `ciwq_cuaz(jaj_trir)` | kiểu của | Tên kiểu CVNSS4.0 của giá trị lúc chạy |
+| `civq_ciwq(jaj_trir, maug)` | kiểm kiểu | Trả giá trị nếu cùng kiểu với mẫu, báo lỗi nếu khác |
+| `ap_zugr(zays, haml)` | áp dụng | Gọi hàm một đối số theo thứ tự và trả danh sách |
+| `thuv(jaj_trir, thay_theb)` | thử | Chỉ tính biểu thức thay thế khi gặp lỗi lúc chạy |
+| `bof_tihj()` | bộ tính | Chế độ của phiên R hoặc R+Vlang |
+
+### Base27 và xử lý theo lô
+
+| Chữ ký V | Tên Quốc ngữ | Công dụng |
+|---|---|---|
+| `mas_sob(mas)` | mã số | Đổi a…z và dấu cách của bài 040 thành số 0…26 |
+| `cij_hiwf(zays)` | ký hiệu | Ghép dãy số Base27 thành chuỗi ký hiệu bài 040 |
+| `demb_mas(zays, cow)` | đếm mã | Đếm ID từ 1 đến cỡ, giữ cả ô bằng 0 |
+| `mucx_kugp(bagz)` | mức khung | Tính căn trung bình bình phương cho từng cột |
+| `tiz_lef_loy(gocb, dolj)` | tỉ lệ lô | Mỗi cột là một cặp dãy ID, chia khoảng cách sửa cho số hàng gốc |
 
 ## Ví dụ gốc
 

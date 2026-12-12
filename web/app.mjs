@@ -238,6 +238,7 @@ function guide(){
   const guide=$('guide');
   guide.replaceChildren();
   const p=s=>{const x=document.createElement('p'); set(x,s); guide.append(x)};
+  const spec=document.createElement('a');spec.href='dac-ta.html';set(spec,ui('Đặc tả và bảy ví dụ')+' · R + Vlang + CVNSS4.0 + Base27 ↗');guide.append(spec);
   p(ui('Mở mục 100 bài toán để tìm theo chương, số bài hoặc độ khó. Lời giải có các bước tính, kết quả mẫu và câu hỏi mở rộng. Tiến độ do bạn đánh dấu được lưu trong trình duyệt này.'));
   p(ui('Nếu có ô dữ liệu, để trống để dùng mẫu trong mã hoặc nhập văn bản mới. Với các bài còn lại, sửa trực tiếp các giá trị trong mã. Kết quả mẫu được tạo trên')+' R 4.5. '+ui('Cần mạng để tải')+' WebR 0.6.0. '+ui('Mã và dữ liệu được xử lý trong trình duyệt.'));
   p(ui('Những bài có tín hiệu âm thanh cho phép nghe và tải tệp sau khi chạy. Sóng tổng hợp dùng để thực hành xử lý tín hiệu.'));

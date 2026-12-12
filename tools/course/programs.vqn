@@ -273,15 +273,14 @@ y là phần_nguyên(b/w) % 3 - 1
 in_ra(b, y, 256 - 3^5)
 kiểm_tra(tất_cả(x == y))
 %% 040
-bảng là tách("abcdefghijklmnopqrstuvwxyz ", "")
 mã là mã_hóa(dữ_liệu("tiếng"))
-x là tìm_vị_trí(tách(mã, ""), bảng) - 1
-kiểm_tra(không bất_kỳ(bị_thiếu(x)))
+x là mã_số(mã)
 bộ là tam_phân(x)
 sóng là sang_số(chuyển_vị(bộ))
 đọc là từ_tam_phân(ma_trận(sóng, đếm(x), 3))
 in_ra(mã, sóng, đếm(sóng))
-in_ra(ghép(bảng[đọc+1], ""))
+kiểm_tra(ký_hiệu(đọc) == mã)
+in_ra(ký_hiệu(đọc))
 %% 041
 x là dữ_liệu("TS. An đo 3.5 m. Mai đo lại!")
 câu là tách_câu(x, ["TS.", "PGS."])
@@ -630,12 +629,11 @@ a là [0,0.2,0.4,0.2,0]
 t là khoảng(0,799) / f
 mẫu là hàm_sin(2*hằng_số_tròn()*200*t)
 sóng là []
-r là []
 mỗi mức trong a {
   x là mức*mẫu
   sóng là dãy(sóng,x)
-  r là dãy(r,căn(trung_bình(x^2)))
 }
+r là mức_khung(chuyển_vị(ma_trận(sóng, đếm(a), đếm(mẫu))))
 in_ra(làm_tròn(r,4), vị_trí(r > 0.05))
 nghe_thử(sóng, f)
 %% 073

@@ -1,0 +1,11 @@
+{
+  "repo": "xulytiengviet/R-Trit",
+  "revision": "16cd4be7f2e5bbf2cab429ed6eecae58eeb20680",
+  "files": {
+    "src/trit.R": "f02a0d97846fbb67c7a9336f1b770dcac78a716a6d38640a62fd38b11db795dc",
+    "vlang/kernels.v": "14e78f0c0406506d3fe4940ffd2628cee812de4994ff2ac95d34066c4b14497e",
+    "vlang/bridge.c": "f5b9598c4abdd8b7f17647c910b2ba6de3b1303a24f09c61a98a86cf98453252",
+    "vlang/build.sh": "4cb72f4637bbdccddf2a259eea5798c0082bcbc6b74e81c71193514d85e0a51d",
+    "vlang/abi.json": "b87d30952018955016a21a09cc75c07d492e57d00a4ab2efa465ea2688e2042b"
+  }
+}

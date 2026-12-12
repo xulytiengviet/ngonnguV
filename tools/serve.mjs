@@ -8,7 +8,7 @@ createServer(async(req,res)=>{
   try {
     const p=new URL(req.url,'http://localhost').pathname;
     const path=p==='/'?'/index.html':p;
-    if(!/^\/(?:index\.html|(?:web|src|vendor|runtime)\/[a-zA-Z0-9_+./-]+)$/.test(path)||path.includes('..')) throw Error();
+    if(!/^\/(?:index\.html|dac-ta\.html|(?:web|src|vendor|runtime)\/[a-zA-Z0-9_+./-]+)$/.test(path)||path.includes('..')) throw Error();
     const data=await readFile(resolve(root,'.'+path));
     res.writeHead(200,{'content-type':(mime[extname(path)]||'application/octet-stream')+'; charset=utf-8','Cache-Control':'no-cache'});
     res.end(data);

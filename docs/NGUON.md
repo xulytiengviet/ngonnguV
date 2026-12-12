@@ -2,7 +2,8 @@
 
 | Thành phần | Phiên bản đã đối chiếu | Cách dùng trong V |
 |---|---|---|
-| [R-Trit](https://github.com/xulytiengviet/R-Trit/blob/dbad1d750fbe1b43b09371ed5fd676f09a8f5dd6/r-trit/core.R) | `dbad1d750fbe1b43b09371ed5fd676f09a8f5dd6` | Các hàm đầu tệp đến hết `f1` trong [src/trit.R](../src/trit.R). Giữ mã và ghi nguồn. Phần kiểm tra đầu vào, trình dịch và giao diện V được viết riêng. |
+| [R-Trit 1.2.0](https://github.com/xulytiengviet/R-Trit/tree/16cd4be7f2e5bbf2cab429ed6eecae58eeb20680/r-trit) | [Phiên bản và SHA-256](../vlang/lock.json) | [src/trit.R](../src/trit.R) là phần đầu core.R đến trước dấu END SHARED R-TRIT. Cùng bản có [nguồn V, C và ABI](../vlang/). |
+| [Vlang](https://github.com/vlang/v/releases/tag/0.5.3) | 0.5.3 c53fad0 | Công cụ biên dịch tùy chọn cho Linux x86-64. Trình biên dịch Vlang và thư viện nhị phân được cài hoặc tạo riêng. |
 | [CVNSS4.0](https://github.com/xulytiengviet/CVNSS4.0/blob/f20c1df6258a892e1761caea4b887dd68cff8938/assets/cvnss-converter.js) | `5.0.0-audit-safe` | Bản công khai MIT trong [vendor](../vendor/). Dùng `fromCqn`, `inspectWord`, `candidatesForWord` và `selfTest`. |
 | [ViCore](https://github.com/xulytiengviet/vicore/blob/4d92cb3900cba771e18877ff030d97836b1f123b/specs/integration.v1.json) | `0.3.0` | Đối chiếu nguồn, mã băm và quy ước bảo toàn chuỗi gốc. |
 | [TinyKk](https://github.com/xulytiengviet/TinyKk/blob/3df024c30e4add54f5aefddae32d14ef8875352a/specs/shared-library.v1.json) | `1.1.0` | Đối chiếu danh mục và [quy ước toán](https://github.com/xulytiengviet/TinyKk/blob/3df024c30e4add54f5aefddae32d14ef8875352a/specs/unified-ecosystem.v1.json). V không cấp mã đặc trưng hoặc mã token của mô hình. |
@@ -10,7 +11,14 @@
 
 Bản công khai của bộ chuyển mã có Git blob `1d9d336bf19d8aa59807761cf02f99f35718748e` và SHA-256 `8137cdf0949444f5e7cec215befc9391d768701c9dafc5f93adcf3d0e58ba708`. Bộ kiểm tra đối chiếu dấu vân tay với [hợp đồng R-Trit](https://github.com/xulytiengviet/R-Trit/blob/dbad1d750fbe1b43b09371ed5fd676f09a8f5dd6/r-trit/contract.json). Phiên bản này có 758 dòng gốc, 336 mục bổ sung, 56 nhóm mơ hồ và 5 nhóm va chạm trọng yếu. Cách đọc mặc định là lựa chọn theo quy tắc.
 
-## Giáo trình V 0.2.0
+## Quy tắc đồng bộ
+
+- [sync-trit.mjs](../tools/sync-trit.mjs) đọc Git HEAD của bản R-Trit cục bộ khi có đường dẫn. Khi chạy kiểm tra ngoại tuyến, chương trình so SHA-256 của phần R dùng chung, Vlang, C, tập lệnh biên dịch, ABI và bộ chuyển mã với các giá trị đã ghi. Bản phát hành dùng các tệp trong kho, không tải mã ngầm từ main.
+- Giữ nguyên dữ liệu CQN để phục hồi khi cần. Mã số Base27 trong bài học chỉ dùng bảng chữ a…z và dấu cách, độc lập với định dạng nén B27T, ID mô hình và việc chọn một cách đọc mặc định. Ba trit cân bằng có thứ tự trọng số 9, 3, 1. ABI dùng số nguyên 32 bit, số thực 64 bit và ma trận theo cột.
+- [Tài liệu R về .Call](https://stat.ethz.ch/R-manual/R-devel/library/base/html/CallExternal.html) · [Xuất hàm Vlang](https://docs.vlang.io/v-and-c.html#export-to-shared-library) · [Gói WebR](https://docs.r-wasm.org/webr/latest/packages.html).
+- Hai bản giáo trình dùng chung số bài và mục tiêu học tập. Bản R giữ mã R độc lập. Bản V dùng hàm R-Trit đã ghim. Bài 040 và 072 lần lượt sử dụng hàm Base27 và RMS mới. Các ví dụ đặc tả nằm ngoài số 100 bài.
+
+## Nguồn giáo trình ban đầu
 
 Bộ [100 bài thực hành](100-BAI.md) chuyển thể từ [đề bài, dữ liệu, cách giải và câu hỏi mở rộng của R-Trit](https://github.com/xulytiengviet/R-Trit/blob/dbad1d750fbe1b43b09371ed5fd676f09a8f5dd6/r-trit/hoc/100-bai.R) cùng [mục lục 10 chương](https://github.com/xulytiengviet/R-Trit/blob/dbad1d750fbe1b43b09371ed5fd676f09a8f5dd6/r-trit/hoc/catalog.mjs) của Long Ngo theo GPL-3.0-or-later. Số bài và mức độ theo bản tham chiếu. Mã lời giải được viết lại cho V, biên dịch sang R để lấy kết quả. Có bài dùng hàm dùng chung trong [study.R](../src/study.R). Hình thức in, độ làm tròn và cách biểu diễn tên có thể khác R-Trit.
 

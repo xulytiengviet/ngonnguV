@@ -15,7 +15,7 @@ export class VError extends Error {
 }
 export function fail(at, why) { throw new VError(at, why); }
 
-const scan = /(?<space>[^\S\n]+)|(?<comment>#[^\n]*)|(?<line>\n)|(?<number>(?:\d*\.\d+|\d+)(?:[eE][+-]?\d+)?)|(?<word>[\p{L}_][\p{L}\p{M}_\d]*)|(?<string>"(?:[^"\\\n]|\\[^\n])*")|(?<op>\|>|<=|>=|==|!=|[+*/%^(){}\[\],:;<>-])|(?<bad>.)/gu;
+const scan = /(?<space>[^\S\n]+)|(?<comment>#[^\n]*)|(?<line>\n)|(?<number>(?:\d*\.\d+|\d+)(?:[eE][+-]?\d+)?)|(?<word>[\p{L}_][\p{L}\p{M}_\d]*)|(?<string>"(?:[^"\\\n]|\\[^\n])*")|(?<op>\|>|<=|>=|==|!=|[.+*/%^(){}\[\],:;<>-])|(?<bad>.)/gu;
 export function tokenize(input, raw=false) {
   const source = input.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
   if (source.length>131072) fail(null,'Tệp vượt quá giới hạn 131072 ký tự');
@@ -94,8 +94,13 @@ export function parse(source) {
     if(t.type==='word' && ts[p+1].text===':') { key=pop().text; pop(); }
     return {at:t,key,value:expr()};
   }
+  function parameters() {
+    need('(');
+    return series(')',()=>({at:name(),value:take(':')?expr():null}));
+  }
   function atom() {
     const t=peek(), op=t.text;
+    if (take(K.hàm)) return {kind:'lambda',at:t,params:parameters(),body:block()};
     if (take('(')) { lines(); const x=expr(); lines(); need(')'); return x; }
     if (take('[')) return {kind:'vector',at:t,items:series(']',()=>expr())};
     if (take('-')||take('+')||take(K.không)) return {kind:'unary',at:t,op,value:expr(7)};
@@ -103,8 +108,10 @@ export function parse(source) {
     if (literals.has(op)) return {kind:'constant',at:pop(),code:literals.get(op)};
     if (t.type!=='word'||keywords.has(op)) fail(t,'Cần biểu thức');
     pop();
-    if (take('(')) return {kind:'call',at:t,args:series(')',arg)};
-    return {kind:'ref',at:t};
+    // A qualified name has exactly two validated parts. No R field access.
+    const at=take('.')?{...t,text:t.text+'.'+name().text}:t;
+    if (take('(')) return {kind:'call',at,args:series(')',arg)};
+    return {kind:'ref',at};
   }
   function expr(min=1) {
     enter(); let a=atom(), count=0;
@@ -131,10 +138,15 @@ export function parse(source) {
   function condition() { need('('); lines(); const x=expr(); lines(); need(')'); return x; }
   function stmt() {
     const t=peek();
-    if (take(K.hàm)) {
-      const label=name(); need('(');
-      const params=series(')',()=>({at:name(),value:take(':')?expr():null}));
-      return {kind:'fn',at:t,label,params,body:block()};
+    if (take(K.khối)) return {kind:'module',at:t,label:name(),body:block()};
+    if (take(K.hằng)) {
+      const label=name();
+      need(K.là);
+      return {kind:'const',at:t,label,value:expr()};
+    }
+    if (at(K.hàm) && ts[p+1].text!=='(') {
+      pop();
+      return {kind:'fn',at:t,label:name(),params:parameters(),body:block()};
     }
     if (take(K.nếu)) {
       const test=condition(), yes=block(), mark=p;
@@ -154,7 +166,7 @@ export function parse(source) {
     const x=expr();
     if (take(K.là)) {
       const base=x.kind==='index'?x.base:x;
-      if (base.kind!=='ref'||functions.has(base.at.text)) fail(t,'Vế trái phải là tên biến hoặc phần tử');
+      if (base.kind!=='ref'||base.at.text.includes('.')||functions.has(base.at.text)) fail(t,'Vế trái phải là tên biến hoặc phần tử');
       return {kind:'assign',at:t,x,value:expr()};
     }
     return {kind:'expr',at:t,x};
