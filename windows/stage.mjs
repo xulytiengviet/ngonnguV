@@ -24,9 +24,12 @@ for(const p of [...manifest.web,'release/manifest.json','release/SHA256SUMS','re
   if(manifest.files[p])assert.equal(sha(p),manifest.files[p],p);
   copy(p,join(site,p));
 }
-for(const p of ['R.js','R.wasm','webr.mjs','webr-worker.js','libRblas.so','libRlapack.so','vfs']){
+for(const p of ['R.js','R.wasm','webr-worker.js','libRblas.so','libRlapack.so','vfs']){
   cpSync(join(webR,'dist',p),join(site,'runtime',p),{recursive:true});
 }
+const browser=join(dirname(webR),'webr-browser.mjs');
+assert.equal(sha(browser),'4c04d3240de6cd3e7f59e081756168faa8566f8a8b97251400770939815c344a');
+copy(browser,join(site,'runtime','webr.mjs'));
 for(const lib of ['Core','WinForms']){
   const name='Microsoft.Web.WebView2.'+lib+'.dll';
   copy(join(sdk,'lib/net462',name),join(out,name));

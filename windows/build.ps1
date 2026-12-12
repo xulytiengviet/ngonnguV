@@ -26,6 +26,8 @@ $integrity = [Convert]::ToBase64String([Security.Cryptography.SHA512]::HashData(
 if ($integrity -cne 'M2b8m3/ZBk7XMIR7LD97s5k/9jUla83Z0Hl4b+WnrK7XmSMpZdajCiP3XkSzHKHDUgscHKe+lVUvk3aym8q0bw==') { throw 'WebR SHA512' }
 tar -xzf $webr -C $Work
 if ($LASTEXITCODE) { throw 'WebR archive' }
+# The npm entry point targets Node. WebView2 must use the matching browser module.
+Get-PinnedFile 'https://webr.r-wasm.org/v0.6.0/webr.mjs' (Join-Path $Work 'webr-browser.mjs') '4c04d3240de6cd3e7f59e081756168faa8566f8a8b97251400770939815c344a'
 $compiler = Join-Path $Work 'innosetup-7.1.1-x64.exe'
 Get-PinnedFile 'https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe' $compiler '8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0'
 $install = Start-Process -FilePath $compiler -ArgumentList ('/CURRENTUSER /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR="{0}"' -f $inno) -Wait -PassThru

@@ -19,7 +19,7 @@ V.exe là ứng dụng Windows Forms. WebView2 ánh xạ địa chỉ nội bộ
 
 ## Tái lập và thử
 
-Dùng bản sao sạch của tag `v0.4.1-windows` trên Windows x64, PowerShell 7.4 trở lên, Node.js 22, .NET Framework 4.8, WebView2 và tar. Cần mạng khi dựng. Tập lệnh tải SDK Microsoft.Web.WebView2 1.0.3537.50, gói npm webr 0.6.0 và trình biên dịch Inno Setup 7.1.1. Kiểm tra SHA-256 hoặc SHA-512 trước khi giải nén hoặc chạy. Tập lệnh cài Inno Setup cho người dùng hiện tại. Mỗi lần dựng cần thư mục làm việc mới.
+Dùng bản sao sạch của tag `v0.4.1-windows` trên Windows x64, PowerShell 7.4 trở lên, Node.js 22, .NET Framework 4.8, WebView2 và tar. Cần mạng khi dựng. Tập lệnh tải SDK Microsoft.Web.WebView2 1.0.3537.50, gói npm webr 0.6.0, [mô-đun khởi động trình duyệt cùng phiên bản](https://webr.r-wasm.org/v0.6.0/webr.mjs) và trình biên dịch Inno Setup 7.1.1. Kiểm tra SHA-256 hoặc SHA-512 trước khi giải nén hoặc chạy. Tập lệnh cài Inno Setup cho người dùng hiện tại. Mỗi lần dựng cần thư mục làm việc mới.
 
 ~~~powershell
 $work = Join-Path $env:TEMP ('ngonnguv-' + [guid]::NewGuid())
