@@ -3,7 +3,7 @@ export const paths=[
   {name:'Cấu trúc hình thức',rows:[
     ['tu-vung','Từ vựng','base27',
       'Bộ quét đọc UTF-8, lưu dòng và cột. Dấu # mở chú thích. Chuỗi nằm giữa hai dấu nháy kép và dùng quy tắc thoát JSON. Tên dùng chữ thường CVNSS4.0, chữ số cuối mỗi phần và dấu gạch dưới. Ví dụ mas_hoaj là một tên hàm, còn "tiếng" là dữ liệu giữ nguyên dấu.',
-      'Bản nháp Quốc ngữ dùng cùng ngữ pháp. Khi hai tên khác nghĩa có cùng mã, bước chuyển tên báo xung đột. Trong mã V đã chuyển, hai cách viết trùng mã chỉ còn một tên.'],
+      'Tệp Quốc ngữ .vqn dùng cùng ngữ pháp với tệp .v. Có thể chạy thẳng cả hai cách viết. Khi hai tên khác nghĩa có cùng mã, bước chuyển tên báo xung đột. Trong mã V đã chuyển, hai cách viết trùng mã chỉ còn một tên.'],
     ['cu-phap','Cú pháp','nhanh',
       'Trình phân tích tạo cây cú pháp trừu tượng (AST). Xuống dòng hoặc dấu chấm phẩy phân cách lệnh. Ngoặc nhọn tạo thân hàm, nhánh hay vòng lặp. Ví dụ x |> f(2) được hạ thành f(x, 2) ngay trên cây.',
       'Thử đổi dấu ngoặc trong một lời gọi. Xem số dòng và cột rồi sửa trước khi chạy. Cây hiển thị là cây sau khi xử lý đường ống, còn bảng từ vựng vẫn giữ dấu |> ban đầu.'],
@@ -16,7 +16,7 @@ export const paths=[
   ]},
   {name:'Thành phần thực tế',rows:[
     ['kieu','Hệ thống kiểu','kieu',
-      'V có kiểu động với chín hợp đồng kiểu tùy chọn. Viết x @ sob lal 3 để ràng buộc x là số hữu hạn. ciwq(x) cho biết kiểu chi tiết. Trình dịch kiểm tra tên, số đối số và phạm vi. R xác định kiểu giá trị khi chạy. ciwq_cuaz trả nhãn kiểu. civq_ciwq(x, 0) đòi x có kiểu số và trả lại x. sagp_sob và sagp_chuw ép kiểu theo R.',
+      'V có kiểu động với chín hợp đồng kiểu tùy chọn. Viết x @ sob lal 3 để ràng buộc x là số hữu hạn. ciwq(x) cho biết kiểu chi tiết. Trình dịch kiểm tra tên, số đối số, phạm vi và các lỗi kiểu có thể xác định từ biểu thức, nhánh và chữ ký. R xác định kiểu giá trị khi chạy. ciwq_cuaz trả nhãn kiểu. civq_ciwq(x, 0) đòi x có kiểu số và trả lại x. sagp_sob và sagp_chuw ép kiểu theo R.',
       'Dãy cùng kiểu dùng một nhãn cho cả dãy. [1,"2"] được nâng thành dãy chữ. Kích thước, miền trit và giá trị thiếu cần kiểm tra riêng. Không suy luận kiểu tĩnh cho toàn chương trình.'],
     ['toan-tu','Biểu thức và toán tử','nhanh',
       'Phép ^ kết hợp phải. -2^2 bằng -4. Dùng % để lấy dư, == để so sánh và lal để gán. val và hash là phép logic theo phần tử. Toán tử |> chuyển kết quả sang vị trí đối số đầu.',
@@ -31,8 +31,8 @@ export const paths=[
       'haml f(x, n: 2) khai báo hàm có tham số mặc định. Hàm có tên có thể tự gọi hoặc gọi nhau. Biểu thức haml(x) { traz_ved x + 1 } tạo hàm giữ phạm vi từ vựng, còn gọi là closure.',
       'Có thể truyền hàm tự định nghĩa như một giá trị. ap_zugr(d, f) trả danh sách kết quả theo thứ tự. Qua biến, hàm chỉ nhận đối số theo vị trí. Muốn truyền hàm thư viện, hãy bọc lời gọi trong một hàm ẩn danh.'],
     ['to-chuc','Tổ chức chương trình','khoi',
-      'Một tệp là một chương trình. koib a { … } nhóm các hàm theo không gian tên trong tệp. Dùng a.do(x) để gọi, kể cả từ hàm khác trong cùng khối. a.do và b.do có thể cùng tồn tại.',
-      'Các hàm trong khối đều truy cập được qua tên đầy đủ. Chưa có nhập tệp, lớp, giao diện kiểu, generic hay trình quản lý gói V riêng. Gói R bên dưới do môi trường R quản lý.'],
+      'Trên máy, nhapf "lib/a.v" nhập các khối của tệp khác. Dùng nhập "lib/a.vqn" khi soạn bằng Quốc ngữ. koib a { … } nhóm các hàm theo không gian tên. Dùng a.do(x) để gọi, kể cả từ hàm khác trong cùng khối. a.do và b.do có thể cùng tồn tại.',
+      'Các hàm trong khối đều truy cập được qua tên đầy đủ. Lệnh pkg quản lý gói nguồn cục bộ trong v.lock.json. Trình duyệt chạy từng tệp độc lập. Chưa có lớp hay generic. Gói R bên dưới do môi trường R quản lý.'],
     ['loi','Xử lý lỗi','kieu',
       'Trình dịch báo dòng và cột khi gặp lỗi từ vựng, cú pháp, tên hoặc đối số. Lỗi lúc chạy mang dấu V[dòng]. thuv(x, y) chỉ tính y khi việc tính x phát sinh lỗi. civq_tra kiểm tra một mệnh đề.',
       'thuv_laml { … } batx_loig(e) { … } cho phép lấy mã lỗi, số dòng và thông báo. Cả hai cách xử lý đều để lỗi biên dịch, giới hạn tài nguyên và yêu cầu bổ sung từ điển đi tiếp.'],
@@ -46,7 +46,7 @@ export const paths=[
       'Hàm zuw_liwf đọc đầu vào, in_ra ghi kết quả. Các nhóm hàm gồm dãy, danh sách, ma trận, văn bản, CVNSS4.0, trit, thống kê, gán nhãn và âm thanh. Mỗi hàm có chữ ký trong từ điển.',
       'mas_sob nhận a…z và dấu cách ASCII của bài 040. cij_hiwf ghép số thành chuỗi. tam_fany chuyển số 0…26 thành ba trit. Mã có chữ hoa hoặc dấu câu cần quy ước xử lý riêng. Chương trình V không có hàm truy cập mạng hay đọc tệp tùy ý.'],
     ['cong-cu','Công cụ và hệ sinh thái','base27',
-      'Dùng sodj để kiểm tra tĩnh, cayy để xem cây JSON, cano_led để căn lề, tra để tra chữ ký, doiq để chuyển bản nháp và zikr để xuất R. Chạy bằng chayr. Hệ thống đánh dấu dòng, hỗ trợ xem mã R và kiểm tra mẫu.',
-      'Dùng npm test để kiểm thử, npm run build để tạo lại tài liệu và ví dụ. Công cụ đồng bộ đối chiếu SHA-256 với phiên bản lõi đã ghim. Chưa có trình gỡ lỗi dừng từng lệnh hay bộ cài gói V.']
+      'Dùng sodj để kiểm tra tĩnh, cayy để xem cây JSON, cano_led để căn lề, tra để tra chữ ký, doiq để chuyển tên Quốc ngữ và zikr để xuất R. Chạy bằng chayr. Hệ thống đánh dấu dòng, hỗ trợ xem mã R và kiểm tra mẫu.',
+      'Dùng npm test để kiểm thử, npm run build để tạo lại tài liệu và ví dụ. Công cụ đồng bộ đối chiếu SHA-256 với phiên bản lõi đã ghim. Lệnh debug dừng theo câu lệnh. fmt định dạng mã, lsp cung cấp gợi ý và chẩn đoán, doctor kiểm tra môi trường.']
   ]}
 ];

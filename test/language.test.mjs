@@ -130,7 +130,7 @@ in_ra(tất_cả(từ_tam_phân(tam_phân(a)) == a))
 in_ra(tất_cả(từ_cặp_dư(cặp_dư(b)) == b))`),'dugj\ndugj');
 });
 test('R báo lỗi với số dòng V khi dữ liệu không hợp lệ',()=>{
-  for(const bad of ['tam_phân([27])','cặp_dư([108])','ma_trận([1],2,2)','nhóm_tiếng(["a"],0)','kiểm_tra(sai)','ứng_viên("a b")','nếu (1) {}','khoảng(1,2000000)'])
+  for(const bad of ['tam_phân([27])','cặp_dư([108])','ma_trận([1],2,2)','nhóm_tiếng(["a"],0)','kiểm_tra(sai)','ứng_viên("a b")','nếu (sang_số(dữ_liệu("1"))) {}','khoảng(1,2000000)'])
     assert.throws(()=>go('n là 1\n'+bad),/V\[2\]/);
 });
 test('Gọi mọi đích trong thư viện bằng các chương trình V',()=>{

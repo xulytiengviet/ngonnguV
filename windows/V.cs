@@ -53,9 +53,9 @@ internal static class Program {
             Mode="run"; Output=Path.GetFullPath(a[2]); Name=Path.GetFileName(a[1]);
             Code=Read(a[1],131072);
             if(a.Length==4)Data=Read(a[3],524288);
-        } else if(a.Length==1 && a[0].EndsWith(".v",StringComparison.OrdinalIgnoreCase)) {
+        } else if(a.Length==1 && (a[0].EndsWith(".v",StringComparison.OrdinalIgnoreCase) || a[0].EndsWith(".vqn",StringComparison.OrdinalIgnoreCase))) {
             Mode="open"; Name=Path.GetFileName(a[0]); Code=Read(a[0],131072);
-        } else throw new ArgumentException("V.exe [bai.v]  |  V.exe --audit bao-cao.json  |  V.exe --run bai.v ket-qua.txt [du-lieu.txt]");
+        } else throw new ArgumentException("V.exe [bai.v | bai.vqn]  |  V.exe --audit bao-cao.json  |  V.exe --run bai.v ket-qua.txt [du-lieu.txt]");
         if(Output!=null&&File.Exists(Output))throw new IOException("Tệp kết quả đã tồn tại");
     }
     internal static void Save(string text) {

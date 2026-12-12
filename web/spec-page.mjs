@@ -1,7 +1,7 @@
 import {keywords,functions,version,cv} from '../src/catalog.mjs';
 import {tokenize,fromCqn} from '../src/parser.mjs';
 import {compile,evaluate} from '../src/compiler.mjs';
-import {indent,tree} from '../src/inspect.mjs';
+import {format,tree} from '../src/inspect.mjs';
 import {runR,stopR,runtime} from './engine.mjs';
 import {download} from './ui.mjs';
 import {paths} from './spec.mjs';
@@ -36,7 +36,7 @@ for(const [i,path] of paths.entries()){
   $('manual').append(section);
 }
 
-let current,mode='code',view='tokens',built,code,answer='',busy=false,ticket=0,timer;
+let current,mode='cqn',view='tokens',built,code,answer='',busy=false,ticket=0,timer;
 const drafts=new Map();
 const key=()=>current.id+'/'+mode;
 const state=(msg,bad=false)=>{ $('state').textContent=msg;$('state').dataset.bad=String(bad) };
@@ -51,7 +51,7 @@ function display(){
     const table=document.createElement('table'),head=table.createTHead().insertRow();
     ['Dòng,cột','Ký hiệu V','Phân loại'].forEach(t=>head.append(el('th',t)));
     const tbody=table.createTBody();
-    const tokens=tokenize(code,true).filter(t=>!['space','line'].includes(t.type));
+    const tokens=tokenize(editor.value,true,{cqn:mode==='cqn'}).filter(t=>!['space','line'].includes(t.type));
     for(const t of tokens.slice(0,250)){
       const row=tbody.insertRow();
       const description=keywords.get(t.text)?.name||functions.get(t.text)?.name;
@@ -71,7 +71,7 @@ function refresh(){
   drafts.set(key(),editor.value);
   try {
     code=mode==='code'?editor.value:fromCqn(editor.value);
-    built=compile(code);status();
+    built=compile(editor.value,{cqn:mode==='cqn'});status();
   } catch(e) {answer=e.message;state(answer,true)}
   $('save').disabled=$('format').disabled=!built;
   display();
@@ -82,7 +82,8 @@ function choose(next=mode){
   editor.scrollLeft=editor.scrollTop=0;
   $('cvss').setAttribute('aria-pressed',String(mode==='code'));
   $('cqn').setAttribute('aria-pressed',String(mode==='cqn'));
-  $('note').textContent=current.note+(mode==='cqn'?' Bản nháp Quốc ngữ độc lập với ô CVNSS4.0. Khi chạy hoặc tải, trình dịch tự chuyển các tên sang V.':'');
+  $('save').textContent=mode==='cqn'?'Tải .vqn ↓':'Tải .v ↓';
+  $('note').textContent=current.note+(mode==='cqn'?' Tệp Quốc ngữ .vqn chạy trực tiếp. Hai cách viết lưu bản sửa riêng trong phiên.':'');
   refresh();
 }
 function go(id,jump=false){
@@ -113,7 +114,7 @@ async function run(){
   try {
     const lib=await runtime();
     if(id!==ticket)return;
-    const {result}=await evaluate(code,{runtime:lib},r=>runR(r,()=>{
+    const {result}=await evaluate(code,{ast:built.ast,runtime:lib},r=>runR(r,()=>{
       if(id===ticket)state('Đang chạy chương trình V…');
     }));
     if(id!==ticket)return;
@@ -129,8 +130,8 @@ document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.datase
 $('cvss').onclick=()=>choose('code');
 $('cqn').onclick=()=>choose('cqn');
 $('reset').onclick=()=>{drafts.delete(key());choose()};
-$('format').onclick=()=>{editor.value=mode==='code'?indent(code):indent(code,editor.value);refresh()};
-$('save').onclick=()=>download(current.id+'.v',code.trimEnd()+'\n');
+$('format').onclick=()=>{editor.value=format(editor.value,{cqn:mode==='cqn'});refresh()};
+$('save').onclick=()=>download(current.id+(mode==='cqn'?'.vqn':'.v'),editor.value.trimEnd()+'\n');
 $('run').onclick=run;
 picker.onchange=()=>go(picker.value,true);
 editor.oninput=refresh;

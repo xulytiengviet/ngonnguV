@@ -1,4 +1,5 @@
 import { parse, fail, K } from './parser.mjs';
+import { checkTypes } from './types.mjs';
 import { tables } from './kernel.mjs';
 import { cv, functions, version, id } from './catalog.mjs';
 
@@ -71,7 +72,7 @@ function guard(value,contract,at,expr) {
     fail(expr.at,'Sai kiểu, cần `'+tag+'`, nhận `'+certain+'`','E_TYPE');
   return 'v_contract('+value+', '+quote(tag)+', '+at.line+'L)';
 }
-function generate(body) {
+function generate(body,debug=false) {
   const defs=new Map(), modules=new Set(), used=new Set(), declarations=[], statements=[];
   let temp=0;
   function signature(params) {
@@ -92,6 +93,7 @@ function generate(body) {
   }
   // Modules are compile-time namespaces. Every exported name is qualified.
   for(const x of body) {
+    if(x.kind==='import') fail(x.at,'Cần mở tệp từ dự án trên máy để nhập mô-đun','E_IMPORT');
     if(x.kind==='fn') register(x);
     else if(x.kind==='module') {
       const name=x.label.text;
@@ -177,7 +179,9 @@ function generate(body) {
     for(const x of nodes) {
       const t=x.at;
       lines.push('v_loc$line <- '+t.line+'L');
+      if(debug) lines.push('v_pause('+quote(t.file||'')+', '+t.line+'L, environment())');
       switch(x.kind) {
+        case 'import': fail(t,'Chỉ nhập ở đầu tệp','E_IMPORT'); break;
         case 'fn': case 'module': fail(t,'Khai báo hàm hoặc khối ở cấp ngoài cùng'); break;
         case 'const': {
           if(!ctx.direct) fail(t,'Khai báo hằng ở đầu cấp chương trình hoặc trực tiếp trong hàm');
@@ -243,14 +247,14 @@ function generate(body) {
     if(x.kind==='assign'&&x.x.kind==='ref') declared.set(x.x.at.text,x.contract||declared.get(x.x.at.text)||'var');
     if(x.kind==='const') declared.set(x.label.text,'const');
   }
-  const head=declarations.map(x=>vname(x.label)+' <- '+closure(x,declared));
+  const head=declarations.map(x=>vname(x.label)+' <- '+closure(x,x.external?new Map():declared));
   const main=block(statements,new Map(),{direct:true});
   return {program:head.join('\n')+'\n'+main,used};
 }
 
-export function compile(source,{runtime='',data='',extra=[]}={}) {
-  const ast=parse(source);
-  const {program,used}=generate(ast.body);
+export function compile(source,{runtime='',data='',extra=[],cqn=false,ast=parse(source,{cqn}),debug=false}={}) {
+  const {program,used}=generate(ast.body,debug);
+  checkTypes(ast.body);
   if (data.length>524288) fail(null,'Dữ liệu vượt giới hạn 524288 ký tự');
   if (!runtime) return {ast,program,used};
   const input=used.has('v_input')?data:'';

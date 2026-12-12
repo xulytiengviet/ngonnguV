@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { resolve,extname } from 'node:path';
 import { root } from '../src/node.mjs';
-const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.R':'text/plain','.svg':'image/svg+xml','.json':'application/json','.v':'text/plain','.md':'text/plain','.pem':'text/plain','.sha256':'text/plain','.wasm':'application/wasm'};
+const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.R':'text/plain','.svg':'image/svg+xml','.json':'application/json','.v':'text/plain','.vqn':'text/plain','.md':'text/plain','.pem':'text/plain','.sha256':'text/plain','.wasm':'application/wasm'};
 const port=Number(process.env.PORT||8173);
 createServer(async(req,res)=>{
   try {

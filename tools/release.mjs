@@ -17,7 +17,7 @@ const settings={padding:constants.RSA_PKCS1_PSS_PADDING,saltLength:32};
 const releasePaths=()=>execFileSync('git',['ls-files','-z'],{cwd:root,encoding:'utf8'}).split('\0')
   .filter(p=>p&&!excluded.has(p)).sort();
 const web=p=>['index.html','windows.html','dac-ta.html','kiem-chung.html','examples/spec/may.v',readKey,'vendor/cvnss-converter.js'].includes(p) ||
-   (/^(web|src)\/.*\.(mjs|R|css|svg)$/.test(p)&&!['src/node.mjs','web/legacy.mjs'].includes(p));
+   (/^(web|src)\/.*\.(mjs|R|css|svg)$/.test(p)&&!['src/node.mjs','src/lsp.mjs','src/project.mjs','src/cli-tools.mjs','web/legacy.mjs'].includes(p));
 function digest(p){
   assert.match(p,/^[a-zA-Z0-9_.\/-]+$/);
   assert.ok(!p.startsWith('/')&&!p.split('/').includes('..'));

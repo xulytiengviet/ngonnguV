@@ -1,21 +1,39 @@
 # Wony wuw V · Ngôn ngữ V
 
-**V 0.4.1** là ngôn ngữ lập trình chuyên cho tính toán, xử lý và phân tích tiếng Việt. Viết tệp `.v` bằng CVNSS4.0, chạy trên R hoặc WebR. Nhãn giao diện mặc định, từ khóa, tên hàm, tham số và ví dụ dùng cùng một bộ mã. Văn bản trong chuỗi và dữ liệu đầu vào giữ nguyên chính tả của người viết.
+**V 0.5.0** dùng cho tính toán và xử lý tiếng Việt. Viết bằng Quốc ngữ trong tệp `.vqn` hoặc dùng CVNSS4.0 trong tệp `.v`. Hai cách viết dùng chung cú pháp, kiểm tra kiểu và bộ chạy R/WebR. Chuỗi và chú thích giữ nguyên dấu.
 
 [![Kiểm thử](https://github.com/xulytiengviet/ngonnguV/actions/workflows/verify.yml/badge.svg)](https://github.com/xulytiengviet/ngonnguV/actions/workflows/verify.yml)
 **[Mở trình soạn thảo V](https://xulytiengviet.github.io/ngonnguV/)** · [Tải mã nguồn](https://github.com/xulytiengviet/ngonnguV/archive/refs/heads/main.zip) · [Từ điển 137 hàm](docs/TU-DIEN.md) · [Cú pháp](docs/CU-PHAP.md) · [100 bài thực hành](docs/100-BAI.md) · [Kiểm chứng chữ ký SHA-256](https://xulytiengviet.github.io/ngonnguV/kiem-chung.html?vi)
+
+## Bắt đầu với Quốc ngữ
+
+[Mở bài 001](https://xulytiengviet.github.io/ngonnguV/#bai-001) và nhấn **Chạy mã**. Trên máy, sau khi giải nén mã nguồn, mở thư mục gốc rồi chạy các lệnh sau.
+
+~~~sh
+node bin/v.mjs check examples/project/hello.vqn
+node bin/v.mjs run examples/project/hello.vqn
+node bin/v.mjs run examples/project/main.vqn
+~~~
+
+Lệnh đầu chỉ cần Node.js 20 trở lên. Hai lệnh chạy cần thêm R 4.5 trở lên. Ví dụ cuối nhập hàm từ một tệp khác và in `2`. Dùng `node bin/v.mjs doctor` để kiểm tra máy. Vlang bản địa là tùy chọn.
+
+| Nhu cầu | Tài liệu và ví dụ |
+|---|---|
+| Viết, kiểm tra và định dạng | [Hướng dẫn .vqn, fmt và LSP](docs/CONG-CU.md) |
+| Dừng ở dòng, xem biến, nhập thư viện | [Trình gỡ lỗi, mô-đun và gói](docs/CONG-CU.md#dừng-và-xem-biến) |
+| Chọn vòng lặp hay vector | [Đối chứng V, ViScript, ViL và VietScript](benchmark/README.md) · [595 phép đo](benchmark/results/REPORT.md) |
 
 ## V 0.4.1 cho Windows
 
 **[Tải Windows x64 và x86](https://xulytiengviet.github.io/ngonnguV/windows.html)** · [Bộ cài và bản di động](https://github.com/xulytiengviet/ngonnguV/releases/tag/v0.4.1-windows) · [Dựng và kiểm tra](docs/WINDOWS.md)
 
-Mở **V.exe** để chọn bài hoặc nạp tệp `.v`. Chọn **Quốc ngữ** để đọc hướng dẫn có dấu. Nhấn **Ctrl + Enter** để chạy. V dùng cùng trình dịch, lõi Wasm và bộ 100 bài với trang web. WebR 0.6.0 có trong bộ cài. Máy cần Windows 10/11, .NET Framework 4.8 và WebView2 Runtime. Tệp cài chưa ký Authenticode.
+Mở **V.exe** để chọn bài hoặc nạp tệp `.v`. Chọn **Quốc ngữ** để đọc hướng dẫn có dấu. Nhấn **Ctrl + Enter** để chạy. Đây là bộ cài 0.4.1 dùng tệp `.v`. Các lệnh công cụ của 0.5.0 chạy từ mã nguồn. WebR 0.6.0 có trong bộ cài. Máy cần Windows 10/11, .NET Framework 4.8 và WebView2 Runtime. Tệp cài chưa ký Authenticode.
 
 Chọn **Kiểm tra 100 bài** để tự đối chiếu và lưu báo cáo JSON. Trong PowerShell, dùng `Start-Process .\V.exe -Wait -PassThru -ArgumentList '--audit bao-cao.json'` ở thư mục có quyền ghi và chọn tên báo cáo mới.
 
-## V 0.4.1 trên trình duyệt
+## V 0.5.0 trên trình duyệt
 
-Mở [bài 001](https://xulytiengviet.github.io/ngonnguV/#bai-001) và chọn **Quốc ngữ** nếu muốn đọc đề bằng chữ có dấu. Nhấn **Chạy mã** để thực thi ngay trên máy đang mở trang. Nhấn **Chạy lô** để xử lý từng dòng văn bản. Lần sử dụng đầu tiên cần mạng để tải WebR. Trình duyệt thực hiện phân tích cú pháp, tạo mã cho bộ chạy và xử lý dữ liệu.
+Mở [bài 001](https://xulytiengviet.github.io/ngonnguV/#bai-001) để soạn mã có dấu. Chọn **CVNSS4.0** để xem bản chuyển mã. Nhấn **Chạy mã** để thực thi ngay trên máy đang mở trang. Nhấn **Chạy lô** để xử lý từng dòng văn bản. Lần sử dụng đầu tiên cần mạng để tải WebR. Trình duyệt thực hiện phân tích cú pháp, tạo mã cho bộ chạy và xử lý dữ liệu.
 
 - **V** dùng định danh CVNSS4.0. Dấu `@` ghi kiểu tùy chọn. [Bài 092](https://xulytiengviet.github.io/ngonnguV/#bai-092) minh họa `thuv_laml` và `batx_loig`. Hai từ khóa này được dành riêng từ 0.4.0. Hàm `thuv(x, y)` vẫn dùng được.
 - **Vlang** biên dịch [lõi Base27](native/base27.v) thành WebAssembly. Mô-đun tạo bảng tra cho 27 ký hiệu, ba trit và các cặp phần dư. [Bài 040](https://xulytiengviet.github.io/ngonnguV/#bai-040) dùng trực tiếp các bảng này.
@@ -35,7 +53,7 @@ Phiên bản 0.3.0 bổ sung hai từ khóa `hagk` (hằng) và `koib` (khối).
 
 ## 100 bài toán theo R-Trit
 
-Mở **100 bài toán** để tìm theo số, từ khóa, chương hoặc độ khó. Trang mặc định dùng CVNSS4.0. Chọn **Quốc ngữ** để đọc đề và lời giải bằng chữ Quốc ngữ. Mỗi bài có đề bài, mã V chạy được, hai bước giải, kết quả mẫu, diễn giải, câu hỏi mở rộng và liên kết đối chiếu trong [mục lục](docs/100-BAI.md).
+Mở **100 bài toán** để tìm theo số, từ khóa, chương hoặc độ khó. Trang mặc định dùng Quốc ngữ. [Mở chế độ CVNSS4.0](https://xulytiengviet.github.io/ngonnguV/?cvss). Mỗi bài có đề bài, mã V chạy được, hai bước giải, kết quả mẫu, diễn giải, câu hỏi mở rộng và liên kết đối chiếu trong [mục lục](docs/100-BAI.md).
 
 | Chương | Chủ đề | Chạy trên web | Đọc lời giải |
 |---|---|---|---|
@@ -57,7 +75,7 @@ Mở **100 bài toán** để tìm theo số, từ khóa, chương hoặc độ 
 
 ## Chương trình đầu tiên
 
-Đếm số lần xuất hiện của từng tiếng trong một câu. Có thể chép nguyên đoạn này vào trình soạn thảo V.
+Đếm số lần xuất hiện của từng tiếng trong một câu. Chép đoạn này vào trình soạn thảo ở chế độ **CVNSS4.0**. [Ví dụ Quốc ngữ](examples/project/hello.vqn) dùng cùng hàm tần số.
 
 ```text
 haml fany_tikj(cauy) {
@@ -81,11 +99,11 @@ in_ra(fany_tikj("Tôi yêu tiếng Việt. Tôi học tiếng Việt."))
 ## Dùng trên trình duyệt
 
 1. Mở [trình soạn thảo V trực tuyến](https://xulytiengviet.github.io/ngonnguV/). Để tự chạy trang trên máy, tải ZIP, giải nén rồi dùng Node.js 20 trở lên chạy `node tools/serve.mjs` từ thư mục gốc và mở [127.0.0.1:8173](http://127.0.0.1:8173/).
-2. Chọn bài, sửa dữ liệu rồi nhấn **Chayr mas** hoặc **Ctrl + Enter**. Lần chạy đầu tải WebR 0.6.0 từ `webr.r-wasm.org`. Máy tính không cần cài R cho chế độ này.
-3. Chọn **Quốc ngữ** để đọc hướng dẫn và tra nghĩa. Nút này đổi nhãn giao diện. Nút **CQN / V** chuyển riêng phần mã đã viết theo ngữ pháp V với tên Quốc ngữ, ví dụ `câu là "Việt"` thành `cauy lal "Việt"`. Ghép các tiếng trong tên bằng dấu gạch dưới.
-4. Chọn biểu tượng thư mục để mở `.v` và nút mở `.txt` để nạp ngữ liệu. `zuw_liwf()` đọc chuỗi đầu vào. Có thể lưu chương trình V, dữ liệu và kết quả. Lưu trước khi đóng trang. Nút đặt lại sẽ thay nội dung của ví dụ đang mở.
+2. Chọn bài, sửa dữ liệu rồi nhấn **Chạy mã** hoặc **Ctrl + Enter**. Lần chạy đầu tải WebR 0.6.0 từ `webr.r-wasm.org`. Máy tính không cần cài R cho chế độ này.
+3. Đổi **Quốc ngữ** hoặc **CVNSS4.0** để mở bản tương ứng của bài. Mỗi bản giữ phần sửa riêng trong phiên. Nút **↓ .v** tải bản chuyển mã hiện tại. Chọn **Định dạng** để căn lề và khoảng cách.
+4. Chọn biểu tượng thư mục để mở `.vqn` hoặc `.v` và nút mở `.txt` để nạp ngữ liệu. `zuw_liwf()` đọc chuỗi đầu vào. Có thể lưu chương trình V, dữ liệu và kết quả. Lưu trước khi đóng trang. Nút đặt lại sẽ thay nội dung của ví dụ đang mở.
 
-Giao diện phân biệt kết quả mẫu có sẵn với kết quả vừa chạy. Thay mã hoặc ngữ liệu sẽ xóa kết quả cũ. Trình soạn thảo không gửi văn bản đến dịch vụ suy luận. Có thể đặt bản phân phối WebR **dành cho trình duyệt** vào `runtime/`, gồm `webr.mjs`, worker, Wasm và hệ tệp của R, rồi mở [chế độ cục bộ](http://127.0.0.1:8173/?local) để dùng khi không có mạng.
+Giao diện phân biệt kết quả mẫu có sẵn với kết quả vừa chạy. Thay mã hoặc ngữ liệu sẽ xóa kết quả cũ. Trình soạn thảo không gửi văn bản đến dịch vụ suy luận. Có thể [chuẩn bị WebR cục bộ](docs/CONG-CU.md#lớp-học-ngoại-tuyến) rồi mở [chế độ cục bộ](http://127.0.0.1:8173/?local) để dùng khi không có mạng.
 
 ## Chạy ngoại tuyến trên máy
 

@@ -7,3 +7,4 @@ runtime/
 
 vlang/*.so
 vlang/*.o
+__pycache__/

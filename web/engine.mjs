@@ -1,4 +1,6 @@
-export const desktop=globalThis.location?.hostname==="ngonnguv.example";
+import {runtimeFiles,webRVersion} from '../src/platform.mjs';
+export const desktop=globalThis.location?.hostname==='ngonnguv.example';
+export const local=desktop||new URLSearchParams(globalThis.location?.search).has('local');
 // Only load WebR after a run request. Closing the worker cancels that session.
 let generation=0,cache;
 const workers=new Map();
@@ -12,7 +14,7 @@ export function stopR() {
   for(const slot of workers.keys()) closeSlot(slot);
 }
 export function runtime() {
-  if(!cache) cache=Promise.all(['trit.R','runtime.R','study.R','contracts.R'].map(async f=>{
+  if(!cache) cache=Promise.all(runtimeFiles.map(async f=>{
     const res=await fetch(new URL('../src/'+f, import.meta.url));
     if(!res.ok) throw Error(f);
     return res.text();
@@ -23,8 +25,8 @@ export async function runR(r,ready,slot=0) {
   const ticket=generation;
   let worker=workers.get(slot);
   if(!worker) {
-    const baseUrl=desktop||new URLSearchParams(location.search).has('local')?
-      new URL('../runtime/',import.meta.url).href:'https://webr.r-wasm.org/v0.6.0/';
+    const baseUrl=local?
+      new URL('../runtime/',import.meta.url).href:'https://webr.r-wasm.org/v'+webRVersion+'/';
     const {WebR,ChannelType}=await import(baseUrl+'webr.mjs');
     if(generation!==ticket) return;
     worker=new WebR({baseUrl,channelType:ChannelType.PostMessage});

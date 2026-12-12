@@ -35,7 +35,7 @@ test('V02 · Chín hợp đồng, kiểm tra kiểu động và phạm vi giá t
   assert.deepEqual(run(src).split('\n'),[...contracts.keys()]);
   for(const s of ['hàm f(x @ số) { trả_về x }\nf(dữ_liệu("1"))','x @ số là 1/0','x @ dãy_số là [1,"2"]',
     'hàm f() @ số {}\nf()','a @ số là 1\na là chữ_hoa("a")','b @ luận_lý là bị_thiếu([1,2])'])
-    assert.throws(()=>run(s),/E_TYPE/);
+    assert.throws(()=>run(s),e=>e.code==='E_TYPE'||/E_TYPE/.test(e.message));
   assert.equal(run('hàm f(x @ số, y @ số: x+1) @ số { trả_về x*y }\nin_ra(f(3))'),'12');
 });
 test('V03 · Sao chép khi ghi, chống mở rộng chỉ số và biến đổi sai kiểu',()=>{

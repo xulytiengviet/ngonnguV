@@ -3,10 +3,13 @@ import { cv, id, keywords, functions, contracts, encode } from './catalog.mjs';
 export class VError extends Error {
   constructor(token, reason, code='E_SYNTAX') {
     const {line=1, column=1} = token || {};
-    super(`${line}:${column} · ${reason}`);
+    const file=token?.file;
+    const label=token?.source && token.source!==token.text ? reason.replaceAll('`'+token.text+'`',()=>'`'+token.source+'`') : reason;
+    super(`${file?file+':':''}${line}:${column} · ${label}`);
+    this.file=file;
     this.line = line;
     this.column = column;
-    this.reason = reason;
+    this.reason = label;
     this.code = code;
   }
   show(cqn=false) {
@@ -17,16 +20,30 @@ export class VError extends Error {
 export function fail(at, why, code) { throw new VError(at, why, code); }
 
 const scan = /(?<space>[^\S\n]+)|(?<comment>#[^\n]*)|(?<line>\n)|(?<number>(?:\d*\.\d+|\d+)(?:[eE][+-]?\d+)?)|(?<word>[\p{L}_][\p{L}\p{M}_\d]*)|(?<string>"(?:[^"\\\n]|\\[^\n])*")|(?<op>\|>|<=|>=|==|!=|[.+*/%^(){}\[\],:;<>@-])|(?<bad>.)/gu;
-export function tokenize(input, raw=false) {
+// Keep token offsets in the original source, even for decomposed accents.
+// Only identifiers are translated. Literal strings and comments are data.
+function translator(){
+  const seen=new Map([...keywords,...functions].map(([code,f])=>[code,f.name.replaceAll(' ','_')]));
+  return t=>{
+    const name=t.text.normalize('NFC'), code=id(name);
+    if (seen.has(code) && seen.get(code)!==name)
+      fail(t,'Tên `'+name+'` và `'+seen.get(code)+'` cùng mã `'+code+'`','E_NAME');
+    seen.set(code,name);
+    return code;
+  };
+}
+export function tokenize(input, raw=false, {cqn=false,file}={}) {
   const source = input.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
   if (source.length>131072) fail(null,'Tệp vượt quá giới hạn 131072 ký tự');
   let line=1, column=1;
-  const tokens=[], checked=new Set();
+  const tokens=[], checked=new Set(), convert=cqn?translator():null;
   for (const m of source.matchAll(scan)) {
     const type=Object.keys(m.groups).find(k=>m.groups[k]!==undefined);
-    const text=m[0], t={type, text, line, column, offset:m.index};
+    const t={type,text:m[0],line,column,offset:m.index,file};
+    if(convert && type==='word'){t.source=t.text; t.text=convert(t)}
+    const text=t.text;
     if (raw || !['space','comment'].includes(type)) tokens.push(t);
-    if (type==='line') { line++; column=1; } else column+=[...text].length;
+    if (type==='line') { line++; column=1; } else column+=[...m[0]].length;
     if (raw) continue;
     if (type==='word' && !checked.has(text)) {
       if (!/^[a-z]+[0-9]*(?:_[a-z]+[0-9]*)*$/.test(text))
@@ -45,23 +62,18 @@ export function tokenize(input, raw=false) {
       if (/[\u0000\uD800-\uDFFF]/u.test(t.value)) fail(t,'Chuỗi chứa mã Unicode không hợp lệ');
     }
   }
-  if (!raw) tokens.push({type:'end', text:'',line,column,offset:source.length});
+  if (!raw) tokens.push({type:'end', text:'',line,column,offset:source.length,file});
   return tokens;
 }
 
 // Explicit source conversion only. Keep UTF-8 data and all comments as written.
 export function fromCqn(source) {
-  const seen=new Map([...keywords,...functions].map(([code,f])=>[code,f.name.replaceAll(' ','_')]));
-  return tokenize(source,true).map(t=>{
+  return tokenize(source,true,{cqn:true}).map(t=>{
     if (t.type==='bad' && t.text==='"') fail(t,'Chuỗi chưa đóng');
-    if (t.type!=='word') return t.text;
-    const name=t.text.normalize('NFC'), code=id(name);
-    if (seen.has(code) && seen.get(code)!==name)
-      fail(t,'Tên `'+name+'` và `'+seen.get(code)+'` cùng mã `'+code+'`');
-    seen.set(code,name);
-    return code;
+    return t.text;
   }).join('');
 }
+export const idImport=id('nhập');
 const binary = new Map([
   ['|>',1],[id('hoặc'),2],[id('và'),3],['==',4],['!=',4],['<',4],['>',4],['<=',4],['>=',4],
   ['+',5],['-',5],['*',6],['/',6],['%',6],['^',8]
@@ -69,8 +81,8 @@ const binary = new Map([
 export const K = Object.fromEntries([...keywords].map(([code,x])=>[x.name,code]));
 const literals = new Map([[K.đúng,'TRUE'],[K.sai,'FALSE'],[K.rỗng,'NULL'],[K.thiếu,'NA']]);
 
-export function parse(source) {
-  const ts=tokenize(source);
+export function parse(source,options={}) {
+  const ts=tokenize(source,false,options);
   let p=0, depth=0;
   const peek=()=>ts[p], at=s=>peek().text===s, pop=()=>ts[p++];
   const take=s=>at(s)?pop():null;
@@ -145,6 +157,10 @@ export function parse(source) {
   function condition() { need('('); lines(); const x=expr(); lines(); need(')'); return x; }
   function stmt() {
     const t=peek();
+    if(at(idImport) && ts[p+1].type==='string') {
+      pop();
+      return {kind:'import',at:t,path:pop().value};
+    }
     if (take(K.khối)) return {kind:'module',at:t,label:name(),body:block()};
     if (take(K.hằng)) {
       const label=name(),contract=annotation();

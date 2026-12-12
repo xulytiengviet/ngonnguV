@@ -8,7 +8,7 @@ export function reference(save){
     '# Ngôn ngữ V '+version+' · Đặc tả và thực hành','',
     '[Mở phòng thực hành]('+site+') · [Văn phạm EBNF](CU-PHAP.md) · [Từ điển](TU-DIEN.md) · [100 bài](100-BAI.md) · [Nguồn và phiên bản](NGUON.md)','',
     '**Ngôn ngữ V = từ vựng + cú pháp + ngữ nghĩa + hệ thống kiểu + tổ chức chương trình + môi trường thực thi, thư viện và công cụ.**','',
-    'V là ngôn ngữ chuyên xử lý tiếng Việt phát triển trên R-Trit. Chương trình dùng '+keywords.size+' từ khóa và '+functions.size+' hàm thư viện. Cả hai trình dịch đều dùng đuôi .v. Dùng node bin/v.mjs cho tệp của sinh viên, dùng trình biên dịch Vlang cho vlang/kernels.v.','',
+    'V là ngôn ngữ chuyên xử lý tiếng Việt phát triển trên R-Trit. Chương trình dùng '+keywords.size+' từ khóa và '+functions.size+' hàm thư viện. Tệp .vqn dùng Quốc ngữ và tệp .v dùng CVNSS4.0. Vlang cũng dùng đuôi .v. Dùng node bin/v.mjs cho tệp của sinh viên, dùng trình biên dịch Vlang cho vlang/kernels.v.','',
     '| Thành phần | Vai trò trong một lần chạy | Mã thực thi |',
     '|---|---|---|',
     '| CVNSS4.0 | Tên, từ khóa, chuyển mã, ứng viên và kiểm tra va chạm | [Danh mục](../src/catalog.mjs) và [bộ quét](../src/parser.mjs) |',

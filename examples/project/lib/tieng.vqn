@@ -1,0 +1,5 @@
+khối lời {
+  hàm tần(câu @ chữ, mẫu @ chữ) @ số {
+    trả_về tổng(tách_tiếng(câu) == mẫu)
+  }
+}

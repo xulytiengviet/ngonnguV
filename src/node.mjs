@@ -1,3 +1,4 @@
+import {runtimeFiles} from '../src/platform.mjs';
 import { existsSync, readFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
@@ -11,7 +12,7 @@ export function read(path) {
   return new TextDecoder('utf-8',{fatal:true}).decode(readFileSync(path));
 }
 export const hash = bytes=>createHash('sha256').update(bytes).digest('hex');
-export const runtime=['trit.R','runtime.R','study.R','contracts.R'].map(f=>read(resolve(root,'src',f))).join('\n');
+export const runtime=runtimeFiles.map(f=>read(resolve(root,'src',f))).join('\n');
 export function build(source,data='') { return compile(source,{runtime,data}); }
 
 export function execute(r,{timeout=20000}={}) {

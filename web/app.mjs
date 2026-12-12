@@ -1,19 +1,35 @@
-import { version, keywords, functions, contracts, encode, signature } from '../src/catalog.mjs';
+import {format} from '../src/inspect.mjs';
+import {webRVersion} from '../src/platform.mjs';
+import { id, version, keywords, functions, contracts, encode, signature } from '../src/catalog.mjs';
 import { fromCqn, tokenize, VError } from '../src/parser.mjs';
 import { compile, evaluate } from '../src/compiler.mjs';
 import { samples } from './samples.mjs';
 import { course,route } from './course.mjs';
-import { runtime,runR,stopR,orderedBatch,desktop } from './engine.mjs';
+import { runtime,runR,stopR,orderedBatch,desktop,local } from './engine.mjs';
 import { $,art,icon,readable,download } from './ui.mjs';
 
 art();
 $('version').textContent=version;
 const code=$('code'), data=$('data');
-let cqn=false, busy=false, ticket=0, current=0, fileName='', output='', state='idle', detail='', chartMode=true, elapsed=0;
+const params=new URLSearchParams(location.search);
+let cqn=!params.has('cvss'), busy=false, ticket=0, current=0, fileName='', output='', state='idle', detail='', chartMode=true, elapsed=0;
 const ui=s=>cqn?s:encode(s);
 const set=(el,text)=>el.textContent=text;
 const lang=(el,prop,text)=>el.setAttribute(prop,ui(text));
+// Never reconstruct CQN by guessing the spelling of an ambiguous CVNSS4.0 code.
 const drafts=new Map();
+const draftKey=i=>i+':'+(cqn?'cqn':'v');
+const lessonName=s=>s.file+(cqn?'qn':'');
+const lessonCode=s=>cqn?s.cqn:s.code;
+function remember(){
+  if(fileName)drafts.set(draftKey(current),[fileName,code.value,data.value]);
+}
+function mode(q){
+  if(cqn===q||busy)return;
+  remember();cqn=q;fileName='';
+  selectSample(current);labels();
+  toast('Mỗi cách viết giữ một bản sửa riêng trong phiên này');
+}
 const lessons=course(ui,selectSample);
 let wavUrl;
 function sound(blob=null){
@@ -26,7 +42,7 @@ function sound(blob=null){
   if(blob){
     wavUrl=URL.createObjectURL(blob);
     audio.src=$('saveWave').href=wavUrl;
-    $('saveWave').download=fileName.replace(/\.v$/,'.wav');
+    $('saveWave').download=fileName.replace(/\.v(qn)?$/,'.wav');
   }
   $('listen').hidden=!blob && !samples[current].sound;
   audio.hidden=$('saveWave').hidden=!blob;
@@ -45,6 +61,7 @@ function labels(){
   document.querySelectorAll('[data-tip]').forEach(x=>{lang(x,'title',x.dataset.tip);lang(x,'aria-label',x.dataset.tip)});
   for(const [el,text] of [['dictionary','Từ điển'],['help','Hướng dẫn'],['sample','Chọn bài toán'],['data','Văn bản đầu vào'],['code','Mã V']]) lang($(el),'aria-label',text);
   $('vMode').setAttribute('aria-pressed',String(!cqn));
+  $('convert').hidden=!cqn;
   $('qMode').setAttribute('aria-pressed',String(cqn));
   $('search').placeholder=ui('Tìm tên hoặc công dụng')+' · CQN / CVNSS4.0';
   $('related').href=$('specPage').href='kiem-chung.html'+(cqn?'?vi':'');
@@ -55,16 +72,16 @@ function fileLabels(){
   const s=samples[current];
   set($('filename'),fileName);
   lessons.show(s);
-  $('lesson').hidden=$('question').hidden=fileName!==s.file;
+  $('lesson').hidden=$('question').hidden=fileName!==lessonName(s);
 }
 function selectSample(i,reset=false) {
   if($('batchBox').open)$('batchBox').close();
   if(busy) cancel();
-  if(fileName && !reset) drafts.set(current,[fileName,code.value,data.value]);
-  if(reset) drafts.delete(i);
+  if(!reset)remember();
+  if(reset)drafts.delete(draftKey(i));
   current=i;
   const s=samples[i];
-  [fileName,code.value,data.value]=drafts.get(i)||[s.file,s.code,s.data];
+  [fileName,code.value,data.value]=drafts.get(draftKey(i))||[lessonName(s),lessonCode(s),s.data];
   fileLabels(); code.setSelectionRange(0,0); code.scrollTop=code.scrollLeft=0; data.scrollTop=0;
   chartMode=true; changed();
 }
@@ -82,7 +99,10 @@ function highlight(){
     const tokens=tokenize(src,true);
     for(const [i,t] of tokens.entries()) {
       let type=t.type;
-      if(type==='word') type=keywords.has(t.text)?'keyword':functions.has(t.text)?'builtin':tokens[i+1]?.text==='('?'call':'word';
+      if(type==='word'){
+        const key=cqn?id(t.text.normalize('NFC')):t.text;
+        type=keywords.has(key)?'keyword':functions.has(key)?'builtin':tokens[i+1]?.text==='('?'call':'word';
+      }
       if(['line','space','word'].includes(type)) marked.append(t.text);
       else { const span=document.createElement('span'); span.className=type; set(span,t.text); marked.append(span); }
     }
@@ -92,7 +112,7 @@ function highlight(){
   set($('numbers'),src.split('\n').map((_,i)=>i+1).join('\n')+'\n');
   scroll(); position();
   try {
-    compile(src);
+    compile(src,{cqn});
     $('check').className='';
     $('check').replaceChildren(icon('ok'),ui('Cú pháp hợp lệ'));
   } catch(e) {
@@ -102,15 +122,20 @@ function highlight(){
 }
 function changed(){
   sound();highlight();
-  const input=code.value.match(/\bzuw_liwf\s*\(\s*("(?:[^"\\]|\\.)*")?/);
+  let input;
+  try{
+    const ts=tokenize(code.value,true,{cqn}).filter(t=>!['space','line','comment'].includes(t.type));
+    const i=ts.findIndex((t,i)=>t.text==='zuw_liwf'&&ts[i+1]?.text==='(');
+    if(i>=0)input=[true,ts[i+2]?.type==='string'?ts[i+2].text:null];
+  }catch{}
   let example='';
   if(input?.[1]) try {example=JSON.parse(input[1])}catch{}
-  data.placeholder=example||ui('Văn bản cho hàm')+' zuw_liwf()';
+  data.placeholder=example||ui('Văn bản cho hàm')+(cqn?' dữ_liệu()':' zuw_liwf()');
   $('inputBox').hidden=!input && !data.value;
   $('batch').hidden=!input;
   $('saveData').disabled=!data.value && !example;
   const s=samples[current];
-  const same=fileName===s.file && code.value===s.code && data.value===s.data;
+  const same=fileName===lessonName(s) && code.value===lessonCode(s) && data.value===s.data;
   state=same?'sample':'idle'; output=same?s.out.trimEnd():'';
   detail=''; display();
 }
@@ -154,7 +179,7 @@ function runButton(){
   set($('runText'),ui(busy?'Dừng':'Chạy mã'));
   $('run').classList.toggle('running',busy);
   $('run').querySelector('i').replaceWith(icon(busy?'stop':'play'));
-  for(const key of ['open','openData','convert','sample','reset','dictionary','batch']) $(key).disabled=busy;
+  for(const key of ['open','openData','convert','format','qMode','vMode','sample','reset','dictionary','batch']) $(key).disabled=busy;
   code.readOnly=data.readOnly=busy;
 }
 function cancel(){
@@ -190,11 +215,13 @@ async function run(lines=null){
     cancel(); state='error'; output=ui('Quá thời gian. Kiểm tra mạng và vòng lặp.'); display();
   },60000);
   try {
-    const libs=await runtime(), src=code.value;
+    const src=code.value;
+    const {ast}=compile(src,{cqn});
+    const libs=await runtime();
     if(ticket!==n)return;
     const job=async(input,slot,i)=>{
       try {
-        const {result}=await evaluate(src,{data:input,runtime:libs},program=>{
+        const {result}=await evaluate(src,{ast,data:input,runtime:libs},program=>{
           if(ticket!==n) throw Error('E_CANCEL');
           return runR(program,()=>{
             if(n!==ticket)return;
@@ -239,8 +266,11 @@ function openFile(picker,target,limit) {
       if(file.size>limit*4) throw Error();
       const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
       if(text.length>limit || text.includes('\0') || busy) throw Error();
+      if(target===code) {
+        if(/\.v(qn)?$/i.test(file.name))mode(/\.vqn$/i.test(file.name));
+        fileName=file.name.replace(/\.[^.]*$/,'')+(cqn?'.vqn':'.v');fileLabels();
+      }
       target.value=text;
-      if(target===code) {fileName=file.name.replace(/\.[^.]*$/,'')+'.v';fileLabels();}
       changed();
     } catch { toast('Kiểm tra dung lượng và bảng mã UTF-8'); }
   };
@@ -252,15 +282,16 @@ function dictionary(){
   let group;
   const types=Array.from(contracts,([tag,name])=>['@ '+tag,{name,group:'Hợp đồng kiểu',help:'Ràng buộc kiểu của giá trị'}]);
   for(const [name,f] of [...keywords,...functions,...types]){
-    const text=f.target?signature(f):name, g=f.group||'Từ khóa';
-    if(!readable([text,f.name,g,f.help,encode(f.help)].join(' ')).includes(q))continue;
+    const display=cqn?(name.startsWith('@ ')?'@ ':'')+f.name.replaceAll(' ','_'):name;
+    const text=f.target?signature(f,cqn):display,g=f.group||'Từ khóa';
+    if(!readable([text,name,f.name,g,f.help,encode(f.help)].join(' ')).includes(q))continue;
     if(group!==g){group=g; const title=document.createElement('h3');set(title,ui(g));list.append(title)}
     const btn=document.createElement('button'), row=document.createElement('span'), sign=document.createElement('code'), desc=document.createElement('small');
     set(sign,text);set(desc,(cqn?f.name+' · ':'')+ui(f.help));
     row.append(sign,desc); btn.append(row,icon('plus'));
     btn.onclick=()=>{
       $('modal').close();
-      insert(name+(f.target?'()':' '));
+      insert(display+(f.target?'()':' '));
       if(f.target){code.selectionStart=code.selectionEnd=code.selectionEnd-1;position()}
     };
     list.append(btn);
@@ -274,11 +305,11 @@ function guide(){
   const p=s=>{const x=document.createElement('p'); set(x,s); guide.append(x)};
   const spec=document.createElement('a');spec.href='dac-ta.html';set(spec,ui('Đặc tả và bảy ví dụ')+' · R + Vlang + CVNSS4.0 + Base27 ↗');guide.append(spec);
   p(ui('Mở mục 100 bài toán để tìm theo chương, số bài hoặc độ khó. Lời giải có các bước tính, kết quả mẫu và câu hỏi mở rộng. Tiến độ do bạn đánh dấu được lưu trong trình duyệt này.'));
-  p(ui('Nếu có ô dữ liệu, để trống để dùng mẫu trong mã hoặc nhập văn bản mới. Với các bài còn lại, sửa trực tiếp các giá trị trong mã. Kết quả mẫu được tạo trên')+' R 4.5. '+ui(desktop?'Dùng bản cục bộ của':'Cần mạng để tải')+' WebR 0.6.0. '+ui('Mã và dữ liệu được xử lý trong trình duyệt.'));
+  p(ui('Nếu có ô dữ liệu, để trống để dùng mẫu trong mã hoặc nhập văn bản mới. Với các bài còn lại, sửa trực tiếp các giá trị trong mã. Kết quả mẫu được tạo trên')+' R 4.5. '+ui(local?'Dùng bản cục bộ của':'Cần mạng để tải')+' WebR '+webRVersion+'. '+ui('Mã và dữ liệu được xử lý trong trình duyệt.'));
   p(ui('Những bài có tín hiệu âm thanh cho phép nghe và tải tệp sau khi chạy. Sóng tổng hợp dùng để thực hành xử lý tín hiệu.'));
-  p(ui('Gõ')+' @ '+ui('trong từ điển để xem chín kiểu. Sau tên biến, tham số hoặc dấu đóng ngoặc của hàm, chèn kiểu cần dùng. Ví dụ')+' x @ sob lal 3.');
+  p(ui('Gõ')+' @ '+ui('trong từ điển để xem chín kiểu. Sau tên biến, tham số hoặc dấu đóng ngoặc của hàm, chèn kiểu cần dùng. Ví dụ')+(cqn?' x @ số là 3.':' x @ sob lal 3.'));
   p(ui('Chạy lô dùng tối đa hai bộ chạy riêng. Mỗi dòng có nội dung là một đầu vào. Một lỗi sẽ dừng cả lô. Kết quả lô chỉ gồm văn bản.'));
-  p(ui('Nút')+' CQN / V '+ui('đổi tên trong chương trình viết bằng Quốc ngữ. Dùng gạch dưới giữa các tiếng của một tên. Chuỗi trong dấu nháy kép và lời chú thích được giữ nguyên.'));
+  p(ui('Chạy trực tiếp bằng Quốc ngữ hoặc CVNSS4.0. Hai chế độ giữ bản sửa riêng cho từng bài. Ghép các tiếng của tên bằng dấu gạch dưới. Dùng nút ↓ .v để tải bản chuyển mã. Để nhập nhiều tệp, dùng lệnh trên máy.'));
   const pre=document.createElement('pre');
   set(pre,'câu là "Tôi yêu tiếng Việt"\nin_ra(tách_tiếng(câu))\n\n↓ CVNSS4.0\n\n'+fromCqn('câu là "Tôi yêu tiếng Việt"\nin_ra(tách_tiếng(câu))'));
   guide.append(pre);
@@ -295,8 +326,8 @@ function modal(lookup){
 }
 
 $('reset').onclick=()=>selectSample(current,true);
-$('qMode').onclick=()=>{cqn=true;labels()};
-$('vMode').onclick=()=>{cqn=false;labels()};
+$('qMode').onclick=()=>mode(true);
+$('vMode').onclick=()=>mode(false);
 $('run').onclick=()=>run();
 $('dictionary').onclick=()=>modal(true);
 $('help').onclick=()=>modal(false);
@@ -307,13 +338,21 @@ $('lines').onclick=()=>{chartMode=false;display()};
 $('open').onclick=()=>openFile($('file'),code,131072);
 $('openData').onclick=()=>openFile($('dataFile'),data,524288);
 $('save').onclick=()=>download(fileName,code.value);
-$('saveData').onclick=()=>download(fileName.replace(/\.v$/,'.txt'),data.value||data.placeholder);
+$('saveData').onclick=()=>download(fileName.replace(/\.v(qn)?$/,'.txt'),data.value||data.placeholder);
 $('saveOutput').onclick=()=>download('cetb_qaz.txt',output);
 $('convert').onclick=()=>{
   try {
-    try { compile(code.value); toast('Mã V đã hợp lệ'); return; } catch {}
-    const v=fromCqn(code.value); compile(v);
-    code.value=v;changed();toast('Đã chuyển sang mã V');
+    compile(code.value,{cqn:true});
+    const v=fromCqn(code.value);compile(v);
+    download(fileName.replace(/\.vqn$/,'.v'),v);
+  } catch(e){state='error';output=errorText(e);display()}
+};
+$('format').onclick=()=>{
+  try {
+    compile(code.value,{cqn});
+    const result=format(code.value,{cqn});
+    compile(result,{cqn});
+    code.value=result;changed();code.focus();
   } catch(e){state='error';output=errorText(e);display()}
 };
 $('copy').onclick=async()=>{
@@ -342,6 +381,7 @@ if(desktop) {
   if(bridge) {
     bridge.addEventListener('message',({data:request})=>{
       if(request.mode!=='open'||busy)return;
+      mode(/\.vqn$/i.test(request.name));
       code.value=request.code;
       data.value='';
       fileName=request.name;

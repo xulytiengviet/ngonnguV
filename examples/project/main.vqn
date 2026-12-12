@@ -1,0 +1,4 @@
+nhập "lib/tieng.vqn"
+câu là dữ_liệu("Tôi học tiếng Việt. Việt Nam.")
+n là lời.tần(câu, "việt")
+in_ra(n)

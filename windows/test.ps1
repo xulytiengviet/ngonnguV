@@ -51,6 +51,11 @@ foreach ($arch in 'x86','x64') {
     $out="$Work\result-$arch.txt"
     Invoke-Checked $exe ('--run "{0}" "{1}" "{2}"' -f $sample,$out,$data) 0 $out
     if ((Get-Content $out -Raw).TrimEnd() -cne "tôi yêu bến tre`n4") { throw 'Unicode input' }
+    $qn="$Work\bai-$arch.vqn"
+    Set-Content $qn 'in_ra(đếm_tiếng(dữ_liệu()))' -Encoding utf8NoBOM
+    $qnOut="$Work\cqn-$arch.txt"
+    Invoke-Checked $exe ('--run "{0}" "{1}" "{2}"' -f $qn,$qnOut,$data) 0 $qnOut
+    if ((Get-Content $qnOut -Raw).TrimEnd() -cne '4') { throw 'Quoc ngu .vqn' }
     $bad="$Work\bad-$arch.v"
     Set-Content $bad 'in_ra(1 + )' -Encoding utf8NoBOM
     $errorPath="$Work\syntax-$arch.txt"

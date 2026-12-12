@@ -1,9 +1,10 @@
 // Build an offline, read-only payload. Never depend on a locally installed R or Node at run time.
 import {createHash} from 'node:crypto';
-import {readFileSync as read,writeFileSync as write,mkdirSync,copyFileSync,cpSync,readdirSync,statSync} from 'node:fs';
+import {readFileSync as read,writeFileSync as write,mkdirSync,copyFileSync,readdirSync,statSync} from 'node:fs';
 import {resolve,dirname,join} from 'node:path';
 import assert from 'node:assert/strict';
 import {authenticate,verifyWeb} from '../web/verify.mjs';
+import {copyWebR} from '../tools/copy-webr.mjs';
 import {version} from '../src/catalog.mjs';
 import {samples} from '../web/samples.mjs';
 const [arch,sdk,webR,dest]=process.argv.slice(2);
@@ -14,7 +15,7 @@ const get=path=>read(path);
 const {manifest}=await authenticate(get);
 await verifyWeb(manifest,()=>{},get);
 assert.equal(manifest.version,version);
-assert.equal(JSON.parse(read(join(webR,'package.json'))).version,'0.6.0');
+
 function copy(src,dst){
   mkdirSync(dirname(dst),{recursive:true});
   copyFileSync(src,dst);
@@ -24,12 +25,7 @@ for(const p of [...manifest.web,'release/manifest.json','release/SHA256SUMS','re
   if(manifest.files[p])assert.equal(sha(p),manifest.files[p],p);
   copy(p,join(site,p));
 }
-for(const p of ['R.js','R.wasm','webr-worker.js','libRblas.so','libRlapack.so','vfs']){
-  cpSync(join(webR,'dist',p),join(site,'runtime',p),{recursive:true});
-}
-const browser=join(dirname(webR),'webr-browser.mjs');
-assert.equal(sha(browser),'4c04d3240de6cd3e7f59e081756168faa8566f8a8b97251400770939815c344a');
-copy(browser,join(site,'runtime','webr.mjs'));
+copyWebR(webR,join(site,'runtime'));
 for(const lib of ['Core','WinForms']){
   const name='Microsoft.Web.WebView2.'+lib+'.dll';
   copy(join(sdk,'lib/net462',name),join(out,name));

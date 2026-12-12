@@ -1,6 +1,6 @@
 {
   "name": "ngonnguv",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "private": true,
   "description": "Ngôn ngữ V · R + Vlang + CVNSS4.0 + Base27",
   "license": "GPL-3.0-or-later",
@@ -8,9 +8,12 @@
   "bin": { "ngonnguv": "bin/v.mjs" },
   "scripts": {
     "start": "node tools/serve.mjs",
+    "doctor": "node bin/v.mjs doctor",
+    "web:offline": "node tools/webr.mjs",
+    "test:tools": "node --test test/tools.test.mjs",
     "test:native": "node tools/sync-trit.mjs && node test/parity.mjs",
     "build:native": "bash vlang/build.sh",
-    "test": "node tools/sync-trit.mjs && node --test test/language.test.mjs test/spec.test.mjs test/release.test.mjs",
+    "test": "node tools/sync-trit.mjs && node --test test/language.test.mjs test/spec.test.mjs test/tools.test.mjs test/release.test.mjs",
     "build": "node tools/build.mjs",
     "kernel": "node tools/kernel.mjs",
     "audit:release": "node tools/release.mjs --check"

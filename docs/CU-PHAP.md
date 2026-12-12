@@ -1,8 +1,8 @@
-# Quy cách ngôn ngữ V 0.4.1
+# Quy cách ngôn ngữ V 0.5.0
 
 [Trang đầu](../README.md) · [Từ điển](TU-DIEN.md) · [Mã ví dụ](../examples/)
 
-Đây là tài liệu chuẩn tắc của dự án ở phiên bản 0.4.1. Chữ ký thư viện được sinh từ [danh mục](../src/catalog.mjs). [Bộ thử](../test/spec.test.mjs) lưu các trường hợp đối chiếu. Khi đặc tả và thực thi khác nhau, ghi nhận sai khác kèm mã tái hiện trước khi thay đổi quy tắc.
+Đây là tài liệu chuẩn tắc của dự án ở phiên bản 0.5.0. Chữ ký thư viện được sinh từ [danh mục](../src/catalog.mjs). [Bộ thử](../test/spec.test.mjs) lưu các trường hợp đối chiếu. Khi đặc tả và thực thi khác nhau, ghi nhận sai khác kèm mã tái hiện trước khi thay đổi quy tắc.
 
 ## Đọc chương trình V
 
@@ -18,7 +18,7 @@ Hàm `thogb_cey` nhận câu và cỡ nhóm. Đường ống đưa kết quả b
 
 ## Tên, giá trị và toán tử
 
-- Tệp nguồn UTF-8 dùng đuôi `.v`. Một lệnh kết thúc khi xuống dòng, khi gặp dấu chấm phẩy hoặc khi đóng khối. Ký tự `#` mở chú thích đến cuối dòng. Chuỗi dùng dấu nháy kép và quy tắc thoát JSON. Không cho phép ký tự NUL.
+- Tệp UTF-8 dùng `.vqn` cho Quốc ngữ hoặc `.v` cho CVNSS4.0. Quy tắc dưới đây mô tả tên sau chuyển đổi. Một lệnh kết thúc khi xuống dòng, khi gặp dấu chấm phẩy hoặc khi đóng khối. Ký tự `#` mở chú thích đến cuối dòng. Chuỗi dùng dấu nháy kép và quy tắc thoát JSON. Không cho phép ký tự NUL.
 - Tên viết thường, ví dụ `tizb`, `fany_tikj`, `x1`. Nối từng tiếng bằng `_` và cho phép chữ số sau mỗi tiếng. Một chữ đơn dùng được cho biến toán học. Mỗi phần dài hơn phải có mã vần mà `inspectWord` nhận diện. Đây là kiểm tra hình thức. Cần tra nghĩa khi đặt tên.
 - `dugj`, `sai`, `rogg` và `thiwb` lần lượt biểu diễn đúng, sai, đối tượng rỗng và giá trị thiếu. Số là số thực dấu phẩy động. Viết dấu chấm cho phần thập phân.
 - `[1,2,3]` tạo dãy đồng nhất kiểu theo quy tắc của R. `zahp_sakj` giữ các phần tử khác kiểu. Chỉ số bắt đầu từ 1. Dùng `a[i]` cho phần tử hoặc lát cắt, `m[i,j]` cho ma trận và `layb(a,i)` cho một mục của danh sách.
@@ -74,14 +74,15 @@ f lal taor(3)
 in_ra(a.do(n), f(1))
 ~~~
 
-Kết quả lần lượt là 12 và 4. Tên khối chỉ định một không gian tên trong cùng tệp. Tất cả hàm trong khối dùng tên đầy đủ khi được gọi. Không có phép truy cập thuộc tính tùy ý. Trình dịch từ chối tên khối trùng, hàm trùng trong cùng khối và lệnh ngoài khai báo hàm trong khối.
+Kết quả lần lượt là 12 và 4. Tên khối chỉ định một không gian tên trong chương trình đã liên kết. Tất cả hàm trong khối dùng tên đầy đủ khi được gọi. Không có phép truy cập thuộc tính tùy ý. Trình dịch từ chối tên khối trùng, hàm trùng trong cùng khối và lệnh ngoài khai báo hàm trong khối.
 
 Hằng khai báo ở cấp chương trình hoặc trực tiếp trong thân hàm. Không thể đổi giá trị hằng qua phép gán, chỉ số hoặc biến vòng lặp. Tham số của hàm tạo một tên cục bộ, có thể che tên ngoài. Biến thường dùng phạm vi từ vựng, nhánh và vòng lặp không tạo môi trường R mới. Hàm ẩn danh giữ môi trường khai báo và đọc giá trị của liên kết khi được tính. Hàm do người dùng khai báo có thể truyền vào hàm khác. Lời gọi qua biến dùng đối số theo vị trí và kiểm tra khả năng gọi lúc chạy.
 
 ## Văn phạm và tổ chức chương trình
 
 ```ebnf
-program    = statements, EOF ;
+program    = { sep }, { import, sep, { sep } }, statements, EOF ;
+import     = "nhapf", string ;
 statements = { sep }, [ statement, { sep, { sep }, statement }, { sep } ] ;
 sep        = newline | ";" ;
 statement  = module | function | constant | branch | loop | attempt | jump | assignment | expression ;
@@ -117,7 +118,8 @@ digits     = digit, { digit } ;
 
 - EBNF mô tả chuỗi đơn vị cú pháp. `lower` thuộc a…z, `digit` thuộc 0…9, `string` tuân cú pháp chuỗi JSON. `name` là `word` hợp lệ chưa dành riêng. `contract` là tên trong bảng kiểu. `binary_op` gồm các toán tử hai ngôi ở bảng ưu tiên. Cây biểu thức tuân theo độ ưu tiên ở trên, nên `-2^2` cho −4. Chỉ dấu mũ kết hợp phải. Các toán tử logic theo phần tử đánh giá cả hai vế.
 - Chuẩn hóa CRLF và CR về LF, bỏ BOM đầu tệp, đếm cột theo điểm mã từ 1. Bỏ khoảng trắng ngang và chú thích. Cho phép xuống dòng sau toán tử hai ngôi, sau dấu mở và trước dấu đóng trong danh sách, quanh dấu phẩy, trước khối và trước từ khóa nối khối. Dấu phân cách cuối khối hoặc cuối tệp là tùy chọn.
-- Một tệp tạo một đơn vị chương trình. Thu thập toàn bộ khai báo hàm cấp ngoài trước khi chạy các lệnh còn lại theo thứ tự. Hỗ trợ đệ quy tương hỗ. Có thể truyền tên hàm tự định nghĩa. Bọc hàm thư viện trong hàm ẩn danh trước khi truyền. Thân mô-đun chỉ chứa hàm có tên. Chưa có hệ mô-đun nhập động. Phạm vi cục bộ được tạo ở lần gọi hàm. Đọc biến toàn cục trước khi nó có giá trị gây lỗi khi chạy.
+- `nhập` (`nhapf`) là chỉ thị theo ngữ cảnh khi theo sau bằng chuỗi ở đầu tệp. Tệp đích chỉ được nhập tiếp và khai báo khối. Đường dẫn được giải theo thư mục của tệp đang nhập. Gói nguồn có tên được giải theo tệp khóa ở thư mục của chương trình chính. Không cho phép nhập vòng, lặp tên khối hay vượt thư mục gốc. Mỗi tệp chỉ được ghép một lần. Chi tiết trong [hướng dẫn dự án](CONG-CU.md).
+- Sau liên kết, các tệp tạo một đơn vị chương trình. Thu thập toàn bộ khai báo hàm cấp ngoài trước khi chạy các lệnh còn lại theo thứ tự. Hỗ trợ đệ quy tương hỗ. Có thể truyền tên hàm tự định nghĩa. Bọc hàm thư viện trong hàm ẩn danh trước khi truyền. Thân mô-đun chỉ chứa hàm có tên. Chưa có hệ mô-đun nhập động. Phạm vi cục bộ được tạo ở lần gọi hàm. Đọc biến toàn cục trước khi nó có giá trị gây lỗi khi chạy.
 - Biến mới chỉ dùng được sau phép gán. Sau nhánh hoặc khối thử, giá trị mới chỉ khả dụng nếu hai đường đi đều gán. Vòng lặp không bảo đảm chạy một lần. `zugk` thoát vòng gần nhất, `tifb` chuyển sang lượt kế, `traz_ved` thoát hàm gần nhất. Đường ống `a |> f(b)` được hạ thành `f(a,b)` trước kiểm tra số đối số.
 
 ## Kiểu và giá trị
@@ -136,7 +138,7 @@ V dùng kiểu động. Khi bỏ `@`, phép gán có thể thay đổi kiểu. H
 | `zahp_sakj` | Danh sách |
 | `rogg` | Giá trị rỗng NULL |
 
-Khai báo `@` ngay sau tên hằng, sau tham số, sau dấu đóng danh sách tham số cho kết quả, hoặc tại lần gán đầu ở cấp chương trình hay trực tiếp trong thân hàm. Giữ hợp đồng qua lần gán tiếp theo và thao tác sửa phần tử. Một giá trị vô hướng cũng thỏa hợp đồng dãy tương ứng. Kiểm tra hằng số, chuỗi và hằng logic khi dịch nếu biết chắc khác kiểu. Những biểu thức còn lại được kiểm tra khi chạy sau khi tính giá trị. V không tự ép kiểu để thỏa hợp đồng. Ví dụ sau trả 12.
+Khai báo `@` ngay sau tên hằng, sau tham số, sau dấu đóng danh sách tham số cho kết quả, hoặc tại lần gán đầu ở cấp chương trình hay trực tiếp trong thân hàm. Giữ hợp đồng qua lần gán tiếp theo và thao tác sửa phần tử. Một giá trị vô hướng cũng thỏa hợp đồng dãy tương ứng. Trình dịch theo dõi kiểu đã biết của biến, chữ, số, dãy, toán tử, đối số, kiểu trả về và một số hàm chuẩn. Hai nhánh chỉ giữ kết luận khi cùng kiểu. Phép tính `"3" + 1` báo `E_TYPE` ngay tại dấu cộng. Hàm qua biến, kích thước và miền giá trị còn được kiểm tra khi chạy. Phần suy luận mở rộng bỏ qua biểu thức dự phòng và thân khối thử để giữ khả năng bắt lỗi. Các kiểm tra khai báo có sẵn vẫn áp dụng. V không tự ép kiểu để thỏa hợp đồng. Ví dụ sau trả 12.
 
 ~~~text
 haml f(x @ sob, i @ sob: x+1) @ sob {
@@ -159,6 +161,8 @@ thuv_laml {
 
 | Mã | Ý nghĩa |
 |---|---|
+| `E_IMPORT`, `E_PACKAGE` | Lỗi liên kết hoặc tệp khóa |
+| `E_NAME` | Hai cách đặt tên cho cùng mã CVNSS4.0 |
 | `E_SYNTAX` | Phân tích, tên hoặc chữ ký lời gọi không hợp lệ |
 | `E_TYPE` | Sai kiểu, hợp đồng hoặc điều kiện đơn |
 | `E_DATA`, `E_INDEX`, `E_BASE27` | Dữ liệu, vị trí hoặc bảng chữ không hợp lệ |
@@ -174,7 +178,7 @@ thuv_laml {
 
 ## Quốc ngữ và CVNSS4.0
 
-Viết bản nháp theo ngữ pháp V, ví dụ `hàm thống_kê(câu, cỡ: 2)`. Chạy `doiq` hoặc dùng nút **CQN / V** để chuyển các tên. Chuỗi và chú thích không đi qua bộ đổi tên. Khi hai tên khác nhau nhận cùng mã trong bản nháp, trình dịch dừng ở vị trí xung đột. Trong tệp đã viết trực tiếp bằng V, cùng một mã định danh được hiểu là cùng một tên.
+Viết trực tiếp tệp `.vqn`, ví dụ `hàm thống_kê(câu, cỡ: 2)`. Trình quét giữ vị trí theo điểm mã gốc. Dùng `convert` hoặc nút **↓ .v** khi cần một bản CVNSS4.0. Chuỗi và chú thích không đi qua bộ đổi tên. Khi hai tên khác nhau nhận cùng mã trong tệp Quốc ngữ, trình dịch dừng ở vị trí xung đột. Trong tệp đã viết trực tiếp bằng V, cùng một mã định danh được hiểu là cùng một tên.
 
 `takj_tizb` lấy các dãy chữ và dấu tổ hợp, bỏ số và dấu câu, chuẩn hóa dấu tổ hợp tiếng Việt và hạ chữ hoa. `nhomj_tizb` trượt trên dãy đã đưa vào. Nếu dãy trải qua hai câu, cụm từ có thể đi qua ranh giới câu. Hãy tách câu trước khi tính nếu cần bảo toàn ranh giới. `takj_tuk` ghép dài nhất từ trái qua phải, tôn trọng dấu câu. Các chỉ số dựa trên tiếng và từ cần dùng cùng quy tắc tách cho cả mẫu gốc lẫn dự đoán.
 

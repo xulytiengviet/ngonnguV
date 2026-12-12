@@ -1,4 +1,4 @@
-NGÔN NGỮ V 0.4.1 — WINDOWS
+NGÔN NGỮ V 0.5.0 — WINDOWS
 Long Ngo · CVNSS4.0 · Base27 · R · Vlang
 
 Cần Windows 10/11, .NET Framework 4.8 và Microsoft Edge WebView2 Runtime.
@@ -7,11 +7,11 @@ https://developer.microsoft.com/microsoft-edge/webview2/
 Nếu thiếu .NET Framework, xem
 https://dotnet.microsoft.com/download/dotnet-framework/net48
 
-1. Mở V.exe, chọn Quốc ngữ nếu muốn đọc hướng dẫn bằng chữ có dấu.
+1. Mở V.exe, mặc định soạn mã Quốc ngữ.
 2. Chọn một trong 100 bài. Ctrl + Enter chạy mã. Phần kết quả mẫu
-   dùng để tham khảo trước khi chạy. Nút thư mục mở tệp .v UTF-8.
-3. Để viết tên bằng Quốc ngữ, dùng CQN / V chuyển tên sang CVNSS4.0.
-   Ví dụ nhập hai dòng sau rồi chuyển và chạy
+   dùng để tham khảo trước khi chạy. Nút thư mục mở tệp .v hoặc .vqn UTF-8.
+3. Chạy thẳng tệp .vqn. Nút ↓ .v tải bản CVNSS4.0.
+   Ví dụ nhập hai dòng sau rồi chạy
 
    câu là "Tôi yêu tiếng Việt"
    in_ra(tách_tiếng(câu))
@@ -43,12 +43,12 @@ Gỡ ứng dụng qua Cài đặt Windows. Dữ liệu hồ sơ được giữ l
 
 Đối chiếu Get-FileHash -Algorithm SHA256 với SHA256SUMS của bản tải.
 Bộ cài chưa ký Authenticode. Không tắt tính năng bảo vệ của Windows.
-https://github.com/xulytiengviet/ngonnguV/releases/tag/v0.4.1-windows
+https://github.com/xulytiengviet/ngonnguV/releases
 
 MÃ NGUỒN VÀ GIẤY PHÉP
 
 Mã nguồn V và hướng dẫn dựng lại
-https://github.com/xulytiengviet/ngonnguV/tree/v0.4.1-windows
+https://github.com/xulytiengviet/ngonnguV/tree/main
 Nguồn, quy trình dựng WebR và cách lấy mã nguồn R tương ứng
 https://github.com/r-wasm/webr/tree/v0.6.0
 https://cran.r-project.org/src/base/R-4/

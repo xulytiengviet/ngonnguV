@@ -5,26 +5,26 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f8f4">
 <meta name="description" content="100 bài toán xử lý tiếng Việt bằng ngôn ngữ V với CVNSS4.0, Vlang và Base27. Chạy trên trình duyệt bằng WebAssembly.">
-<title>Wony wuw V · 100 bài toán · CVNSS4.0</title>
+<title>Ngôn ngữ V · 100 bài toán · CVNSS4.0</title>
 <link rel="icon" href="web/v.svg">
 <link rel="stylesheet" href="web/style.css">
 </head>
 <body>
 <header><div class="wrap header">
-  <a class="brand" href="./"><img src="web/v.svg" width="37" height="37" alt=""><span data-t="Ngôn ngữ V">Wony wuw V</span></a>
+  <a class="brand" href="./"><img src="web/v.svg" width="37" height="37" alt=""><span data-t="Ngôn ngữ V">Ngôn ngữ V</span></a>
   <nav>
     <button id="dictionary"><i data-i="book"></i><span data-t="Từ điển">Tuk dilq</span></button>
     <button id="help"><i data-i="help"></i><span data-t="Hướng dẫn">Huzx zang</span></button>
     <a id="desktop" href="windows.html" aria-label="Windows"><i data-i="download"></i><span>Windows</span></a>
     <a id="git" href="https://github.com/xulytiengviet/ngonnguV" target="_blank" rel="noopener"><i data-i="git"></i><span>GitHub</span></a>
   </nav>
-  <div class="lang"><button id="vMode" aria-pressed="true">CVNSS4.0</button><button id="qMode" aria-pressed="false">Quốc ngữ</button></div>
+  <div class="lang"><button id="vMode" aria-pressed="false">CVNSS4.0</button><button id="qMode" aria-pressed="true">Quốc ngữ</button></div>
 </div></header>
 <main class="wrap">
   <section class="hero">
     <div>
       <div class="kicker"><span class="bar"></span>V <span id="version"></span> <b>·</b> Base27 <b>·</b> <span data-t="10 chương">10 chugw</span></div>
-      <h1><span data-t="Xử lý tiếng Việt">Xuv lij tizb Vidf</span><span class="dot">.</span></h1>
+      <h1><span data-t="Xử lý tiếng Việt">Xử lý tiếng Việt</span><span class="dot">.</span></h1>
       <a id="spec-link" href="dac-ta.html"><span data-t="Đặc tả và thực hành">Đặc tả và thực hành</span> <span>R + Vlang + CVNSS4.0 + Base27</span> ↗</a>
     </div>
     <svg id="signal" aria-hidden="true" viewBox="0 0 490 106" preserveAspectRatio="xMidYMid meet"></svg>
@@ -59,10 +59,11 @@
         <div class="section-head">
           <div class="section-label"><i data-i="code"></i><span id="filename"></span></div>
           <div class="spacer"></div>
-          <button class="convert" id="convert" data-tip="Đổi tên Quốc ngữ sang mã V">CQN / V</button>
+          <button class="convert" id="format" data-tip="Định dạng mã nguồn"><span data-t="Định dạng">Định dạng</span></button>
+          <button class="convert" id="convert" data-tip="Tải bản CVNSS4.0, giữ bản Quốc ngữ trong trình soạn thảo">↓ .v</button>
           <button class="icon" id="open" data-tip="Mở tệp mã"><i data-i="folder"></i></button>
           <button class="icon" id="save" data-tip="Tải mã V"><i data-i="download"></i></button>
-          <input id="file" type="file" accept=".v,.txt,.vss" hidden>
+          <input id="file" type="file" accept=".vqn,.v,.txt,.vss" hidden>
         </div>
         <div class="editor">
           <pre id="numbers" aria-hidden="true"></pre>

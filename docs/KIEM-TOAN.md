@@ -1,8 +1,14 @@
-# Ngôn ngữ V 0.4.1 · Báo cáo tự kiểm toán kỹ thuật
+# Ngôn ngữ V 0.5.0 · Báo cáo tự kiểm toán kỹ thuật
 
 [Kiểm chứng trực tiếp](https://xulytiengviet.github.io/ngonnguV/kiem-chung.html?vi) · [Trình soạn thảo](https://xulytiengviet.github.io/ngonnguV/) · [Đặc tả](CU-PHAP.md) · [Mã thử](../test/spec.test.mjs)
 
 Ngày đánh giá 12/12/2026. Mốc đối chiếu là [0.3.0](https://github.com/xulytiengviet/ngonnguV/commit/414baf001083caad8ecbdc144bd88d1f046e21f5). Phạm vi gồm trình dịch, cách thực thi trên R và WebR, lõi Vlang, 100 bài toán, ví dụ tương thích và cơ chế công bố. Đây là tự kiểm toán bằng đọc mã và chạy thử. Chưa có chứng nhận độc lập, chuẩn ISO hay xác nhận thứ hạng.
+
+## Từ 0.4.1 lên 0.5.0
+
+Bản này kế thừa [0.4.1](https://github.com/xulytiengviet/ngonnguV/commit/19873e8eb437521efb6a9821cec47f1d21d32588). [Bộ thử công cụ](../test/tools.test.mjs) so chương trình R sinh từ cả hai cách viết của 100 bài, kiểm tra tính ổn định của định dạng, báo lỗi theo cột nguồn, suy luận kiểu và xử lý lỗi động. Các thử nghiệm khác kiểm tra đồ thị mô-đun, khóa SHA-256, dừng ở dòng, LSP qua stdio và xử lý khi thiếu WebAssembly hoặc R. [Hướng dẫn](CONG-CU.md) ghi phạm vi từng công cụ.
+
+Bảng 595 phép đo có [dữ liệu thô và cách tính](../benchmark/README.md). Dùng `python3 benchmark/report.py benchmark/results --check` để đối chiếu. Thời gian là kết quả quan sát trên một máy Linux. Bộ chạy mặc định chưa bật thư viện Vlang bản địa.
 
 ## Phạm vi Windows
 
@@ -42,8 +48,8 @@ node tools/release.mjs --check
 node bin/v.mjs chayr examples/spec/may.v
 ```
 
-- Bộ thử tự động gồm 150 trường hợp ngôn ngữ và giáo trình, 12 trường hợp đối chiếu đặc tả và 2 trường hợp kiểm chứng bản phát hành. Kiểm tra cả danh mục đổi một bit, chữ ký bị sửa và tệp thực thi sai băm.
-- Kiểm tra trực tiếp 100 bài và [7 ví dụ ở cả hai chế độ nhập](https://xulytiengviet.github.io/ngonnguV/dac-ta.html) qua WebR 0.6.0, so với đầu ra R 4.5, đọc lại 10 tệp WAV đơn kênh PCM 16 bit. Kiểm tra trên trang công khai có thể dùng các bài [001](https://xulytiengviet.github.io/ngonnguV/#bai-001), [040](https://xulytiengviet.github.io/ngonnguV/#bai-040), [092](https://xulytiengviet.github.io/ngonnguV/#bai-092) và [100](https://xulytiengviet.github.io/ngonnguV/#bai-100).
+- Bộ thử tự động gồm 150 trường hợp ngôn ngữ và giáo trình, 12 trường hợp đối chiếu đặc tả, 11 nhóm kiểm thử công cụ và 2 trường hợp kiểm chứng bản phát hành. Kiểm tra cả danh mục đổi một bit, chữ ký bị sửa và tệp thực thi sai băm.
+- Chạy 100 bài Quốc ngữ trong Chromium với WebR cục bộ. Có thể kiểm tra thêm [7 ví dụ ở cả hai chế độ nhập](https://xulytiengviet.github.io/ngonnguV/dac-ta.html) qua WebR 0.6.0, so với đầu ra R 4.5, đọc lại 10 tệp WAV đơn kênh PCM 16 bit. Kiểm tra trên trang công khai có thể dùng các bài [001](https://xulytiengviet.github.io/ngonnguV/#bai-001), [040](https://xulytiengviet.github.io/ngonnguV/#bai-040), [092](https://xulytiengviet.github.io/ngonnguV/#bai-092) và [100](https://xulytiengviet.github.io/ngonnguV/#bai-100).
 - Tại bài 001, chạy lô với ba dòng “Tôi yêu tiếng Việt”, “Bến Tre”, “Sinh viên”. Ba kết quả cần có 4, 2, 2 tiếng theo thứ tự. Tại bài 040, thử dòng thứ hai là “1234”. Trang cần báo `[2]` và `E_BASE27`. Chạy lại mẫu đơn để xác nhận bộ chạy phục hồi.
 - Bộ quy tắc CVNSS4.0 5.0.0-audit-safe qua 23 kiểm thử tích hợp. Kiểm kê 758 dòng, 336 mục bổ sung, 56 nhóm mơ hồ và 5 nhóm va chạm trọng yếu. Các số này mô tả phạm vi dữ liệu. Để kiểm tra bảo toàn mặt chữ, xem bài 100.
 

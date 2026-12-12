@@ -9,7 +9,9 @@ import {$,art,download} from './ui.mjs';
 
 const bridge=desktop?window.chrome?.webview:null;
 const base='https://github.com/xulytiengviet/ngonnguV/releases/';
-const tag='v'+version+'-windows';
+// The installer has its own release cycle. Never link to an unpublished tag.
+const installer='0.4.1';
+const tag='v'+installer+'-windows';
 const assets=base+'download/'+tag+'/';
 const label=(id,text)=>$(id).textContent=text;
 const hash=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),
@@ -23,7 +25,8 @@ if(desktop){
   label('heading','Kiểm tra 100 bài');
   label('suite','Đối chiếu với R');
 }else{
-  for(const arch of ['x64','x86']) $(arch).href=assets+'NgonNguV-'+version+'-win-'+arch+'-Setup.exe';
+  label('installerVersion',installer);
+  for(const arch of ['x64','x86']) $(arch).href=assets+'NgonNguV-'+installer+'-win-'+arch+'-Setup.exe';
   $('artifacts').href=base+'tag/'+tag;
   $('sums').href=assets+'SHA256SUMS';
 }
@@ -114,7 +117,7 @@ if(bridge){
       label('intro',job.name);
       status('Đang chạy…');
       try{
-        const {result}=await evaluate(job.code,{runtime:await runtime(),data:job.data},r=>runR(r,()=>{}));
+        const {result}=await evaluate(job.code,{cqn:/\.vqn$/i.test(job.name),runtime:await runtime(),data:job.data},r=>runR(r,()=>{}));
         bridge.postMessage({event:'run',ok:true,text:result.text});
       }catch(e){bridge.postMessage({event:'run',ok:false,text:String(e.message||e)})}
       finally{stopR()}

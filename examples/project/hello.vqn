@@ -1,0 +1,3 @@
+câu là dữ_liệu("Tôi học tiếng Việt. Việt Nam.")
+tiếng là tách_tiếng(câu)
+in_ra(tần_số(tiếng))

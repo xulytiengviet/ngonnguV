@@ -1,10 +1,10 @@
-# Ngôn ngữ V 0.4.1 · Đặc tả và thực hành
+# Ngôn ngữ V 0.5.0 · Đặc tả và thực hành
 
 [Mở phòng thực hành](https://xulytiengviet.github.io/ngonnguV/dac-ta.html) · [Văn phạm EBNF](CU-PHAP.md) · [Từ điển](TU-DIEN.md) · [100 bài](100-BAI.md) · [Nguồn và phiên bản](NGUON.md)
 
 **Ngôn ngữ V = từ vựng + cú pháp + ngữ nghĩa + hệ thống kiểu + tổ chức chương trình + môi trường thực thi, thư viện và công cụ.**
 
-V là ngôn ngữ chuyên xử lý tiếng Việt phát triển trên R-Trit. Chương trình dùng 21 từ khóa và 137 hàm thư viện. Cả hai trình dịch đều dùng đuôi .v. Dùng node bin/v.mjs cho tệp của sinh viên, dùng trình biên dịch Vlang cho vlang/kernels.v.
+V là ngôn ngữ chuyên xử lý tiếng Việt phát triển trên R-Trit. Chương trình dùng 21 từ khóa và 137 hàm thư viện. Tệp .vqn dùng Quốc ngữ và tệp .v dùng CVNSS4.0. Vlang cũng dùng đuôi .v. Dùng node bin/v.mjs cho tệp của sinh viên, dùng trình biên dịch Vlang cho vlang/kernels.v.
 
 | Thành phần | Vai trò trong một lần chạy | Mã thực thi |
 |---|---|---|
@@ -35,7 +35,7 @@ Công thức d = 9(t₀ + 1) + 3(t₁ + 1) + t₂ + 1 khôi phục chỉ số 0�
 
 Bộ quét đọc UTF-8, lưu dòng và cột. Dấu # mở chú thích. Chuỗi nằm giữa hai dấu nháy kép và dùng quy tắc thoát JSON. Tên dùng chữ thường CVNSS4.0, chữ số cuối mỗi phần và dấu gạch dưới. Ví dụ mas_hoaj là một tên hàm, còn "tiếng" là dữ liệu giữ nguyên dấu.
 
-Bản nháp Quốc ngữ dùng cùng ngữ pháp. Khi hai tên khác nghĩa có cùng mã, bước chuyển tên báo xung đột. Trong mã V đã chuyển, hai cách viết trùng mã chỉ còn một tên.
+Tệp Quốc ngữ .vqn dùng cùng ngữ pháp với tệp .v. Có thể chạy thẳng cả hai cách viết. Khi hai tên khác nghĩa có cùng mã, bước chuyển tên báo xung đột. Trong mã V đã chuyển, hai cách viết trùng mã chỉ còn một tên.
 
 [Thử trực tiếp · CVNSS4.0 và Base27](https://xulytiengviet.github.io/ngonnguV/dac-ta.html#vd-base27)
 
@@ -67,7 +67,7 @@ Dùng dữ liệu theo lô khi đo hiệu năng. So sánh cùng đầu vào, cù
 
 ### 2.1 Hệ thống kiểu
 
-V có kiểu động với chín hợp đồng kiểu tùy chọn. Viết x @ sob lal 3 để ràng buộc x là số hữu hạn. ciwq(x) cho biết kiểu chi tiết. Trình dịch kiểm tra tên, số đối số và phạm vi. R xác định kiểu giá trị khi chạy. ciwq_cuaz trả nhãn kiểu. civq_ciwq(x, 0) đòi x có kiểu số và trả lại x. sagp_sob và sagp_chuw ép kiểu theo R.
+V có kiểu động với chín hợp đồng kiểu tùy chọn. Viết x @ sob lal 3 để ràng buộc x là số hữu hạn. ciwq(x) cho biết kiểu chi tiết. Trình dịch kiểm tra tên, số đối số, phạm vi và các lỗi kiểu có thể xác định từ biểu thức, nhánh và chữ ký. R xác định kiểu giá trị khi chạy. ciwq_cuaz trả nhãn kiểu. civq_ciwq(x, 0) đòi x có kiểu số và trả lại x. sagp_sob và sagp_chuw ép kiểu theo R.
 
 Dãy cùng kiểu dùng một nhãn cho cả dãy. [1,"2"] được nâng thành dãy chữ. Kích thước, miền trit và giá trị thiếu cần kiểm tra riêng. Không suy luận kiểu tĩnh cho toàn chương trình.
 
@@ -107,9 +107,9 @@ Có thể truyền hàm tự định nghĩa như một giá trị. ap_zugr(d, f)
 
 ### 2.6 Tổ chức chương trình
 
-Một tệp là một chương trình. koib a { … } nhóm các hàm theo không gian tên trong tệp. Dùng a.do(x) để gọi, kể cả từ hàm khác trong cùng khối. a.do và b.do có thể cùng tồn tại.
+Trên máy, nhapf "lib/a.v" nhập các khối của tệp khác. Dùng nhập "lib/a.vqn" khi soạn bằng Quốc ngữ. koib a { … } nhóm các hàm theo không gian tên. Dùng a.do(x) để gọi, kể cả từ hàm khác trong cùng khối. a.do và b.do có thể cùng tồn tại.
 
-Các hàm trong khối đều truy cập được qua tên đầy đủ. Chưa có nhập tệp, lớp, giao diện kiểu, generic hay trình quản lý gói V riêng. Gói R bên dưới do môi trường R quản lý.
+Các hàm trong khối đều truy cập được qua tên đầy đủ. Lệnh pkg quản lý gói nguồn cục bộ trong v.lock.json. Trình duyệt chạy từng tệp độc lập. Chưa có lớp hay generic. Gói R bên dưới do môi trường R quản lý.
 
 [Thử trực tiếp · Khối và hằng](https://xulytiengviet.github.io/ngonnguV/dac-ta.html#vd-khoi)
 
@@ -147,9 +147,9 @@ mas_sob nhận a…z và dấu cách ASCII của bài 040. cij_hiwf ghép số t
 
 ### 2.11 Công cụ và hệ sinh thái
 
-Dùng sodj để kiểm tra tĩnh, cayy để xem cây JSON, cano_led để căn lề, tra để tra chữ ký, doiq để chuyển bản nháp và zikr để xuất R. Chạy bằng chayr. Hệ thống đánh dấu dòng, hỗ trợ xem mã R và kiểm tra mẫu.
+Dùng sodj để kiểm tra tĩnh, cayy để xem cây JSON, cano_led để căn lề, tra để tra chữ ký, doiq để chuyển tên Quốc ngữ và zikr để xuất R. Chạy bằng chayr. Hệ thống đánh dấu dòng, hỗ trợ xem mã R và kiểm tra mẫu.
 
-Dùng npm test để kiểm thử, npm run build để tạo lại tài liệu và ví dụ. Công cụ đồng bộ đối chiếu SHA-256 với phiên bản lõi đã ghim. Chưa có trình gỡ lỗi dừng từng lệnh hay bộ cài gói V.
+Dùng npm test để kiểm thử, npm run build để tạo lại tài liệu và ví dụ. Công cụ đồng bộ đối chiếu SHA-256 với phiên bản lõi đã ghim. Lệnh debug dừng theo câu lệnh. fmt định dạng mã, lsp cung cấp gợi ý và chẩn đoán, doctor kiểm tra môi trường.
 
 [Thử trực tiếp · CVNSS4.0 và Base27](https://xulytiengviet.github.io/ngonnguV/dac-ta.html#vd-base27)
 
