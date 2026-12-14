@@ -20,6 +20,16 @@ jobs:
           r-version: '4.5.2'
           use-public-rspm: true
       - run: node tools/release.mjs --check
+      - name: Compare native SWI-Prolog, WebAssembly, Python and TypeScript
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends swi-prolog-nox
+          npm install --ignore-scripts --no-save --prefix "$RUNNER_TEMP/vlogic" typescript@5.9.3 swipl-wasm@8.3.1
+          node test/logic-wasm.mjs "$RUNNER_TEMP/vlogic/node_modules/swipl-wasm/dist/swipl/swipl-bundle.js"
+          python3 test/logic-python.py
+          "$RUNNER_TEMP/vlogic/node_modules/.bin/tsc" --strict --noEmit --target es2022 --module nodenext --allowImportingTsExtensions test/logic-ts.mts
+          node --experimental-strip-types test/logic-ts.mts
       - run: npm test
       - run: node tools/build.mjs --check
       - run: node --check web/app.mjs

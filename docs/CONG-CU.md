@@ -1,4 +1,4 @@
-# Thực hành với V 0.5.0
+# Thực hành với V 0.6.0
 
 [Mở trình soạn thảo](https://xulytiengviet.github.io/ngonnguV/) · [Quy cách](CU-PHAP.md) · [Đối chứng hiệu năng](../benchmark/README.md)
 
@@ -9,6 +9,7 @@
 | Soạn và chạy một bài trên web | Trình duyệt hỗ trợ WebAssembly, WebR tải khi chạy |
 | Kiểm tra, xem AST, chuyển mã, định dạng, LSP, quản lý gói | Node.js 20 trở lên, mã nguồn V |
 | Chạy, gỡ lỗi bằng dòng lệnh | Node.js và R từ 4.5, không cần gói CRAN |
+| [Suy luận theo cặp tiếng](PROLOG.md) | `logic` dùng Node và SWI-Prolog, `--prolog run` cần thêm R, trang riêng dùng Wasm |
 | Thử bốn phép toán bản địa | Thêm thư viện Vlang tùy chọn trên Linux x86-64 |
 
 Tại thư mục gốc, dùng `node bin/v.mjs doctor`. Lệnh trả mã 1 nếu chưa đủ môi trường để chạy cục bộ. Có thể đặt `RSCRIPT` trỏ tới tệp thực thi Rscript. Khi môi trường Node không cung cấp WebAssembly, bảng Base27/CRT có bản JavaScript đối chiếu. Lỗi tải một tệp Wasm hỏng vẫn được báo. Trên web, WebR cần WebAssembly.

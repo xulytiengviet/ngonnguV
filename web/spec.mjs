@@ -41,7 +41,7 @@ export const paths=[
       'Một chương trình V chạy tuần tự. Cột của bảng là đơn vị tính trong các hàm theo lô. Lời gọi Vlang đồng bộ trong tiến trình R. Chạy lô trên web nhận 1–32 dòng, chia cho tối đa hai worker WebR và xuất đúng thứ tự. Nếu có lỗi, cả lô dừng. Chưa có cú pháp tạo luồng, async/await hay actor trong V.'],
     ['runtime','Môi trường thực thi','lo',
       'Trình dịch JavaScript chuyển mã V thành R. Trên máy dùng Rscript. Trong trình duyệt dùng WebR. R quản lý đối tượng và thu gom bộ nhớ. Với --vlang, R gọi hàm đã đăng ký qua .Call và lớp C trên Linux x86-64.',
-      'Lõi Vlang đọc i32 và f64, ghi vào bộ đệm do R cấp rồi trả quyền điều khiển. bof_tihj() báo chế độ phiên. Trong trình duyệt, mô-đun WebAssembly biên dịch từ Vlang tạo bảng Base27, trit và CRT108 trước khi WebR chạy.'],
+      'Lõi Vlang đọc i32 và f64, ghi vào bộ đệm do R cấp rồi trả quyền điều khiển. bof_tihj() báo chế độ phiên. Trong trình duyệt, mô-đun WebAssembly biên dịch từ Vlang tạo bảng Base27, trit và CRT108 trước khi WebR chạy. Khi có --prolog, R chuyển từng dãy cần giải mã tới cùng một phiên SWI-Prolog. Phòng suy luận trên web chạy riêng bằng SWI-Prolog/Wasm.'],
     ['thu-vien','Thư viện chuẩn','base27',
       'Hàm zuw_liwf đọc đầu vào, in_ra ghi kết quả. Các nhóm hàm gồm dãy, danh sách, ma trận, văn bản, CVNSS4.0, trit, thống kê, gán nhãn và âm thanh. Mỗi hàm có chữ ký trong từ điển.',
       'mas_sob nhận a…z và dấu cách ASCII của bài 040. cij_hiwf ghép số thành chuỗi. tam_fany chuyển số 0…26 thành ba trit. Mã có chữ hoa hoặc dấu câu cần quy ước xử lý riêng. Chương trình V không có hàm truy cập mạng hay đọc tệp tùy ý.'],

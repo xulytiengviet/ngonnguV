@@ -252,13 +252,15 @@ function generate(body,debug=false) {
   return {program:head.join('\n')+'\n'+main,used};
 }
 
-export function compile(source,{runtime='',data='',extra=[],cqn=false,ast=parse(source,{cqn}),debug=false}={}) {
+export function compile(source,{runtime='',data='',extra=[],cqn=false,ast=parse(source,{cqn}),debug=false,liveDecode=false}={}) {
   const {program,used}=generate(ast.body,debug);
   checkTypes(ast.body);
   if (data.length>524288) fail(null,'Dữ liệu vượt giới hạn 524288 ký tự');
   if (!runtime) return {ast,program,used};
   const input=used.has('v_input')?data:'';
-  const table=dictionary([...ast.strings,input,...extra],used);
+  const lookup=new Set(used);
+  if(liveDecode)lookup.delete('v_decode');
+  const table=dictionary([...ast.strings,input,...extra],lookup);
   const r=[
     '# V '+version+' · CVNSS4.0 · UTF-8 · GPL-3.0-or-later',
     'local({','v_loc <- new.env(parent = emptyenv())','v_loc$line <- 1L',

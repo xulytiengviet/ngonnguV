@@ -1,6 +1,12 @@
-# Ngôn ngữ V 0.5.0 · Báo cáo tự kiểm toán kỹ thuật
+# Ngôn ngữ V 0.6.0 · Báo cáo tự kiểm toán kỹ thuật
 
 [Kiểm chứng trực tiếp](https://xulytiengviet.github.io/ngonnguV/kiem-chung.html?vi) · [Trình soạn thảo](https://xulytiengviet.github.io/ngonnguV/) · [Đặc tả](CU-PHAP.md) · [Mã thử](../test/spec.test.mjs)
+
+## Suy luận trong V 0.6.0
+
+Ngày 14/12/2026, đối chiếu [bộ luật](../prolog/core.pl) với bộ chuyển mã có SHA-256 trong [nguồn gốc](NGUON.md). [Bộ thử](../test/logic.test.mjs) kiểm tra 758 dòng, 336 mục vá, 56 chính sách, 5 va chạm, lỗi giao thức, lô, ngữ cảnh và R. [Phép đối chiếu Wasm](../test/logic-wasm.mjs) so từng lựa chọn và bằng chứng của 817 đầu vào ở ba chế độ. [Số đo](PROLOG.md#hiệu-năng) chỉ dùng để so chi phí trên dữ liệu thử. Chưa đo độ chính xác ngữ cảnh trên tập gán nhãn độc lập.
+
+## Các mốc trước
 
 Ngày đánh giá 12/12/2026. Mốc đối chiếu là [0.3.0](https://github.com/xulytiengviet/ngonnguV/commit/414baf001083caad8ecbdc144bd88d1f046e21f5). Phạm vi gồm trình dịch, cách thực thi trên R và WebR, lõi Vlang, 100 bài toán, ví dụ tương thích và cơ chế công bố. Đây là tự kiểm toán bằng đọc mã và chạy thử. Chưa có chứng nhận độc lập, chuẩn ISO hay xác nhận thứ hạng.
 

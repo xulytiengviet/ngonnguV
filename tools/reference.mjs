@@ -12,6 +12,7 @@ export function reference(save){
     '| Thành phần | Vai trò trong một lần chạy | Mã thực thi |',
     '|---|---|---|',
     '| CVNSS4.0 | Tên, từ khóa, chuyển mã, ứng viên và kiểm tra va chạm | [Danh mục](../src/catalog.mjs) và [bộ quét](../src/parser.mjs) |',
+    '| SWI-Prolog | Xét ứng viên theo cặp tiếng, trả căn cứ hoặc giữ nguyên mã | [Bộ luật](../prolog/core.pl), [bài thực hành](PROLOG.md) |',
     '| V | Tạo AST, kiểm tra phạm vi, chữ ký và sinh R | [Trình dịch](../src/compiler.mjs) |',
     '| R / WebR | Đánh giá biểu thức, thư viện, bộ nhớ, kết quả | [Môi trường](../src/runtime.R) và [hàm bài học](../src/study.R) |',
     '| Base27 | Ánh xạ 27 ký hiệu của bài 040, ba trit cân bằng cho mỗi ký hiệu | [Lõi dùng chung](../src/trit.R) |',

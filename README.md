@@ -1,9 +1,24 @@
 # Wony wuw V · Ngôn ngữ V
 
-**V 0.5.0** dùng cho tính toán và xử lý tiếng Việt. Viết bằng Quốc ngữ trong tệp `.vqn` hoặc dùng CVNSS4.0 trong tệp `.v`. Hai cách viết dùng chung cú pháp, kiểm tra kiểu và bộ chạy R/WebR. Chuỗi và chú thích giữ nguyên dấu.
+**V 0.6.0** dùng cho tính toán và xử lý tiếng Việt. Viết bằng Quốc ngữ trong tệp `.vqn` hoặc dùng CVNSS4.0 trong tệp `.v`. Hai cách viết dùng chung cú pháp, kiểm tra kiểu và bộ chạy R/WebR. Chuỗi và chú thích giữ nguyên dấu.
 
 [![Kiểm thử](https://github.com/xulytiengviet/ngonnguV/actions/workflows/verify.yml/badge.svg)](https://github.com/xulytiengviet/ngonnguV/actions/workflows/verify.yml)
 **[Mở trình soạn thảo V](https://xulytiengviet.github.io/ngonnguV/)** · [Tải mã nguồn](https://github.com/xulytiengviet/ngonnguV/archive/refs/heads/main.zip) · [Từ điển 137 hàm](docs/TU-DIEN.md) · [Cú pháp](docs/CU-PHAP.md) · [100 bài thực hành](docs/100-BAI.md) · [Kiểm chứng chữ ký SHA-256](https://xulytiengviet.github.io/ngonnguV/kiem-chung.html?vi)
+
+## Giải mã tiếng Việt bằng CVNSS4.0 và SWI-Prolog
+
+**[Thử một câu trên trình duyệt](https://xulytiengviet.github.io/ngonnguV/suy-luan.html)** · [Lõi Prolog](prolog/core.pl) · [Tích hợp R, Vlang, Python và TypeScript](docs/PROLOG.md) · [Kết quả đo](docs/PROLOG.md#hiệu-năng)
+
+V 0.6.0 giữ nguyên 137 hàm. Khi bật `--prolog`, hàm `giải_mã` dùng cả câu để chọn giữa các ứng viên. Trong `xuv lij`, từ “xử” giúp chọn “lý”. Khi gặp `lij` riêng lẻ ở chế độ `strict`, hàm giữ lại mã để người đọc quyết định. Dùng `logic` để lấy danh sách ứng viên, bằng chứng và các vị trí còn mơ hồ.
+
+~~~sh
+node bin/v.mjs doctor
+node bin/v.mjs --prolog run examples/logic/phan-tich.vqn
+node bin/v.mjs --prolog=strict --vlang run examples/logic/phan-tich.vqn
+node bin/v.mjs logic < examples/logic/cau.ndjson
+~~~
+
+Lệnh chạy tệp cần Node.js 20+, R 4.5+ và SWI-Prolog với thư viện HTTP/JSON. Lệnh có `--vlang` cần thêm `npm run build:native` trên Linux x86-64. Lệnh cuối chỉ dùng Node và SWI-Prolog. Phòng suy luận trên web tải bản Wasm riêng. Trình soạn thảo 100 bài tiếp tục chạy được với WebR.
 
 ## Bắt đầu với Quốc ngữ
 
@@ -27,11 +42,11 @@ Lệnh đầu chỉ cần Node.js 20 trở lên. Hai lệnh chạy cần thêm R
 
 **[Tải Windows x64 và x86](https://xulytiengviet.github.io/ngonnguV/windows.html)** · [Bộ cài và bản di động](https://github.com/xulytiengviet/ngonnguV/releases/tag/v0.4.1-windows) · [Dựng và kiểm tra](docs/WINDOWS.md)
 
-Mở **V.exe** để chọn bài hoặc nạp tệp `.v`. Chọn **Quốc ngữ** để đọc hướng dẫn có dấu. Nhấn **Ctrl + Enter** để chạy. Đây là bộ cài 0.4.1 dùng tệp `.v`. Các lệnh công cụ của 0.5.0 chạy từ mã nguồn. WebR 0.6.0 có trong bộ cài. Máy cần Windows 10/11, .NET Framework 4.8 và WebView2 Runtime. Tệp cài chưa ký Authenticode.
+Mở **V.exe** để chọn bài hoặc nạp tệp `.v`. Chọn **Quốc ngữ** để đọc hướng dẫn có dấu. Nhấn **Ctrl + Enter** để chạy. Đây là bộ cài 0.4.1 dùng tệp `.v`. Các lệnh mới và tích hợp Prolog của 0.6.0 chạy từ mã nguồn. WebR 0.6.0 có trong bộ cài. Máy cần Windows 10/11, .NET Framework 4.8 và WebView2 Runtime. Tệp cài chưa ký Authenticode.
 
 Chọn **Kiểm tra 100 bài** để tự đối chiếu và lưu báo cáo JSON. Trong PowerShell, dùng `Start-Process .\V.exe -Wait -PassThru -ArgumentList '--audit bao-cao.json'` ở thư mục có quyền ghi và chọn tên báo cáo mới.
 
-## V 0.5.0 trên trình duyệt
+## V 0.6.0 trên trình duyệt
 
 Mở [bài 001](https://xulytiengviet.github.io/ngonnguV/#bai-001) để soạn mã có dấu. Chọn **CVNSS4.0** để xem bản chuyển mã. Nhấn **Chạy mã** để thực thi ngay trên máy đang mở trang. Nhấn **Chạy lô** để xử lý từng dòng văn bản. Lần sử dụng đầu tiên cần mạng để tải WebR. Trình duyệt thực hiện phân tích cú pháp, tạo mã cho bộ chạy và xử lý dữ liệu.
 
@@ -42,7 +57,7 @@ Mở [bài 001](https://xulytiengviet.github.io/ngonnguV/#bai-001) để soạn 
 
 ## Ngôn ngữ V trên R-Trit
 
-**R + Vlang + CVNSS4.0 + Base27** là kiến trúc chung của hai kho. V dùng từ vựng và quy tắc đặt tên CVNSS4.0. Trình dịch tạo cây cú pháp, kiểm tra tên cùng phạm vi rồi sinh R. Base27 biểu diễn ký hiệu bằng trit. R xử lý dữ liệu, thống kê, quản lý bộ nhớ và có thể gọi thư viện Vlang qua lớp C.
+**CVNSS4.0 + SWI-Prolog** là lõi suy luận của V 0.6.0. Lớp tính toán **R + Vlang + Base27** tiếp tục dùng ABI của R-Trit. V dùng từ vựng và quy tắc đặt tên CVNSS4.0. Trình dịch tạo cây cú pháp, kiểm tra tên cùng phạm vi rồi sinh R. Base27 biểu diễn ký hiệu bằng trit. R xử lý dữ liệu, thống kê, quản lý bộ nhớ và có thể gọi thư viện Vlang qua lớp C.
 
 | Góc nhìn | Đọc và thực hành |
 |---|---|

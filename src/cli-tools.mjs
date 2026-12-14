@@ -12,6 +12,9 @@ export function doctor(){
   const check=spawnSync(process.env.RSCRIPT||'Rscript',['--vanilla','-e',
     'cat(as.character(getRversion()));quit(status=as.integer(getRversion()<"'+minimumR+'"))'],
     {encoding:'utf8',timeout:8000,windowsHide:true});
+  const swi=spawnSync(process.env.SWIPL||'swipl',['-q','-f','none','-g',
+    'use_module(library(http/json)),current_prolog_flag(version_data,swi(A,B,C,_)),format("~d.~d.~d~n",[A,B,C]),halt'],
+    {encoding:'utf8',timeout:5000,windowsHide:true});
   const native=process.platform==='linux'&&process.arch==='x64'&&
     ['rtrit.so','libtritv.so'].every(f=>existsSync(join(root,'vlang',f)));
   console.log([
@@ -20,6 +23,7 @@ export function doctor(){
     'run / debug · Rscript '+(check.stdout?.trim()||'chưa tìm thấy')+
       (check.status===0?' ✓':' · cần R ≥ '+minimumR+' hoặc đặt RSCRIPT'),
     'Base27 · '+backend+' · WebR '+webRVersion+' chỉ tải trên trình duyệt',
+    '--prolog / logic · '+(swi.status===0?'SWI-Prolog '+swi.stdout.trim():'tùy chọn, cần swipl và http/json hoặc đặt SWIPL'),
     '--vlang · '+(native?'đã có hai thư viện, kiểm tra bằng npm run test:native':'tùy chọn, chưa cài')
   ].join('\n'));
   if(check.status!==0||Number(process.versions.node.split('.')[0])<20)process.exitCode=1;

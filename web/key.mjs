@@ -1,2 +1,2 @@
 // Release-specific public SPKI digest. See docs/KIEM-TOAN.md.
-export const keyId='07b80db8fb626b30230044adf571adfb636eeae2d14bb87ccc51ab0e1decf5e3';
+export const keyId='079d0d3e70e598d582c08b5b5e5204332d21616bd6959880125489365996636c';

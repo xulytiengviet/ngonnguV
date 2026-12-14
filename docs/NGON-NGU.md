@@ -1,4 +1,4 @@
-# Ngôn ngữ V 0.5.0 · Đặc tả và thực hành
+# Ngôn ngữ V 0.6.0 · Đặc tả và thực hành
 
 [Mở phòng thực hành](https://xulytiengviet.github.io/ngonnguV/dac-ta.html) · [Văn phạm EBNF](CU-PHAP.md) · [Từ điển](TU-DIEN.md) · [100 bài](100-BAI.md) · [Nguồn và phiên bản](NGUON.md)
 
@@ -9,6 +9,7 @@ V là ngôn ngữ chuyên xử lý tiếng Việt phát triển trên R-Trit. Ch
 | Thành phần | Vai trò trong một lần chạy | Mã thực thi |
 |---|---|---|
 | CVNSS4.0 | Tên, từ khóa, chuyển mã, ứng viên và kiểm tra va chạm | [Danh mục](../src/catalog.mjs) và [bộ quét](../src/parser.mjs) |
+| SWI-Prolog | Xét ứng viên theo cặp tiếng, trả căn cứ hoặc giữ nguyên mã | [Bộ luật](../prolog/core.pl), [bài thực hành](PROLOG.md) |
 | V | Tạo AST, kiểm tra phạm vi, chữ ký và sinh R | [Trình dịch](../src/compiler.mjs) |
 | R / WebR | Đánh giá biểu thức, thư viện, bộ nhớ, kết quả | [Môi trường](../src/runtime.R) và [hàm bài học](../src/study.R) |
 | Base27 | Ánh xạ 27 ký hiệu của bài 040, ba trit cân bằng cho mỗi ký hiệu | [Lõi dùng chung](../src/trit.R) |
@@ -133,7 +134,7 @@ Một chương trình V chạy tuần tự. Cột của bảng là đơn vị t�
 
 Trình dịch JavaScript chuyển mã V thành R. Trên máy dùng Rscript. Trong trình duyệt dùng WebR. R quản lý đối tượng và thu gom bộ nhớ. Với --vlang, R gọi hàm đã đăng ký qua .Call và lớp C trên Linux x86-64.
 
-Lõi Vlang đọc i32 và f64, ghi vào bộ đệm do R cấp rồi trả quyền điều khiển. bof_tihj() báo chế độ phiên. Trong trình duyệt, mô-đun WebAssembly biên dịch từ Vlang tạo bảng Base27, trit và CRT108 trước khi WebR chạy.
+Lõi Vlang đọc i32 và f64, ghi vào bộ đệm do R cấp rồi trả quyền điều khiển. bof_tihj() báo chế độ phiên. Trong trình duyệt, mô-đun WebAssembly biên dịch từ Vlang tạo bảng Base27, trit và CRT108 trước khi WebR chạy. Khi có --prolog, R chuyển từng dãy cần giải mã tới cùng một phiên SWI-Prolog. Phòng suy luận trên web chạy riêng bằng SWI-Prolog/Wasm.
 
 [Thử trực tiếp · Xử lý theo lô](https://xulytiengviet.github.io/ngonnguV/dac-ta.html#vd-lo)
 

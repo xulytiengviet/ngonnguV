@@ -1,8 +1,10 @@
-# Quy cách ngôn ngữ V 0.5.0
+# Quy cách ngôn ngữ V 0.6.0
 
 [Trang đầu](../README.md) · [Từ điển](TU-DIEN.md) · [Mã ví dụ](../examples/)
 
-Đây là tài liệu chuẩn tắc của dự án ở phiên bản 0.5.0. Chữ ký thư viện được sinh từ [danh mục](../src/catalog.mjs). [Bộ thử](../test/spec.test.mjs) lưu các trường hợp đối chiếu. Khi đặc tả và thực thi khác nhau, ghi nhận sai khác kèm mã tái hiện trước khi thay đổi quy tắc.
+Đây là tài liệu chuẩn tắc của dự án ở phiên bản 0.6.0. Chữ ký thư viện được sinh từ [danh mục](../src/catalog.mjs). [Bộ thử](../test/spec.test.mjs) lưu các trường hợp đối chiếu. Khi đặc tả và thực thi khác nhau, ghi nhận sai khác kèm mã tái hiện trước khi thay đổi quy tắc.
+
+V 0.6 giữ nguyên cú pháp và chữ ký hàm. [Hồ sơ thực thi Prolog](PROLOG.md) chỉ thay cách chọn ứng viên của `giải_mã` trong lệnh chạy có `--prolog`. Các phép kiểm tra dùng kết quả giải mã cũng chịu ảnh hưởng. Từ khóa, tên hàm và định danh luôn dùng bảng chuẩn.
 
 ## Đọc chương trình V
 

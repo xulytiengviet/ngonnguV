@@ -1,0 +1,10 @@
+# Đọc cả câu để giữ ngữ cảnh, sau đó thống kê bằng R hoặc R + Vlang.
+câu là dữ_liệu("toiy ses hocr xuv lij tizb vidf")
+kết_quả là giải_mã(câu)
+in_ra(kết_quả)
+tiếng là tách_tiếng(kết_quả)
+in_ra(tần_số(tiếng))
+mã là mã_số(mã_hóa(ghép(tiếng)))
+in_ra(đếm_mã(mã + 1, 27))
+in_ra(tất_cả(từ_tam_phân(tam_phân(mã)) == mã))
+in_ra(bộ_tính())

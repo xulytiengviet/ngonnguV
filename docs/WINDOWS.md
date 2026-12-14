@@ -2,9 +2,9 @@
 
 [Tải các tệp phát hành](https://github.com/xulytiengviet/ngonnguV/releases/tag/v0.4.1-windows) · [Hướng dẫn sử dụng](../windows/HUONG-DAN.txt) · [Quy trình tự động](../.github/workflows/windows.yml)
 
-## Khác biệt với mã nguồn 0.5.0
+## Khác biệt với mã nguồn 0.6.0
 
-Liên kết tải chỉ tới phiên bản Windows 0.4.1. Khi dựng mã 0.5.0 từ nhánh chính, chương trình nhận thêm tệp Quốc ngữ `.vqn` khi mở hoặc chạy với `--run`. Trình đóng gói dùng bản trình duyệt `dist/webr.js` trong gói npm 0.6.0 và kiểm tra SHA-256 trước khi đặt tên `webr.mjs`. Không cần tải thêm mô-đun khởi động từ CDN. Bộ thử có thêm một lệnh chạy tệp `.vqn` với dữ liệu UTF-8. Công cụ dòng lệnh Node cho dự án nhiều tệp được [mô tả riêng](CONG-CU.md).
+Liên kết tải chỉ tới phiên bản Windows 0.4.1. Khi dựng mã 0.6.0 từ nhánh chính, chương trình nhận thêm tệp Quốc ngữ `.vqn` khi mở hoặc chạy với `--run`. Trình đóng gói dùng bản trình duyệt `dist/webr.js` trong gói npm 0.6.0 và kiểm tra SHA-256 trước khi đặt tên `webr.mjs`. Không cần tải thêm mô-đun khởi động từ CDN. Bộ thử có thêm một lệnh chạy tệp `.vqn` với dữ liệu UTF-8. Công cụ dòng lệnh Node cho dự án nhiều tệp được [mô tả riêng](CONG-CU.md).
 
 ## Chọn đúng kiến trúc
 

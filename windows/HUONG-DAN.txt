@@ -1,4 +1,4 @@
-NGÔN NGỮ V 0.5.0 — WINDOWS
+NGÔN NGỮ V 0.6.0 — WINDOWS
 Long Ngo · CVNSS4.0 · Base27 · R · Vlang
 
 Cần Windows 10/11, .NET Framework 4.8 và Microsoft Edge WebView2 Runtime.
