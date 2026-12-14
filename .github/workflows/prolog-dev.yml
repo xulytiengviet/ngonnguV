@@ -1,0 +1,43 @@
+name: Prolog development verification
+on:
+  push:
+    branches: ['dev/prolog-global-core']
+  pull_request:
+    branches: [main]
+    paths:
+      - 'prolog/**'
+      - 'src/logic.mjs'
+      - 'src/swipl*'
+      - 'test/logic*'
+      - 'sdk/**'
+      - 'web/logic*'
+      - 'suy-luan.html'
+      - 'bin/v.mjs'
+      - '.github/workflows/prolog-dev.yml'
+permissions:
+  contents: read
+jobs:
+  logic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.5.2'
+          use-public-rspm: true
+      - name: Install native and browser SWI
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends swi-prolog-nox
+          npm install --ignore-scripts --no-save --prefix "$RUNNER_TEMP/vlogic" typescript@5.9.3 swipl-wasm@8.3.1
+      - run: npm run test:logic
+      - run: node test/logic-wasm.mjs "$RUNNER_TEMP/vlogic/node_modules/swipl-wasm/dist/swipl/swipl-bundle.js"
+      - run: python3 test/logic-python.py
+      - run: |
+          "$RUNNER_TEMP/vlogic/node_modules/.bin/tsc" --strict --noEmit --target es2022 --module nodenext --allowImportingTsExtensions test/logic-ts.mts
+          node --experimental-strip-types test/logic-ts.mts
+      - run: node --check web/logic.mjs
