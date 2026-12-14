@@ -5,7 +5,7 @@ import subprocess
 from threading import Lock
 from typing import Literal
 
-Mode = Literal["canonical", "context", "strict"]
+Mode = Literal["canonical", "context", "strict", "global"]
 CLI = Path(__file__).resolve().parents[1] / "bin" / "v.mjs"
 
 

@@ -146,3 +146,39 @@ logical('V · chạy tệp .vqn với R và đối chiếu Vlang nếu đã dự
     assert.equal(native.stdout,res.stdout.replace(/R\n$/,'R+Vlang\n'));
   }
 });
+
+logical('Global · đường tối ưu nhất quán, giữ mã khi đồng hạng, dấu câu',async t=>{
+  const pl=session(t);
+  const input={mode:'global',lex:[[['a','b'],1],[['x','y'],1],[['c'],1]],
+    pairs:[['a','x'],['b','y'],['y','c']],windows:[[0,1,0],[0,2,0],[0,3,0]],segments:[[1,2,3]]};
+  assert.deepEqual(await pl.solve(input),[[2,'global',[]],[2,'global',[]],[1,'unique',[]]]);
+  const result=await pl.analyze({text:'🌿 xuv lij, lij. qzzt',mode:'global'});
+  assert.equal(result.output,'🌿 xử lý, lij. qzzt');
+  assert.equal(result.audit.total,4);
+  assert.equal(result.audit.unknown,1);
+  assert.equal(result.audit.unresolved,2);
+  assert.equal(result.audit.coverage,0.75);
+  assert.equal(result.audit.byReason.global,1);
+  assert.deepEqual(await pl.decode(['xuv lij','lij',''],{mode:'global'}),['xử lý','lij','']);
+  assert.equal((await pl.analyze({text:'nusx mis thadf',mode:'global'})).output,'nước mis thuật');
+  assert.equal((await pl.analyze({text:'',mode:'global'})).audit.coverage,null);
+});
+logical('Global · đối chiếu toàn bộ đường đi trên miền tổng hợp nhỏ',async t=>{
+  const pl=session(t);
+  const lex=[[['aa','ab'],1],[['ba','bb'],1],[['ca','cb'],1],[['da','db'],1]];
+  const domains=lex.map(x=>x[0]), all=[];
+  for(const a of domains[0])for(const b of domains[1])
+    for(const c of domains[2])for(const d of domains[3])all.push([a,b,c,d]);
+  const edges=domains.slice(0,-1).flatMap((xs,i)=>xs.flatMap(x=>domains[i+1].map(y=>[x,y])));
+  for(let seed=0;seed<48;seed++){
+    const pairs=edges.filter((_,i)=>(((seed+1)*2654435761)>>>i)&1);
+    const scores=all.map(path=>path.slice(1).reduce((sum,y,i)=>sum+Number(pairs.some(([a,b])=>a===path[i]&&b===y)),0));
+    const best=all.filter((_,i)=>scores[i]===Math.max(...scores));
+    const expected=domains.map((domain,i)=>{
+      const forms=new Set(best.map(path=>path[i]));
+      return forms.size===1?[domain.indexOf([...forms][0])+1,'global',[]]:[0,'unresolved',[]];
+    });
+    const req={mode:'global',pairs,lex,segments:[[1,2,3,4]],windows:[[0,1,0],[0,2,0],[0,3,0],[0,4,0]]};
+    assert.deepEqual(await pl.solve(req),expected);
+  }
+});

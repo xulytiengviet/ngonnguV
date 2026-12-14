@@ -4,11 +4,12 @@ $('ver').textContent=version;
 const local=new URL(location.href).searchParams.has('local');
 const labels={
   unique:'Một ứng viên',canonical:'Bảng chuẩn',unknown:'Ngoài bảng',
-  context:'Ngữ cảnh',conflict:'Hai luật trái nhau',unresolved:'Chưa đủ căn cứ'
+  context:'Ngữ cảnh',global:'Tối ưu toàn đoạn (duy nhất)',conflict:'Hai luật trái nhau',unresolved:'Chưa đủ căn cứ'
 };
 const notes={
   context:'Nếu thiếu ngữ cảnh cho một mã đã biết, dùng cách đọc chuẩn. Giữ mã khi có xung đột.',
   strict:'Giữ mã nếu thiếu bằng chứng, hai luật trái nhau hoặc mã nằm ngoài bảng.',
+  global:'Tối đa số cặp có bằng chứng trong cả đoạn. Chỉ chọn ứng viên thuộc mọi đường tối ưu; giữ mã khi đồng hạng.',
   canonical:'Dùng cách đọc mặc định của bộ chuyển mã. Bỏ qua ngữ cảnh.'
 };
 let worker,timer;
@@ -31,7 +32,7 @@ function draw({data}){
   idle();
   $('output').textContent=data.output;
   const {tokens,windows}=data.stats;
-  $('status').textContent=tokens+' tiếng · '+windows+' cửa sổ phân biệt · SWI-Prolog/Wasm';
+  $('status').textContent=tokens+' tiếng · '+windows+(data.mode==='global'?' vị trí':' cửa sổ phân biệt')+' · '+data.audit.unresolved+' giữ mã · SWI-Prolog/Wasm';
   const fragment=document.createDocumentFragment();
   for(const w of data.words){
     const row=document.createElement('tr');

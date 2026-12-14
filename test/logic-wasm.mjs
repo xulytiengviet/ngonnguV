@@ -22,7 +22,7 @@ try{
   const forms=[...new Set(['BASE_ROWS','PATCH_54','PATCH_56'].flatMap(name=>vals(name).map(r=>'l'+r.at(-1))))];
   assert.equal(forms.length,810);
   const inputs=[...forms,'Toiy ses hocr xuv lij tizb Vidf.', 'nusx mis thadf','xuv LIJ','xuv, lij','ses','qzzt',''];
-  for(const mode of ['canonical','context','strict']){
+  for(const mode of ['canonical','context','strict','global']){
     const {facts}=prepare(inputs,{mode});
     const {Result}=wasm.prolog.query('cvnss:resolve(Input,Result)',{Input:facts}).once();
     assert.deepEqual(Result,await native.solve(facts));
