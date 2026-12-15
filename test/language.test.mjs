@@ -23,7 +23,7 @@ test('Bản MIT công khai, bộ tự kiểm tra và bảng R-Trit',()=>{
 });
 test('Mọi từ khóa, tên hàm và tham số đều sinh từ bản chuẩn',()=>{
   assert.equal(keywords.size,21);
-  assert.equal(functions.size,137);
+  assert.equal(functions.size,147);
   for(const [name,f] of [...keywords,...functions]) {
     assert.equal(name,id(f.name));
     assert.match(name,/^[a-z]+(_[a-z]+)*$/);

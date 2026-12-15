@@ -5,6 +5,10 @@
 [![Kiểm thử](https://github.com/xulytiengviet/ngonnguV/actions/workflows/verify.yml/badge.svg)](https://github.com/xulytiengviet/ngonnguV/actions/workflows/verify.yml)
 **[Mở trình soạn thảo V](https://xulytiengviet.github.io/ngonnguV/)** · [Tải mã nguồn](https://github.com/xulytiengviet/ngonnguV/archive/refs/heads/main.zip) · [Từ điển 137 hàm](docs/TU-DIEN.md) · [Cú pháp](docs/CU-PHAP.md) · [100 bài thực hành](docs/100-BAI.md) · [Kiểm chứng chữ ký SHA-256](https://xulytiengviet.github.io/ngonnguV/kiem-chung.html?vi)
 
+## Định hướng V: tính toán rời rạc
+
+[Đặc tả Discrete Core](docs/DISCRETE-CORE.md) · [Ví dụ](examples/discrete/toan-roi-rac.vqn) · [TritLang – xử lý dữ liệu có cấu trúc](https://github.com/xulytiengviet/tritlang). V chuyên suy luận và thuật toán; TritLang chuyên luồng dữ liệu và thực thi native. Nhánh phát triển bổ sung 10 hàm và audit 100 ca, yêu cầu >=90 và các cổng bắt buộc. Bản phát hành 0.6.0 hiện hành không đổi cho đến khi nghiệm thu.
+
 ## Giải mã tiếng Việt bằng CVNSS4.0 và SWI-Prolog
 
 **[Thử một câu trên trình duyệt](https://xulytiengviet.github.io/ngonnguV/suy-luan.html)** · [Lõi Prolog](prolog/core.pl) · [Tích hợp R, Vlang, Python và TypeScript](docs/PROLOG.md) · [Kết quả đo](docs/PROLOG.md#hiệu-năng)
