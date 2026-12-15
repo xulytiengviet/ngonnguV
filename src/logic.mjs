@@ -2,8 +2,8 @@
 // spellings. Only Prolog resolves competing candidates.
 import {cv} from './catalog.mjs';
 
-const modes=['canonical','context','strict'];
-const reasons=['unique','canonical','context','unknown','unresolved','conflict'];
+const modes=['canonical','context','strict','global'];
+const reasons=['unique','canonical','context','unknown','unresolved','conflict','global'];
 const lower=s=>s.normalize('NFC').toLowerCase();
 const invalid=()=>{throw Error('E_LOGIC · Cần text, mode và tối đa 64 cặp tiếng Quốc ngữ')};
 const limit=()=>{throw Error('E_LIMIT · Hãy chia nhỏ lô suy luận')};
@@ -22,7 +22,7 @@ export function options({mode='context',pairs=[]}={}) {
 export function prepare(texts,settings={}) {
   const {mode,pairs}=options(settings);
   if(!Array.isArray(texts)||texts.length>16384)limit();
-  const lex=[],windows=[],domains=new Map(),ids=new Map(),rows=[];
+  const lex=[],windows=[],domains=new Map(),ids=new Map(),rows=[],segments=[];
   let chars=0, tokens=0;
   const documents=texts.map(text=>{
     if(typeof text!=='string'||/[\u0000\uD800-\uDFFF]/u.test(text))invalid();
@@ -42,7 +42,16 @@ export function prepare(texts,settings={}) {
       words.push({...domains.get(nfc),raw,index,end:index+raw.length});
     }
     const adjacent=(a,b)=>a&&b&&/^[ \t\p{Zs}]+$/u.test(text.slice(a.end,b.index));
+    let segment;
     for(const [i,w] of words.entries()){
+      if(mode==='global'){
+        if(!adjacent(words[i-1],w)){segment=[];segments.push(segment);}
+        segment.push(w.id);
+        w.row=rows.length;
+        rows.push(w);
+        windows.push([0,w.id,0]);
+        continue;
+      }
       const context=w.info.ambiguous&&mode!=='canonical';
       const left=context&&adjacent(words[i-1],w)?words[i-1].id:0;
       const right=context&&adjacent(w,words[i+1])?words[i+1].id:0;
@@ -85,7 +94,7 @@ export function prepare(texts,settings={}) {
       return trace?{output,words:readings}:output;
     });
   }
-  return {facts:{mode,pairs,lex,windows},finish,tokens};
+  return {facts:{mode,pairs,lex,windows,...(mode==='global'?{segments}:{})},finish,tokens};
 }
 
 export async function analyze(request,solve) {
@@ -93,5 +102,20 @@ export async function analyze(request,solve) {
   const {facts,finish,tokens}=prepare([request.text],request);
   const [answer]=finish(await solve(facts));
   return {version:1,converter:cv.VERSION,mode:facts.mode,...answer,
-    stats:{tokens,domains:facts.lex.length,windows:facts.windows.length}};
+    stats:{tokens,domains:facts.lex.length,windows:facts.windows.length},audit:auditWords(answer.words)};
+}
+
+// Counts are descriptive, never a probability of linguistic correctness.
+export function auditWords(words){
+  const byReason=Object.fromEntries(reasons.map(reason=>[reason,0]));
+  let known=0,ambiguous=0,critical=0,unresolved=0;
+  for(const w of words){
+    byReason[w.reason]++;
+    if(w.sources.length){known++;if(w.candidates.length>1)ambiguous++;}
+    if(w.critical)critical++;
+    if(w.selected===null)unresolved++;
+  }
+  const total=words.length;
+  return {total,known,unknown:total-known,ambiguous,critical,unresolved,
+    coverage:total?known/total:null,resolutionRate:total?(total-unresolved)/total:null,byReason};
 }

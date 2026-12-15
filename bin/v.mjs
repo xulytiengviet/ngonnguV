@@ -26,7 +26,7 @@ const ui=s=>cqn?s:encode(s);
 const usage=()=>console.log([
   ui('Ngôn ngữ V')+' '+version+' · CVNSS4.0 + SWI-Prolog · R + Vlang + Base27',
   'node bin/v.mjs run | check | ast | translate | debug  bai.vqn [data.txt]',
-  'node bin/v.mjs [--prolog[=context|canonical|strict]] [--vlang] run bai.vqn [data.txt]',
+  'node bin/v.mjs [--prolog[=context|canonical|strict|global]] [--vlang] run bai.vqn [data.txt]',
   'node bin/v.mjs logic < cau.ndjson',
   'node bin/v.mjs fmt [--check | --write] bai.vqn',
   'node bin/v.mjs doctor | lsp | pkg [list | check | add tên 1.0.0 mô-đun.vqn | remove tên]',
@@ -40,8 +40,8 @@ const usage=()=>console.log([
   'node bin/v.mjs [--cqn] '+id('tra')+' [tên]                '+ui('Tra từ điển'),
 ].join('\n'));
 try {
-  if(logicFlag&&(![id('chạy'),id('lô')].includes(cmd)||!['context','canonical','strict'].includes(logicMode)||
-      flags.filter(f=>f.startsWith('--prolog')).length>1))throw Error('Dùng --prolog[=context|canonical|strict] khi chạy mã');
+  if(logicFlag&&(![id('chạy'),id('lô')].includes(cmd)||!['context','canonical','strict','global'].includes(logicMode)||
+      flags.filter(f=>f.startsWith('--prolog')).length>1))throw Error('Dùng --prolog[=context|canonical|strict|global] khi chạy mã');
   if(vlang&&![id('chạy'),id('lô')].includes(cmd)) throw Error('Cờ `--vlang` chỉ dùng khi chạy mã');
   if(!cmd || cmd===id('trợ giúp') || cmd==='--help') usage();
   else if(cmd==='logic') await (await import('../src/prolog-cli.mjs')).serveLogic(argv.slice(1));

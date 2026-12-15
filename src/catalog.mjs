@@ -192,5 +192,17 @@ fn('đếm mã','rt_counts','dãy,cỡ','Đếm ID từ 1 đến cỡ, giữ c�
 fn('mức khung','rt_rms','bảng','Tính căn trung bình bình phương cho từng cột');
 fn('tỉ lệ lô','rt_rates','gốc,đoán','Mỗi cột là một cặp dãy ID, chia khoảng cách sửa cho số hàng gốc');
 
+group = 'Toán rời rạc';
+fn('hợp tập','vd_union','trái,phải','Hợp hai tập hữu hạn cùng kiểu');
+fn('giao tập','vd_intersect','trái,phải','Giao hai tập hữu hạn cùng kiểu');
+fn('hiệu tập','vd_difference','trái,phải','Hiệu hai tập hữu hạn cùng kiểu');
+fn('ước chung','vd_gcd','trái,phải','Ước chung lớn nhất của hai số nguyên');
+fn('bội chung','vd_lcm','trái,phải','Bội chung nhỏ nhất của hai số nguyên');
+fn('nghịch đảo dư','vd_inverse','số,mô đun','Nghịch đảo modulo hoặc rỗng nếu không tồn tại');
+fn('tổ hợp','vd_choose','đầu,cuối','Số tổ hợp chính xác với 0 <= k <= n <= 52');
+fn('bao đóng','vd_closure','bảng','Bao đóng bắc cầu phản xạ của ma trận quan hệ 0/1');
+fn('khoảng cách đồ thị','vd_bfs','bảng,đỉnh','Khoảng cách BFS có hướng; -1 nếu không tới được');
+fn('hội ba trị','vd_kleene','trái,phải','Phép hội Kleene mạnh trên -1, 0, +1');
+
 export const contracts=new Map(['số','chữ','luận lý','dãy số','dãy chữ','dãy luận lý','bảng số','danh sách','rỗng']
   .map(name=>[id(name),name]));

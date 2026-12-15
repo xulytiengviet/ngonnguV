@@ -34,6 +34,7 @@
         <select id="mode">
           <option value="context">Xét ngữ cảnh</option>
           <option value="strict">Giữ mã khi chưa rõ</option>
+          <option value="global">Tối ưu toàn đoạn · giữ mã khi đồng hạng</option>
           <option value="canonical">Theo bảng chuẩn</option>
         </select>
         <button id="solve" type="button">Giải mã <span aria-hidden="true">→</span></button>
@@ -57,6 +58,7 @@
     <summary>Cách đọc kết quả và giới hạn</summary>
     <p>Bộ chuyển mã sinh tập ứng viên. Prolog xét 18 cặp tiếng minh họa. Nếu chỉ một ứng viên được hỗ trợ, bộ luật chọn ứng viên đó. Khi hai luật đối lập, cả hai chế độ xét ngữ cảnh đều giữ nguyên mã.</p>
     <p>Bảng chuẩn chọn cách đọc mặc định. Chế độ xét ngữ cảnh quay về bảng chuẩn nếu thiếu bằng chứng cho mã đã biết. Chế độ giữ mã để lại tiếng mơ hồ khi chưa đủ bằng chứng. Cả hai chế độ này giữ nguyên mã ngoài bảng.</p>
+    <p>Chế độ toàn đoạn tối đa số cặp được hỗ trợ; giữ mã nếu nhiều ứng viên cùng tối ưu. Điểm luật không phải xác suất đúng. Cột căn cứ chỉ ghi nhãn tối ưu, chưa xuất đường chứng minh.</p>
     <p>Nhãn “va chạm” đánh dấu năm nhóm vần ed, es, od, of và os. Muốn khôi phục đúng từng ký tự, hãy giữ bản gốc. Đây là ví dụ suy luận theo luật. Không dùng kết quả như nhãn ngữ liệu đã thẩm định.</p>
     <p>Trang tải SWI-Prolog lần đầu từ jsDelivr và xử lý nội dung trong trình duyệt. <a href="https://github.com/xulytiengviet/ngonnguV/blob/main/docs/PROLOG.md">Chạy ngoại tuyến, dùng R, Vlang, Python và TypeScript ↗</a></p>
   </details>

@@ -2,7 +2,7 @@
 vlogic <- local({
   root <- normalizePath(Sys.getenv("V_ROOT",unset="."),mustWork=TRUE)
   source(file.path(root,"src","prolog.R"),local=TRUE,encoding="UTF-8")
-  function(text,mode=c("context","strict","canonical"),node="node") {
+  function(text,mode=c("context","strict","canonical","global"),node="node") {
     mode <- match.arg(mode)
     if (!is.character(text) || anyNA(text)) stop("E_TYPE")
     if (!length(text)) return(text)
