@@ -17,3 +17,9 @@ test('V discrete: audit exactly 100 cases, minimum 90 and mandatory gates',()=>{
   assert.match(r.stdout,/DISCRETE_AUDIT (9[0-9]|100)\/100 mandatory=PASS PASS/);
   console.log(r.stdout.trim().split('\n').at(-1));
 });
+
+test('Shared profile: Base27 and CRT108',()=>{
+  const r=spawnSync(process.env.RSCRIPT||'Rscript',['--vanilla','test/interop.R'],{cwd:root,encoding:'utf8',timeout:30000});
+  assert.equal(r.status,0,r.stdout+'\n'+r.stderr);
+  assert.match(r.stdout,/INTEROP PASS/);
+});
