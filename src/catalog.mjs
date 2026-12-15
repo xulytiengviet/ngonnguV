@@ -202,7 +202,7 @@ fn('nghịch đảo dư','vd_inverse','số,mô đun','Nghịch đảo modulo ho
 fn('tổ hợp','vd_choose','đầu,cuối','Số tổ hợp chính xác với 0 <= k <= n <= 52');
 fn('bao đóng','vd_closure','bảng','Bao đóng bắc cầu phản xạ của ma trận quan hệ 0/1');
 fn('khoảng cách đồ thị','vd_bfs','bảng,đỉnh','Khoảng cách BFS có hướng; -1 nếu không tới được');
-fn('logic ba trị','vd_kleene','trái,phải','Phép hội Kleene mạnh trên -1, 0, +1');
+fn('hội ba trị','vd_kleene','trái,phải','Phép hội Kleene mạnh trên -1, 0, +1');
 
 export const contracts=new Map(['số','chữ','luận lý','dãy số','dãy chữ','dãy luận lý','bảng số','danh sách','rỗng']
   .map(name=>[id(name),name]));
